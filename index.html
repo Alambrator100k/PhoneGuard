@@ -2,51 +2,2180 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>PhoneGuard — فحص الروابط المشبوهة</title>
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<title>PhoneGuard — فحص الروابط والصور والملفات والـAPK</title>
+<meta name="description" content="أداة فحص تعمل بالكامل على جهازك: تحليل الروابط المشبوهة، كشف الصور المولدة بالذكاء الاصطناعي، وفحص الملفات وملفات APK.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%230f6f4f' d='M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z'/></svg>">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#12161d;--muted:#5d6775;--line:#e2e6ec;--ac:#0f6f4f;--dg:#c0392b;--wn:#b8770a;--ok:#1c7c4a}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--ink:#e7ecf3;--muted:#9aa6b5;--line:#232c37;--ac:#34c48a;--dg:#ff7b72;--wn:#e3b341;--ok:#3fb950}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,sans-serif}
-.w{max-width:860px;margin:0 auto;padding:18px 14px 60px}h1{font-size:1.3rem;margin:6px 0 2px}.s{color:var(--muted);font-size:.85rem;margin:0 0 16px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
-h2{font-size:1rem;margin:0 0 4px}.h{color:var(--muted);font-size:.85rem;margin:0 0 10px}
-textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-textarea{min-height:70px}.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:1px solid transparent;padding:8px 15px;background:var(--ac);color:#fff}
-button.g{background:transparent;color:var(--ink);border-color:var(--line)}
-.v{display:flex;gap:8px;align-items:center;padding:11px 13px;border-radius:11px;border:1px solid var(--line);font-weight:700;margin-top:12px}
-.v.dg{border-color:var(--dg);color:var(--dg)}.v.wn{border-color:var(--wn);color:var(--wn)}.v.ok{border-color:var(--ok);color:var(--ok)}
-ul.f{list-style:none;margin:12px 0 0;padding:0}ul.f li{border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin:0 0 9px}
-ul.f li b{display:block;font-size:.94rem}ul.f li span{color:var(--muted);font-size:.86rem}
-dl.k{display:grid;grid-template-columns:minmax(110px,36%) 1fr;gap:5px 10px;font-size:.88rem;margin:10px 0 0}
-dl.k dt{color:var(--muted)}dl.k dd{margin:0;word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:.82rem}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;overflow-x:auto;direction:ltr;text-align:left;font-size:.78rem;margin:9px 0 0}
-.d{border:1.5px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);font-size:.9rem;cursor:pointer}
-.m{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:9px}.m>i{display:block;height:100%;background:var(--ac)}
-footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:22px}
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #12161d;
+  --muted: #5d6775;
+  --line: #e2e6ec;
+  --accent: #0f6f4f;
+  --accent-2: #0b5f8a;
+  --danger: #c0392b;
+  --warn: #b8770a;
+  --ok: #1c7c4a;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --card: #151b23; --ink: #e7ecf3; --muted: #9aa6b5;
+    --line: #232c37; --accent: #34c48a; --accent-2: #58a6ff;
+    --danger: #ff7b72; --warn: #e3b341; --ok: #3fb950;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Segoe UI", "Noto Kufi Arabic", "Cairo", Tahoma, system-ui, sans-serif;
+  font-size: 16px; line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 64px; }
+header.top { display: flex; align-items: center; gap: 12px; padding: 8px 0 18px; }
+.logo { width: 40px; height: 40px; flex: 0 0 auto; }
+h1 { font-size: 1.35rem; margin: 0; letter-spacing: -.2px; }
+.sub { color: var(--muted); font-size: .85rem; margin: 2px 0 0; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px; margin: 0 0 16px; box-shadow: var(--shadow);
+}
+.card h2 { font-size: 1.05rem; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.card h2 svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.hint { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+textarea, input[type=text] {
+  width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical;
+}
+textarea { min-height: 76px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+button {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px;
+  border: 1px solid transparent; padding: 9px 16px; background: var(--accent); color: #fff;
+}
+button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+button:active { transform: translateY(1px); }
+button[disabled] { opacity: .55; cursor: default; }
+.drop {
+  border: 1.5px dashed var(--line); border-radius: 12px; padding: 22px 14px;
+  text-align: center; color: var(--muted); font-size: .9rem;
+}
+.drop.over { border-color: var(--accent); color: var(--accent); }
+.result { margin-top: 14px; }
+.verdict { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--line); font-weight: 700; }
+.verdict.danger { border-color: var(--danger); color: var(--danger); }
+.verdict.warn { border-color: var(--warn); color: var(--warn); }
+.verdict.ok { border-color: var(--ok); color: var(--ok); }
+.verdict.maybe { border-color: var(--warn); color: var(--warn); }
+.verdict.real { border-color: var(--ok); color: var(--ok); }
+.verdict.ai { border-color: var(--danger); color: var(--danger); }
+.meter { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 10px 0 0; }
+.meter > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .35s ease; }
+ul.findings { list-style: none; margin: 14px 0 0; padding: 0; }
+ul.findings li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; }
+ul.findings li b { display: block; margin-bottom: 3px; }
+ul.findings li span { color: var(--muted); font-size: .88rem; }
+ul.findings li.real { border-right: 4px solid var(--ok); }
+ul.findings li.ai { border-right: 4px solid var(--danger); }
+ul.findings li.ai-maybe { border-right: 4px solid var(--warn); }
+ul.findings li.edit { border-right: 4px solid var(--accent-2); }
+.kv { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 6px 12px; font-size: .9rem; margin-top: 12px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; word-break: break-all; font-family: ui-monospace, Menlo, monospace; font-size: .84rem; }
+canvas.vis { width: 100%; max-width: 320px; border-radius: 10px; border: 1px solid var(--line); margin-top: 12px; display: block; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--accent-2); font-weight: 600; font-size: .9rem; }
+code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: .82rem; }
+pre.code {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+  overflow-x: auto; direction: ltr; text-align: left; font-size: .8rem; margin: 10px 0 0;
+}
+.tag { display: inline-block; font-size: .74rem; padding: 2px 8px; border-radius: 99px;
+  border: 1px solid var(--line); color: var(--muted); margin-inline-start: 6px; }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line);
+  border-top-color: var(--accent); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+footer.note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 24px; }
+footer.note a { color: var(--accent-2); }
+@media (max-width: 520px) {
+  .wrap { padding: 14px 12px 48px; }
+  .card { padding: 14px; }
+  .kv { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
-<div class="w">
-<h1>PhoneGuard</h1>
-<p class="s">فحص حقيقي بيشتغل على جهازك — مفيش بيانات بتتبعت لأي سيرفر غير طلب عمر النطاق اللي انت بتطلبه</p>
-<section class="c">
-<h2>فحص رابط</h2>
-<p class="h">كشف تقليد المواقع، الحروف المخفية، خلط اللغات، الامتدادات الخطرة، والترميز المخفي.</p>
-<textarea id="u" placeholder="https://example.com/login-verify" spellcheck="false"></textarea>
-<div class="r"><button id="ub">افحص الرابط</button></div>
-<div id="ur"></div>
-</section>
-<section class="c">
-<h2>فحص الفون من جوه (Termux)</h2>
-<p class="h">المتصفح مبيقدرش يشوف التطبيقات ولا الرام ولا الملفات. الأداة دي بتشتغل جوه أندرويد.</p>
-<pre id="tc">pkg install -y git &amp;&amp; git clone https://github.com/Alambrator100k/PhoneGuard &amp;&amp; cd PhoneGuard &amp;&amp; bash guard.sh</pre>
-<div class="r"><button class="g" id="cb">انسخ الأمر</button></div>
-</section>
-<footer>مفتوح المصدر: <a href="https://github.com/Alambrator100k/PhoneGuard">github.com/Alambrator100k/PhoneGuard</a></footer>
+<div class="wrap">
+  <header class="top">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f6f4f" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z"/><path fill="#fff" d="M11 7h2v6h-2zM11 15h2v2h-2z"/></svg>
+    <div>
+      <h1>PhoneGuard</h1>
+      <p class="sub">فحص حقيقي بيشتغل على جهازك — مفيش ملف بيتبعت لأي سيرفر</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.6 13.4a1 1 0 0 1 0-1.4l4.2-4.2a3 3 0 1 1 4.2 4.2l-2.1 2.1-1.4-1.4 2.1-2.1a1 1 0 1 0-1.4-1.4l-4.2 4.2a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-4.2 4.2a3 3 0 1 1-4.2-4.2l2.1-2.1 1.4 1.4-2.1 2.1a1 1 0 1 0 1.4 1.4l4.2-4.2a1 1 0 0 1 1.4 0z"/></svg> فحص رابط</h2>
+    <p class="hint">يحلل شكل اللينك ويقارنه بأنماط التصيّد المعروفة، وبيقدر يسأل سجل النطاقات عن عمر الموقع.</p>
+    <textarea id="urlInput" placeholder="https://example.com/login-verify?id=..." spellcheck="false"></textarea>
+    <div class="row"><button id="urlBtn">افحص الرابط</button></div>
+    <div class="result" id="urlResult"></div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
+    <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها.</p>
+    <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
+    <div class="result" id="imgResult"></div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h7l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5L13 3.5zM8 12h8v1.5H8V12zm0 3h8v1.5H8V15zm0-6h5v1.5H8V9z"/></svg> فحص ملف أو تطبيق APK</h2>
+    <p class="hint">بصمات SHA-256/MD5، نوع الملف الحقيقي، الإنتروبيا، النصوص والروابط جواه، وللـAPK: اسم الحزمة والصلاحيات والتوقيع.</p>
+    <div class="drop" id="fileDrop">اسحب ملف هنا أو اضغط للاختيار<input type="file" id="fileInput" hidden></div>
+    <div class="result" id="fileResult"></div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 18h6v1.5H9V18z"/></svg> فحص الفون من جوه (Termux)</h2>
+    <p class="hint">المتصفح مبيقدرش يشوف التطبيقات المثبتة ولا الرام ولا الملفات — النظام نفسه بيمنع ده. الأداة دي بتشتغل جوه أندرويد من Termux وبتقرا الحاجات دي فعليًا.</p>
+    <pre class="code" id="termuxCmd"></pre>
+    <div class="row"><button class="ghost" id="copyCmd">انسخ الأمر</button></div>
+    <p class="hint" style="margin-top:10px">بتفحص: التطبيقات المثبتة من برا المتجر، التطبيقات اللي شغالة في الخلفية، ضغط الرام، صلاحيات التطبيقات الخطرة، الأجهزة الروت، الملفات المشبوهة في التنزيلات، وحجم البيانات.</p>
+  </section>
+
+  <footer class="note">
+    كل التحليل بيحصل جوه المتصفح. مفيش صور ولا ملفات بتترفع لأي مكان.<br>
+    المشروع مفتوح المصدر: <a href="https://github.com/Alambrator100k/PhoneGuard">github.com/Alambrator100k/PhoneGuard</a>
+  </footer>
 </div>
-<script src="scanner.js"></script>
+<script>
+/* ---- url.js ---- */
+/* PhoneGuard — محرك فحص الروابط
+   كل التحليل بيحصل على جهاز المستخدم. مفيش أي رابط بيتبعت لأي سيرفر
+   إلا لو المستخدم طلب فحص RDAP بنفسه. */
+(function (root) {
+  'use strict';
+
+  var KNOWN_GOOD = [
+    'google.com', 'youtube.com', 'wikipedia.org', 'github.com', 'facebook.com',
+    'instagram.com', 'whatsapp.com', 'whatsapp.net', 'telegram.org', 't.me',
+    'microsoft.com', 'apple.com', 'icloud.com', 'amazon.com', 'netflix.com',
+    'twitter.com', 'x.com', 'tiktok.com', 'linkedin.com', 'reddit.com',
+    'openai.com', 'chatgpt.com', 'cloudflare.com', 'mozilla.org', 'python.org',
+    'stackoverflow.com', 'npmjs.com', 'pypi.org', 'f-droid.org', 'play.google.com',
+    'gov.eg', 'edu.eg', 'eg', 'bbc.com', 'aljazeera.net', 'youm7.com', 'masrawy.com',
+    'binance.com', 'paypal.com', 'vodafone.com.eg', 'instapay.com.eg', 'cibeg.com'
+  ];
+
+  /* نطاقات مشهورة بنصب: النطاق الرئيسي بيتكتب غلط أو بيتحط جنبه كلمة */
+  var BRANDS = [
+    ['whatsapp', 'whatsapp.com'], ['واتساب', 'whatsapp.com'],
+    ['facebook', 'facebook.com'], ['فيسبوك', 'facebook.com'],
+    ['instagram', 'instagram.com'], ['انستجرام', 'instagram.com'],
+    ['telegram', 'telegram.org'], ['تلجرام', 'telegram.org'], ['تليجرام', 'telegram.org'],
+    ['google', 'google.com'], ['جوجل', 'google.com'],
+    ['gmail', 'gmail.com'], ['apple', 'apple.com'], ['icloud', 'icloud.com'],
+    ['microsoft', 'microsoft.com'], ['outlook', 'outlook.com'],
+    ['paypal', 'paypal.com'], ['binance', 'binance.com'], ['metamask', 'metamask.io'],
+    ['trustwallet', 'trustwallet.com'], ['trust wallet', 'trustwallet.com'],
+    ['vodafone', 'vodafone.com.eg'], ['فودافون', 'vodafone.com.eg'],
+    ['instapay', 'instapay.com.eg'], ['انستاباي', 'instapay.com.eg'],
+    ['etisalat', 'etisalat.eg'], ['orange', 'orange.eg'], ['we', 'te.eg'],
+    ['netflix', 'netflix.com'], ['tiktok', 'tiktok.com'], ['snapchat', 'snapchat.com'],
+    ['steam', 'steampowered.com'], ['steamcommunity', 'steamcommunity.com'],
+    ['roblox', 'roblox.com'], ['freefire', 'freefiremobile.com'],
+    ['pubg', 'pubgmobile.com'], ['minecraft', 'minecraft.net'],
+    ['cib', 'cibeg.com'], ['banquemisr', 'banquemisr.com'], ['بنك مصر', 'banquemisr.com'],
+    ['fawry', 'fawry.com'], ['فوري', 'fawry.com']
+  ];
+
+  var SUSPICIOUS_TLDS = {
+    'zip': 14, 'mov': 14, 'tk': 16, 'ml': 16, 'ga': 16, 'cf': 16, 'gq': 16,
+    'top': 12, 'xyz': 8, 'work': 10, 'click': 12, 'link': 6, 'icu': 12, 'cyou': 12,
+    'buzz': 10, 'bar': 10, 'casa': 10, 'sbs': 12, 'lol': 8, 'monster': 10,
+    'quest': 8, 'cfd': 14, 'rest': 10, 'fit': 8, 'surf': 10, 'beauty': 8,
+    'hair': 8, 'makeup': 8, 'skin': 8, 'autos': 8, 'boats': 8, 'bond': 8,
+    'cam': 10, 'day': 6, 'mom': 8, 'pics': 10, 'shop': 4, 'store': 4, 'site': 6,
+    'online': 6, 'space': 6, 'website': 6, 'fun': 6, 'life': 6, 'live': 6,
+    'info': 4, 'biz': 4, 'pw': 14, 'su': 12, 'cc': 8, 'ws': 10, 'vip': 10
+  };
+
+  var SHORTENERS = ['bit.ly', 'tinyurl.com', 'goo.gl', 't.co', 'is.gd', 'cutt.ly',
+    'rb.gy', 'shorturl.at', 'rebrand.ly', 'ow.ly', 'buff.ly', 'tiny.cc', 's.id',
+    'bit.do', 't.ly', 'shorte.st', 'adf.ly', 'bl.ink', 'lnkd.in', 'trib.al'];
+
+  var FREE_HOSTS = ['000webhostapp.com', 'blogspot.com', 'weebly.com', 'wixsite.com',
+    'duckdns.org', 'ngrok.io', 'ngrok-free.app', 'herokuapp.com', 'vercel.app',
+    'netlify.app', 'glitch.me', 'repl.co', 'web.app', 'firebaseapp.com',
+    'github.io', 'pages.dev', 'workers.dev', 'r2.dev', 'trycloudflare.com',
+    'serveo.net', 'localhost.run', 'loca.lt', 'grabify.link', 'iplogger.org',
+    'iplogger.com', '2no.co', 'yip.su', 'blasze.com', 'ceye.io'];
+
+  var BAD_EXT = { apk: 26, exe: 30, scr: 30, msi: 24, bat: 26, cmd: 26, com: 22,
+    hta: 30, vbs: 28, vbe: 28, js: 18, jse: 24, jar: 20, ps1: 24, reg: 18,
+    lnk: 20, pif: 26, cpl: 22, dll: 22, zip: 8, rar: 10, '7z': 10, iso: 16,
+    img: 10, dmg: 12, app: 14, deb: 8, xapk: 18, apks: 18 };
+
+  var SUSPICIOUS_WORDS = [
+    'login', 'signin', 'verify', 'verification', 'secure', 'security', 'update',
+    'account', 'confirm', 'password', 'wallet', 'seed', 'phrase', 'recovery',
+    'otp', 'kyc', 'unlock', 'suspend', 'billing', 'invoice', 'refund', 'gift',
+    'bonus', 'winner', 'prize', 'free', 'crypto', 'airdrop', 'claim', 'support',
+    'helpdesk', 'track', 'parcel', 'delivery', 'customs', 'salary', 'job'
+  ];
+
+  var ARABIC_SCAM_WORDS = [
+    'شحن', 'شدات', 'جواهر', 'هدية', 'جائزة', 'مسابقة', 'ربح', 'اربح', 'مجانا',
+    'مجاناً', 'كود', 'اكواد', 'أكواد', 'ببلاش', 'حساب مهكر', 'اختراق', 'تحويل',
+    'رصيد', 'فلوس', 'مكافأة', 'تعويض', 'دعم', 'شكوى', 'استرجاع', 'تفعيل'
+  ];
+
+  var REDIRECT_PARAMS = ['url', 'redirect', 'redirect_uri', 'next', 'continue',
+    'target', 'dest', 'destination', 'return', 'returnurl', 'goto', 'out', 'link'];
+
+  var MULTI_SUFFIX = ['co.uk', 'com.eg', 'org.eg', 'net.eg', 'edu.eg', 'gov.eg',
+    'co.jp', 'com.br', 'co.in', 'com.au', 'co.za', 'com.sa', 'com.tr', 'co.il'];
+
+  function lev(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length, i, j, prev = [], cur = [];
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+          prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[n];
+  }
+
+  function registrable(host) {
+    var parts = host.split('.');
+    if (parts.length <= 2) return host;
+    var last2 = parts.slice(-2).join('.');
+    if (MULTI_SUFFIX.indexOf(last2) >= 0 && parts.length >= 3) {
+      return parts.slice(-3).join('.');
+    }
+    return last2;
+  }
+
+  function digitOf(c) {
+    if (c >= 48 && c <= 57) return c - 22;
+    if (c >= 65 && c <= 90) return c - 65;
+    if (c >= 97 && c <= 122) return c - 97;
+    return 36;
+  }
+
+  function adapt(delta, numPoints, firstTime) {
+    var base = 36, tMin = 1, tMax = 26, skew = 38, damp = 700;
+    delta = firstTime ? Math.floor(delta / damp) : delta >> 1;
+    delta += Math.floor(delta / numPoints);
+    var k = 0;
+    while (delta > ((base - tMin) * tMax) >> 1) {
+      delta = Math.floor(delta / (base - tMin));
+      k += base;
+    }
+    return Math.floor(k + (base - tMin + 1) * delta / (delta + skew));
+  }
+
+  function punycodeDecode(encoded) {
+    var base = 36, tMin = 1, tMax = 26, skew = 38, initialBias = 72, initialN = 128;
+    var output = [], n = initialN, bias = initialBias, i = 0, idx, j, k, c, digit, t, oldi, w, out;
+    var basic = encoded.lastIndexOf('-');
+    if (basic < 0) basic = 0;
+    for (j = 0; j < basic; j++) output.push(encoded.charCodeAt(j));
+    idx = basic > 0 ? basic + 1 : 0;
+    while (idx < encoded.length) {
+      oldi = i; w = 1;
+      for (k = base; ; k += base) {
+        if (idx >= encoded.length) throw new Error('punycode');
+        c = encoded.charCodeAt(idx++);
+        digit = digitOf(c);
+        if (digit >= base) throw new Error('punycode');
+        i += digit * w;
+        t = k <= bias ? tMin : (k >= bias + tMax ? tMax : k - bias);
+        if (digit < t) break;
+        w *= (base - t);
+      }
+      out = output.length + 1;
+      bias = adapt(i - oldi, out, oldi === 0);
+      n += Math.floor(i / out);
+      i = i % out;
+      output.splice(i, 0, n);
+      i++;
+    }
+    return String.fromCodePoint.apply(null, output);
+  }
+
+  function decodeHost(host) {
+    return host.split('.').map(function (label) {
+      if (label.indexOf('xn--') !== 0) return label;
+      try { return punycodeDecode(label.slice(4)); } catch (e) { return label; }
+    }).join('.');
+  }
+
+  function scriptOf(ch) {
+    var cp = ch.codePointAt(0);
+    if ((cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a)) return 'latin';
+    if (cp >= 0x0370 && cp <= 0x03ff) return 'greek';
+    if (cp >= 0x0400 && cp <= 0x04ff) return 'cyrillic';
+    if (cp >= 0x0590 && cp <= 0x05ff) return 'hebrew';
+    if (cp >= 0x0600 && cp <= 0x06ff) return 'arabic';
+    if (cp >= 0x0750 && cp <= 0x077f) return 'arabic';
+    if (cp >= 0x0900 && cp <= 0x097f) return 'devanagari';
+    if (cp >= 0x4e00 && cp <= 0x9fff) return 'cjk';
+    return null;
+  }
+
+  function scriptsIn(str) {
+    var set = {};
+    Array.from(str).forEach(function (ch) {
+      var s = scriptOf(ch);
+      if (s) set[s] = (set[s] || 0) + 1;
+    });
+    return set;
+  }
+
+  function add(list, id, title, detail, weight, evidence) {
+    list.push({ id: id, title: title, detail: detail, weight: weight, evidence: evidence || '' });
+  }
+
+  function analyze(raw) {
+    var findings = [], meta = {}, score = 0;
+    var input = String(raw || '').trim();
+    if (!input) return { ok: false, error: 'اكتب رابط الأول' };
+
+    if (/^(javascript|data|vbscript|file|blob):/i.test(input)) {
+      add(findings, 'scheme-danger', 'رابط من نوع خطر',
+        'الرابط ده مش صفحة عادية، ده كود بيتنفذ أو ملف محلي. متفتحوش.', 40, input.slice(0, 40));
+      return finish(input, findings, {}, 40);
+    }
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) {
+      input = 'http://' + input.replace(/^\/+/, '');
+      meta.schemeAdded = true;
+    }
+
+    var u;
+    try { u = new URL(input); } catch (e) {
+      return { ok: false, error: 'الرابط مش صحيح، راجعه تاني' };
+    }
+
+    var host = u.hostname.toLowerCase().replace(/\.$/, '');
+    var asciiHost = host;
+    var uniHost = decodeHost(host);
+    var reg = registrable(uniHost);
+    var path = u.pathname + u.search;
+
+    meta.url = u.href;
+    meta.host = uniHost;
+    meta.registrable = reg;
+    meta.scheme = u.protocol.replace(':', '');
+    meta.port = u.port;
+
+    if (u.protocol === 'http:') {
+      add(findings, 'no-https', 'الرابط مش مؤمّن (http)',
+        'الاتصال مش مشفّر، أي حاجة بتكتبها ممكن تتقرا في الطريق.', 12, 'http://');
+    }
+    if (u.username || u.password) {
+      add(findings, 'credentials', 'الرابط فيه يوزر وباسورد جوّاه',
+        'الحيلة دي بتخلي المتصفح يبان كأنه رايح لموقع تاني وهو رايح لحاجة تانية خالص.', 30,
+        u.username + '@' + host);
+    }
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.indexOf(':') >= 0) {
+      add(findings, 'ip-host', 'الرابط رايح لعنوان IP مش اسم موقع',
+        'المواقع الحقيقية نادرًا بتستخدم IP في اللينك. ده أسلوب شائع في صفحات النصب.', 18, host);
+    }
+    if (host.indexOf('xn--') >= 0) {
+      add(findings, 'punycode', 'اسم الموقع فيه حروف مخفية (xn--)',
+        'الاسم اللي بتشوفه مش الاسم الحقيقي. بعد فك التشفير بيطلع: ' + uniHost, 26, uniHost);
+    }
+    var sc = scriptsIn(uniHost);
+    var scKeys = Object.keys(sc).filter(function (k) { return k !== 'latin'; });
+    if (scKeys.length && sc.latin) {
+      add(findings, 'mixed-script', 'اسم الموقع بيخلط حروف من لغتين',
+        'فيه حروف شكلها زي الإنجليزية بس هي من أبجدية تانية (' + scKeys.join(', ') +
+        '). ده أشهر أسلوب لتقليد المواقع.', 34, uniHost);
+    }
+    if (/[\u202a-\u202e\u2066-\u2069\u200b-\u200f\ufeff]/.test(input)) {
+      add(findings, 'invisible-chars', 'الرابط فيه حروف مش باينة',
+        'فيه علامات تحكم مخفية بتقلب ترتيب الحروف عشان تخبي الاسم الحقيقي.', 28, 'U+200B/U+202E');
+    }
+    if (/[^\x00-\x7F]/.test(host) && host.indexOf('xn--') < 0) {
+      add(findings, 'unicode-host', 'اسم الموقع فيه حروف عربي أو غير إنجليزي',
+        'مش خطر بحد ذاته، بس لازم تتأكد إن الاسم هو اللي متوقع بالظبط: ' + uniHost, 6, uniHost);
+    }
+    if (host.length > 40 || host.split('.').length > 4) {
+      add(findings, 'long-host', 'اسم الموقع طويل أو فيه ساب-دومينات كتير',
+        'بيتستخدم عشان يخبي النطاق الحقيقي في آخر اللينك.', 10, host);
+    }
+    var tld = uniHost.split('.').pop();
+    if (SUSPICIOUS_TLDS[tld]) {
+      add(findings, 'bad-tld', 'امتداد النطاق (. ' + tld + ') مشهور في مواقع النصب',
+        'الامتدادات الرخيصة دي بتتستخدم كتير في صفحات التصيّد والمواقع المؤقتة.', SUSPICIOUS_TLDS[tld], '.' + tld);
+    }
+    if (SHORTENERS.indexOf(reg) >= 0) {
+      add(findings, 'shortener', 'الرابط مختصر (الوجهة مخفية)',
+        'اللينك المختصر بيخبي الموقع الحقيقي. لازم تفكّه الأول قبل ما تفتحه.', 12, reg);
+    }
+    if (FREE_HOSTS.some(function (h) { return uniHost === h || uniHost.slice(-(h.length + 1)) === '.' + h; })) {
+      add(findings, 'free-host', 'مستضاف على خدمة استضافة مجانية',
+        'النصب كتير على الخدمات المجانية دي لأنها بتخلي الموقع يطلع في دقايق وبيتشال بسهولة.', 14, uniHost);
+    }
+    var label0 = uniHost.split('.')[0];
+    var hyphens = (label0.match(/-/g) || []).length;
+    if (hyphens >= 3) {
+      add(findings, 'hyphens', 'اسم الموقع فيه شرطات كتير',
+        'زي whatsapp-support-secure-login: الشرطات بتخلي الاسم يبان مقنع.', 8, label0);
+    }
+
+    /* تقليد العلامات التجارية */
+    var brandHit = null;
+    BRANDS.forEach(function (b) {
+      var token = b[0], real = b[1];
+      if (brandHit) return;
+      if (uniHost.indexOf(token) < 0) return;
+      if (reg === real || uniHost === real || reg === 'www.' + real) return;
+      if (uniHost === token + '.' + real) return;
+      if (uniHost.slice(-(real.length + 1)) === '.' + real) return; /* ساب-دومين حقيقي */
+      brandHit = { token: token, real: real };
+    });
+    if (brandHit) {
+      add(findings, 'brand-fake', 'بيقلّد موقع ' + brandHit.token,
+        'اسم ' + brandHit.token + ' موجود في اللينك، بس النطاق الحقيقي هو ' +
+        brandHit.real + ' مش ' + reg + '.', 30, uniHost);
+    } else {
+      BRANDS.forEach(function (b) {
+        var real = b[1], realLabel = real.split('.')[0];
+        if (brandHit || reg === real) return;
+        var lab = reg.split('.')[0];
+        if (Math.abs(lab.length - realLabel.length) > 2) return;
+        var d = lev(lab, realLabel);
+        if (d > 0 && d <= 2) {
+          brandHit = { token: b[0], real: real, typo: lab };
+        }
+      });
+      if (brandHit) {
+        add(findings, 'typosquat', 'اسم قريب جدًا من ' + brandHit.real + ' بس مش هو',
+          'النطاق اللي في اللينك ' + brandHit.typo + ' مش ' + brandHit.real +
+          '. الفرق حرف أو اتنين، وده أسلوب تقليد مباشر.', 32, brandHit.typo);
+      }
+    }
+
+    /* الكلمات في المسار */
+    var lowerPath = path.toLowerCase();
+    var hitWords = SUSPICIOUS_WORDS.filter(function (w) { return lowerPath.indexOf(w) >= 0; });
+    if (hitWords.length >= 2) {
+      add(findings, 'words-stack', 'المسار فيه كلمات تصيّد متراكمة',
+        'كلمات زي (' + hitWords.slice(0, 5).join(', ') + ') في نفس اللينك من غير ما يكون الموقع نفسه معروف.',
+        Math.min(22, 8 + hitWords.length * 4), hitWords.join(' '));
+    } else if (hitWords.length === 1) {
+      add(findings, 'words', 'كلمة مريبة في المسار: ' + hitWords[0],
+        'الكلمة لوحدها مش دليل، بس بتزيد الشك لما تبقى مع حاجات تانية.', 6, hitWords[0]);
+    }
+    var arHits = ARABIC_SCAM_WORDS.filter(function (w) {
+      try { return decodeURIComponent(lowerPath).indexOf(w) >= 0 || lowerPath.indexOf(encodeURIComponent(w).toLowerCase()) >= 0; }
+      catch (e) { return lowerPath.indexOf(w) >= 0; }
+    });
+    if (arHits.length) {
+      add(findings, 'arabic-scam', 'كلمات إغراء بالعربي: ' + arHits.slice(0, 4).join('، '),
+        'الشحن المجاني والهدايا والشدات مش بتيجي من لينك في واتساب.', 14, arHits.join(' '));
+    }
+
+    /* امتدادات الملفات */
+    var extMatch = lowerPath.match(/\.([a-z0-9]{2,5})(?:$|[?#&"'\s])/g) || [];
+    var exts = extMatch.map(function (m) { return m.replace(/[^a-z0-9]/g, ''); })
+      .filter(function (e, i, a) { return a.indexOf(e) === i; });
+    var worst = 0, worstExt = '';
+    exts.forEach(function (e) {
+      if (BAD_EXT[e] && BAD_EXT[e] > worst) { worst = BAD_EXT[e]; worstExt = e; }
+    });
+    if (worst) {
+      add(findings, 'bad-ext', 'اللينك بيحمّل ملف .' + worstExt,
+        'اللينك بيودّي على تنزيل ملف تنفيذي أو أرشيف. متفتحوش غير لو انت اللي طلبته من المصدر نفسه.',
+        worst, '.' + worstExt);
+    }
+    if (exts.length >= 2) {
+      add(findings, 'double-ext', 'الملف فيه امتدادين: ' + exts.join(' ثم '),
+        'زي invoice.pdf.apk: الامتداد الأخير هو اللي بيتنفذ، والأول مجرد تمويه.', 26, exts.join('.'));
+    }
+
+    /* ترميز مخفي */
+    if (/%00|%2e%2e|%2f%2f|%5c/i.test(input)) {
+      add(findings, 'encoded', 'فيه ترميز مخفي في اللينك',
+        'النسبة المئوية دي بتخفي حروف زي النقطة والسلاش عشان تخدع الفلاتر.', 14, '%xx');
+    }
+    var b64ish = path.match(/[A-Za-z0-9+/=_-]{28,}/);
+    if (b64ish) {
+      add(findings, 'base64ish', 'فيه جزء طويل مش مفهوم في اللينك',
+        'غالبًا بيانات متشفرة جوه اللينك، بيستخدمها النصب عشان يخبي الهدف أو يمرر بياناتك.', 8,
+        b64ish[0].slice(0, 24) + '…');
+    }
+    if (input.length > 130) {
+      add(findings, 'long-url', 'اللينك طويل جدًا (' + input.length + ' حرف)',
+        'اللينكات الطويلة بتخبي الجزء المهم في آخرها.', 6, String(input.length));
+    }
+    if (u.port && ['80', '443', ''].indexOf(u.port) < 0) {
+      add(findings, 'odd-port', 'الموقع شغال على بورت غريب (' + u.port + ')',
+        'المواقع العادية بتستخدم 443. البورتات التانية بتبان في سيرفرات مؤقتة أو تحت سيطرة المهاجم.', 10, u.port);
+    }
+    var redir = null;
+    u.searchParams.forEach(function (v, k) {
+      if (redir) return;
+      if (REDIRECT_PARAMS.indexOf(k.toLowerCase()) >= 0 && /^https?:\/\//i.test(v)) redir = { k: k, v: v };
+    });
+    if (redir) {
+      add(findings, 'redirect', 'اللينك بيودّي لموقع تاني من جواه',
+        'الباراميتر ' + redir.k + ' بيحوّلك لـ ' + redir.v.slice(0, 80) +
+        '. الموقع اللي بتشوفه مش الموقع اللي هتوصل له.', 16, redir.k);
+    }
+
+    /* علامات إيجابية */
+    var isKnown = KNOWN_GOOD.some(function (d) {
+      return reg === d || uniHost.slice(-(d.length + 1)) === '.' + d;
+    });
+    if (isKnown) {
+      meta.known = true;
+      score -= 12;
+    }
+    if (u.protocol === 'https:') score -= 2;
+
+    /* قواعد مركبة */
+    var ids = findings.map(function (f) { return f.id; });
+    if (ids.indexOf('brand-fake') >= 0 || ids.indexOf('typosquat') >= 0) {
+      if (ids.indexOf('bad-tld') >= 0 || ids.indexOf('free-host') >= 0 || ids.indexOf('shortener') >= 0) {
+        add(findings, 'combo', 'تقليد علامة + استضافة/امتداد مشبوه',
+          'التركيبة دي مع بعض معناها حملة تصيّد شغالة، مش مجرد اسم غريب.', 20, 'combo');
+      }
+    }
+    if (ids.indexOf('bad-ext') >= 0 && ids.indexOf('brand-fake') >= 0) {
+      add(findings, 'combo2', 'تقليد علامة + تحميل ملف',
+        'ده نمط توزيع برامج ضارة تحت اسم شركة معروفة. أخطر تركيبة في القايمة.', 25, 'combo');
+    }
+
+    findings.forEach(function (f) { score += f.weight; });
+    return finish(input, findings, meta, score);
+  }
+
+  function finish(input, findings, meta, score) {
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    var level, label;
+    if (score >= 55) { level = 'danger'; label = 'خطر'; }
+    else if (score >= 25) { level = 'warn'; label = 'مشبوه'; }
+    else { level = 'ok'; label = 'مفيهوش علامات خطر'; }
+    findings.sort(function (a, b) { return b.weight - a.weight; });
+    return { ok: true, input: input, score: score, level: level, label: label,
+      findings: findings, meta: meta };
+  }
+
+  /* فحص عمر النطاق من RDAP — الطلب الوحيد اللي بيخرج من الجهاز، وبيتبعت فيه اسم النطاق بس */
+  function rdapLookup(host, timeoutMs) {
+    var reg = registrable(host);
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, timeoutMs || 9000);
+    return fetch('https://rdap.org/domain/' + encodeURIComponent(reg), ctl ? { signal: ctl.signal } : {})
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        clearTimeout(timer);
+        var created = null, registrar = null;
+        (j.events || []).forEach(function (ev) {
+          if ((ev.eventAction || '').toLowerCase() === 'registration') created = ev.eventDate;
+        });
+        (j.entities || []).forEach(function (en) {
+          if (en.roles && en.roles.indexOf('registrar') >= 0 && en.vcardArray) {
+            var arr = en.vcardArray[1] || [];
+            arr.forEach(function (row) { if (row[0] === 'fn') registrar = row[3]; });
+          }
+        });
+        var ageDays = created ? Math.floor((Date.now() - Date.parse(created)) / 86400000) : null;
+        return { ok: true, domain: reg, created: created, ageDays: ageDays, registrar: registrar };
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        return { ok: false, domain: reg, error: e && e.message ? e.message : 'فشل الاتصال' };
+      });
+  }
+
+  root.PGUrl = { analyze: analyze, rdapLookup: rdapLookup, registrable: registrable,
+    decodeHost: decodeHost, BRANDS: BRANDS };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- imgmeta.js ---- */
+/* PhoneGuard — تحليل بيانات الصورة (الحاوية + EXIF + XMP + بصمات مولدات AI) */
+(function (root) {
+  'use strict';
+
+  var AI_KEYS = [
+    'stable diffusion', 'stablediffusion', 'sdxl', 'sd-turbo', 'flux.1', 'flux1',
+    'midjourney', 'dall-e', 'dall·e', 'openai', 'gpt-image', 'chatgpt',
+    'automatic1111', 'comfyui', 'invokeai', 'novelai', 'fooocus', 'dreamstudio',
+    'leonardo.ai', 'leonardo ai', 'playground ai', 'playgroundai', 'ideogram',
+    'firefly', 'adobe firefly', 'imagen', 'gemini', 'nano banana', 'grok',
+    'krea', 'runway', 'kandinsky', 'deepfloyd', 'wuerstchen', 'pixart',
+    'c2pa', 'content credentials', 'jumbf', 'synthid', 'generated with ai',
+    'ai-generated', 'ai generated'
+  ];
+
+  var CAMERA_MAKES = ['apple', 'samsung', 'xiaomi', 'redmi', 'huawei', 'oppo',
+    'vivo', 'realme', 'nokia', 'motorola', 'oneplus', 'sony', 'canon', 'nikon',
+    'fujifilm', 'panasonic', 'google', 'honor', 'infinix', 'tecno', 'itel',
+    'lg', 'asus', 'lenovo', 'sharp', 'tcl', 'meizu', 'zte'];
+
+  function u8(b) { return b instanceof Uint8Array ? b : new Uint8Array(b); }
+
+  function ascii(bytes, start, len) {
+    var s = '';
+    for (var i = start; i < start + len && i < bytes.length; i++) {
+      var c = bytes[i];
+      s += c === 0 ? '' : String.fromCharCode(c);
+    }
+    return s;
+  }
+
+  function indexOfAscii(bytes, needle, from, to) {
+    var n = needle.length, lim = (to === undefined ? bytes.length : to) - n;
+    for (var i = from || 0; i <= lim; i++) {
+      var ok = true;
+      for (var j = 0; j < n; j++) {
+        if (bytes[i + j] !== needle.charCodeAt(j)) { ok = false; break; }
+      }
+      if (ok) return i;
+    }
+    return -1;
+  }
+
+  /* ---------- TIFF / EXIF ---------- */
+  var TAG_NAMES = {
+    0x0100: 'width', 0x0101: 'height', 0x010e: 'description', 0x010f: 'make',
+    0x0110: 'model', 0x0112: 'orientation', 0x011a: 'xres', 0x011b: 'yres',
+    0x0128: 'resolutionUnit', 0x0131: 'software', 0x0132: 'dateTime',
+    0x013b: 'artist', 0x8298: 'copyright', 0x829a: 'exposureTime',
+    0x829d: 'fNumber', 0x8822: 'exposureProgram', 0x8827: 'iso',
+    0x9003: 'dateTimeOriginal', 0x9010: 'offsetTime', 0x9201: 'shutterSpeed',
+    0x9202: 'aperture', 0x9204: 'exposureBias', 0x9207: 'meteringMode',
+    0x9209: 'flash', 0x920a: 'focalLength', 0x9286: 'userComment',
+    0xa002: 'pixelX', 0xa003: 'pixelY', 0xa402: 'exposureMode',
+    0xa403: 'whiteBalance', 0xa406: 'sceneCapture', 0xa430: 'ownerName',
+    0xa431: 'bodySerial', 0xa432: 'lensSpec', 0xa433: 'lensMake',
+    0xa434: 'lensModel', 0x8769: 'exifIFD', 0x8825: 'gpsIFD'
+  };
+
+  function readEntryValue(bytes, dv, entryOff, endian, type, count, valOff) {
+    var sizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8, 11: 4, 12: 8 };
+    var size = (sizes[type] || 1) * count;
+    var off = size <= 4 ? entryOff + 8 : valOff;
+    if (off < 0 || off + size > bytes.length) return null;
+    var i, out = [];
+    if (type === 2) {
+      return ascii(bytes, off, count).replace(/\0+$/, '');
+    }
+    if (type === 7) {
+      return ascii(bytes, off, Math.min(count, 128)).replace(/\0+$/, '');
+    }
+    if (type === 5 || type === 10) {
+      for (i = 0; i < count && i < 8; i++) {
+        var n = dv.getUint32(off + i * 8, endian === 'II');
+        var d = dv.getUint32(off + i * 8 + 4, endian === 'II');
+        out.push(d ? n / d : 0);
+      }
+      return out.length === 1 ? out[0] : out;
+    }
+    for (i = 0; i < count && i < 64; i++) {
+      if (type === 3) out.push(dv.getUint16(off + i * 2, endian === 'II'));
+      else if (type === 4 || type === 9 || type === 11) out.push(dv.getUint32(off + i * 4, endian === 'II'));
+      else out.push(bytes[off + i]);
+    }
+    return out.length === 1 ? out[0] : out;
+  }
+
+  function parseTiff(bytes, start, end) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var endian = ascii(bytes, start, 2);
+    if (endian !== 'II' && endian !== 'MM') return null;
+    var little = endian === 'II';
+    if (dv.getUint16(start + 2, little) !== 42) return null;
+    var out = { tags: {}, thumbnail: null, ifdCount: 0 };
+    var ifd0 = dv.getUint32(start + 4, little);
+    var seen = {};
+
+    function readIfd(relOff, depth) {
+      var off = start + relOff;
+      if (depth > 3 || relOff <= 0 || off + 2 > bytes.length || seen[relOff]) return 0;
+      seen[relOff] = 1;
+      out.ifdCount++;
+      var count = dv.getUint16(off, little);
+      if (count > 400) return 0;
+      var thumbOff = 0, thumbLen = 0;
+      for (var i = 0; i < count; i++) {
+        var e = off + 2 + i * 12;
+        if (e + 12 > bytes.length) break;
+        var tag = dv.getUint16(e, little);
+        var type = dv.getUint16(e + 2, little);
+        var cnt = dv.getUint32(e + 4, little);
+        var valOff = dv.getUint32(e + 8, little);
+        if (tag === 0x0201) { thumbOff = valOff; continue; }
+        if (tag === 0x0202) { thumbLen = valOff; continue; }
+        if (tag === 0x8769) { readIfd(valOff, depth + 1); continue; }
+        if (tag === 0x8825) { out.hasGps = true; continue; }
+        var name = TAG_NAMES[tag];
+        if (!name) continue;
+        var v = readEntryValue(bytes, dv, e, endian, type, cnt, start + valOff);
+        if (v !== null && v !== undefined && v !== '') out.tags[name] = v;
+      }
+      var next = dv.getUint32(off + 2 + count * 12, little);
+      if (thumbOff && thumbLen && !out.thumbnail) {
+        var tStart = start + thumbOff, tEnd = tStart + thumbLen;
+        if (tStart > 0 && tEnd <= bytes.length) out.thumbnail = bytes.subarray(tStart, tEnd);
+      }
+      return next;
+    }
+    var next = readIfd(ifd0, 0);
+    if (next) readIfd(next, 0); /* IFD1 فيه الصورة المصغرة */
+    return out;
+  }
+
+  /* ---------- JPEG ---------- */
+  function parseJpeg(bytes) {
+    var res = { format: 'jpeg', exif: null, xmp: '', comments: [], dqt: [], progressive: false, dims: null };
+    var i = 2;
+    while (i < bytes.length - 4) {
+      if (bytes[i] !== 0xff) { i++; continue; }
+      var marker = bytes[i + 1];
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+      if (marker === 0xd9 || marker === 0xda) break;
+      var len = (bytes[i + 2] << 8) | bytes[i + 3];
+      var segStart = i + 4, segEnd = i + 2 + len;
+      if (len < 2 || segEnd > bytes.length) break;
+      if (marker === 0xe1) {
+        if (indexOfAscii(bytes, [0x45, 0x78, 0x69, 0x66, 0, 0], segStart, segStart + 8) === segStart) {
+          var t = parseTiff(bytes, segStart + 6, segEnd);
+          if (t) res.exif = t;
+        } else if (indexOfAscii(bytes, 'http://ns.adobe.com/xap', segStart, segStart + 40) >= 0) {
+          res.xmp += ascii(bytes, segStart, segEnd - segStart);
+        }
+      } else if (marker === 0xed && indexOfAscii(bytes, 'Photoshop', segStart, segStart + 20) >= 0) {
+        res.hasPhotoshopIptc = true;
+      } else if (marker === 0xfe) {
+        res.comments.push(ascii(bytes, segStart, Math.min(segEnd - segStart, 400)));
+      } else if (marker === 0xdb) {
+        var p = segStart;
+        while (p < segEnd - 1) {
+          var pq = bytes[p] >> 4, tq = bytes[p] & 15, n = tq === 0 ? 64 : 64;
+          var table = [];
+          p++;
+          for (var k = 0; k < n && p < segEnd; k++) {
+            table.push(pq ? ((bytes[p] << 8) | bytes[p + 1]) : bytes[p]);
+            p += pq ? 2 : 1;
+          }
+          res.dqt.push(table);
+        }
+      } else if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        res.progressive = marker === 0xc2 || marker === 0xc6 || marker === 0xca || marker === 0xce;
+        var dv2 = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        res.dims = { h: dv2.getUint16(segStart + 1), w: dv2.getUint16(segStart + 3), comps: bytes[segStart + 5] };
+      }
+      i = segEnd;
+    }
+    return res;
+  }
+
+  /* ---------- PNG ---------- */
+  function parsePng(bytes) {
+    var res = { format: 'png', texts: {}, exif: null, xmp: '', dims: null };
+    var i = 8;
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    while (i + 8 <= bytes.length) {
+      var len = dv.getUint32(i);
+      var type = ascii(bytes, i + 4, 4);
+      var dataStart = i + 8, dataEnd = dataStart + len;
+      if (dataEnd > bytes.length) break;
+      if (type === 'IHDR') {
+        res.dims = { w: dv.getUint32(dataStart), h: dv.getUint32(dataStart + 4),
+          bitDepth: bytes[dataStart + 8], colorType: bytes[dataStart + 9],
+          interlace: bytes[dataStart + 12] };
+      } else if (type === 'tEXt') {
+        var z = bytes.indexOf(0, dataStart);
+        if (z > 0 && z < dataEnd) {
+          res.texts[ascii(bytes, dataStart, z - dataStart)] = ascii(bytes, z + 1, dataEnd - z - 1);
+        }
+      } else if (type === 'iTXt') {
+        var z1 = bytes.indexOf(0, dataStart);
+        if (z1 > 0) {
+          var key = ascii(bytes, dataStart, z1 - dataStart);
+          var p2 = z1 + 1;
+          var compressed = bytes[p2] === 1;
+          p2 += 2;
+          var z2 = bytes.indexOf(0, p2); if (z2 < 0) z2 = p2;
+          p2 = z2 + 1;
+          var z3 = bytes.indexOf(0, p2); if (z3 < 0) z3 = p2;
+          p2 = z3 + 1;
+          var txt = ascii(bytes, p2, dataEnd - p2);
+          res.texts[key] = (compressed ? '[مضغوط] ' : '') + txt;
+        }
+      } else if (type === 'zTXt') {
+        var zz = bytes.indexOf(0, dataStart);
+        if (zz > 0) res.texts[ascii(bytes, dataStart, zz - dataStart)] = '[مضغوط]';
+      } else if (type === 'eXIf') {
+        var t = parseTiff(bytes, dataStart, dataEnd);
+        if (t) res.exif = t;
+      } else if (type === 'IEND') break;
+      i = dataEnd + 4;
+    }
+    return res;
+  }
+
+  /* ---------- WebP ---------- */
+  function parseWebp(bytes) {
+    var res = { format: 'webp', texts: {}, exif: null, xmp: '', dims: null };
+    var i = 12;
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    while (i + 8 <= bytes.length) {
+      var type = ascii(bytes, i, 4);
+      var len = dv.getUint32(i + 4, true);
+      var ds = i + 8, de = ds + len;
+      if (de > bytes.length) break;
+      if (type === 'EXIF') { var t = parseTiff(bytes, ds + (ascii(bytes, ds, 6) === 'Exif\0\0' ? 6 : 0), de); if (t) res.exif = t; }
+      else if (type === 'XMP ') res.xmp = ascii(bytes, ds, de - ds);
+      i = de + (len & 1);
+    }
+    return res;
+  }
+
+  function sniff(bytes) {
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'jpeg';
+    if (bytes[0] === 0x89 && ascii(bytes, 1, 3) === 'PNG') return 'png';
+    if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'webp';
+    if (ascii(bytes, 4, 4) === 'ftyp') {
+      var brand = ascii(bytes, 8, 4);
+      if (/heic|heix|hevc|mif1|msf1|avif/i.test(brand)) return 'heif';
+      return 'mp4';
+    }
+    if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return 'gif';
+    if (bytes[0] === 0x42 && bytes[1] === 0x4d) return 'bmp';
+    return 'unknown';
+  }
+
+  function parseMeta(buffer) {
+    var bytes = u8(buffer);
+    var format = sniff(bytes);
+    var out = { format: format, size: bytes.length, exif: null, texts: {}, xmp: '', comments: [],
+      dqt: [], progressive: false, dims: null, aiHits: [], c2pa: false, generatorPrompt: null };
+    var parsed = null;
+    try {
+      if (format === 'jpeg') parsed = parseJpeg(bytes);
+      else if (format === 'png') parsed = parsePng(bytes);
+      else if (format === 'webp') parsed = parseWebp(bytes);
+    } catch (e) { out.parseError = String(e && e.message || e); }
+    if (parsed) {
+      out.exif = parsed.exif;
+      out.texts = parsed.texts || {};
+      out.xmp = parsed.xmp || '';
+      out.comments = parsed.comments || [];
+      out.dqt = parsed.dqt || [];
+      out.progressive = !!parsed.progressive;
+      out.dims = parsed.dims || out.dims;
+      if (parsed.hasPhotoshopIptc) out.hasPhotoshopIptc = true;
+    }
+
+    var textBag = (out.xmp || '') + ' ' + JSON.stringify(out.texts || {}) + ' ' +
+      JSON.stringify(out.comments || {}) + ' ' + JSON.stringify(out.exif ? out.exif.tags : {});
+    var low = textBag.toLowerCase();
+    AI_KEYS.forEach(function (k) {
+      if (low.indexOf(k) >= 0) out.aiHits.push(k);
+    });
+    if (/c2pa|jumbf|content credentials/i.test(textBag) || indexOfAscii(bytes, 'c2pa') >= 0) out.c2pa = true;
+    var gen = out.texts && out.texts.parameters;
+    if (gen && /steps:/i.test(gen)) out.generatorPrompt = gen.slice(0, 600);
+    if (!out.generatorPrompt && out.xmp && /<dc:description|<photoshop:TextLayers/.test(out.xmp)) {
+      out.generatorPrompt = out.xmp.slice(0, 400);
+    }
+    out.hasCameraExif = !!(out.exif && (out.exif.tags.make || out.exif.tags.model));
+    if (out.exif && out.exif.tags.make) {
+      var mk = String(out.exif.tags.make).toLowerCase();
+      out.cameraMakeKnown = CAMERA_MAKES.some(function (c) { return mk.indexOf(c) >= 0; });
+    }
+    out.hasThumb = !!(out.exif && out.exif.thumbnail && out.exif.thumbnail.length > 100);
+    return out;
+  }
+
+  root.PGImgMeta = { parseMeta: parseMeta, sniff: sniff, AI_KEYS: AI_KEYS, CAMERA_MAKES: CAMERA_MAKES };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- imgpixels.js ---- */
+/* PhoneGuard — تحليل بكسلات الصورة: ضوضاء، DCT، طيف، ألوان، حدود.
+   الطرق دي كلها إحصائية. بتدي مؤشرات قوية، بس مش دليل قاطع لوحدها. */
+(function (root) {
+  'use strict';
+
+  function toGray(img) {
+    var d = img.data, n = img.width * img.height, g = new Float32Array(n);
+    for (var i = 0, p = 0; i < n; i++, p += 4) {
+      g[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    }
+    return g;
+  }
+
+  function residual(g, w, h) {
+    var r = new Float32Array(w * h);
+    for (var y = 1; y < h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var i = y * w + x;
+        r[i] = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w];
+      }
+    }
+    return r;
+  }
+
+  function blockStats(r, w, h, bs) {
+    var blocks = [];
+    for (var by = 1; by + bs < h; by += bs) {
+      for (var bx = 1; bx + bs < w; bx += bs) {
+        var sum = 0, sum2 = 0, cnt = 0;
+        for (var y = by; y < by + bs; y++) {
+          for (var x = bx; x < bx + bs; x++) {
+            var v = r[y * w + x];
+            sum += Math.abs(v); sum2 += v * v; cnt++;
+          }
+        }
+        var meanAbs = sum / cnt;
+        blocks.push({ meanAbs: meanAbs, varv: sum2 / cnt - meanAbs * meanAbs, bx: bx, by: by });
+      }
+    }
+    return blocks;
+  }
+
+  function percentile(arr, p) {
+    if (!arr.length) return 0;
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    return a[Math.min(a.length - 1, Math.max(0, Math.floor(a.length * p)))];
+  }
+
+  function autocorrFlat(g, r, w, h, blocks) {
+    var flat = blocks.slice().sort(function (a, b) { return a.meanAbs - b.meanAbs; })
+      .slice(0, Math.max(1, Math.floor(blocks.length * 0.25)));
+    var num = 0, den = 0, numV = 0;
+    flat.forEach(function (b) {
+      for (var y = b.by; y < b.by + 8; y++) {
+        for (var x = b.bx + 1; x < b.bx + 7; x++) {
+          var i = y * w + x;
+          num += r[i] * r[i + 1];
+          numV += r[i] * r[i + w];
+          den += r[i] * r[i];
+        }
+      }
+    });
+    return { h: den ? num / den : 0, v: den ? numV / den : 0 };
+  }
+
+  var COS = (function () {
+    var t = [];
+    for (var u = 0; u < 8; u++) {
+      t[u] = [];
+      for (var x = 0; x < 8; x++) t[u][x] = Math.cos((2 * x + 1) * u * Math.PI / 16);
+    }
+    return t;
+  })();
+
+  function dct8(block) {
+    var out = new Float32Array(64);
+    for (var u = 0; u < 8; u++) {
+      for (var v = 0; v < 8; v++) {
+        var s = 0;
+        for (var x = 0; x < 8; x++) {
+          for (var y = 0; y < 8; y++) {
+            s += block[y * 8 + x] * COS[u][x] * COS[v][y];
+          }
+        }
+        var cu = u === 0 ? 0.3536 : 0.5, cv = v === 0 ? 0.3536 : 0.5;
+        out[u * 8 + v] = cu * cv * s;
+      }
+    }
+    return out;
+  }
+
+  function hfEnergy(g, w, h) {
+    var tot = 0, hf = 0, mid = 0, block = new Float32Array(64), n = 0;
+    for (var by = 0; by + 8 <= h; by += 8) {
+      for (var bx = 0; bx + 8 <= w; bx += 8) {
+        for (var y = 0; y < 8; y++) {
+          for (var x = 0; x < 8; x++) block[y * 8 + x] = g[(by + y) * w + bx + x] - 128;
+        }
+        var c = dct8(block);
+        for (var i = 0; i < 64; i++) {
+          var e = c[i] * c[i];
+          tot += e;
+          var u = (i / 8) | 0, v = i % 8;
+          var f = u + v;
+          if (f >= 10) hf += e; else if (f >= 4) mid += e;
+        }
+        n++;
+      }
+    }
+    return { ratio: tot ? hf / tot : 0, midRatio: tot ? mid / tot : 0, blocks: n };
+  }
+
+  function fft1d(re, im) {
+    var n = re.length, i, j, k, m, len, ang, wr, wi, tr, ti;
+    for (i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (len = 2; len <= n; len <<= 1) {
+      ang = -2 * Math.PI / len;
+      wr = Math.cos(ang); wi = Math.sin(ang);
+      for (i = 0; i < n; i += len) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < len / 2; k++) {
+          var a = i + k, b = a + len / 2;
+          tr = re[b] * cr - im[b] * ci;
+          ti = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti;
+          re[a] += tr; im[a] += ti;
+          var ncr = cr * wr - ci * wi;
+          ci = cr * wi + ci * wr; cr = ncr;
+        }
+      }
+    }
+  }
+
+  function spectrum(g, w, h, size) {
+    size = size || 128;
+    var re = [], im = [], x, y;
+    for (y = 0; y < size; y++) {
+      re.push(new Float32Array(size)); im.push(new Float32Array(size));
+      for (x = 0; x < size; x++) {
+        var sx = Math.floor(x * w / size), sy = Math.floor(y * h / size);
+        var v = g[sy * w + sx] - 128;
+        var wy = 0.5 - 0.5 * Math.cos(2 * Math.PI * y / (size - 1));
+        var wx = 0.5 - 0.5 * Math.cos(2 * Math.PI * x / (size - 1));
+        re[y][x] = v * wy * wx;
+      }
+    }
+    for (y = 0; y < size; y++) fft1d(re[y], im[y]);
+    var colRe = new Float32Array(size), colIm = new Float32Array(size);
+    for (x = 0; x < size; x++) {
+      for (y = 0; y < size; y++) { colRe[y] = re[y][x]; colIm[y] = im[y][x]; }
+      fft1d(colRe, colIm);
+      for (y = 0; y < size; y++) { re[y][x] = colRe[y]; im[y][x] = colIm[y]; }
+    }
+    var mag = new Float32Array(size * size), total = 0;
+    for (y = 0; y < size; y++) {
+      for (x = 0; x < size; x++) {
+        var m = Math.sqrt(re[y][x] * re[y][x] + im[y][x] * im[y][x]);
+        mag[y * size + x] = m; total += m;
+      }
+    }
+    return { mag: mag, size: size, total: total };
+  }
+
+  function spectralPeaks(sp) {
+    var size = sp.size, mag = sp.mag, cx = size / 2, cy = size / 2;
+    var spikes = 0, maxRatio = 0, bestR = 0;
+    for (var y = 2; y < size / 2; y++) {
+      for (var x = 2; x < size / 2; x++) {
+        var v = mag[y * size + x];
+        if (v <= 0) continue;
+        var nb = 0, cnt = 0;
+        for (var dy = -2; dy <= 2; dy++) {
+          for (var dx = -2; dx <= 2; dx++) {
+            if (!dx && !dy) continue;
+            nb += mag[(y + dy) * size + (x + dx)]; cnt++;
+          }
+        }
+        var local = nb / cnt;
+        if (!local) continue;
+        var ratio = v / local;
+        var rad = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+        if (ratio > 8 && rad > 6) {
+          spikes++;
+          if (ratio > maxRatio) { maxRatio = ratio; bestR = rad; }
+        }
+      }
+    }
+    return { spikes: spikes, maxRatio: maxRatio, radius: bestR };
+  }
+
+  function colorStats(img) {
+    var d = img.data, n = img.width * img.height;
+    var satSum = 0, sat2 = 0, clipped = 0, dark = 0;
+    var uniq = new Set(), rg = 0, yb = 0;
+    for (var i = 0, p = 0; i < n; i++, p += 4) {
+      var r = d[p], gg = d[p + 1], b = d[p + 2];
+      var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+      var s = mx === 0 ? 0 : (mx - mn) / mx;
+      satSum += s; sat2 += s * s;
+      if (mx >= 254 && (mx - mn) < 12) clipped++;
+      if (mx <= 3) dark++;
+      rg += r - gg; yb += 0.5 * (r + gg) - b;
+      if (uniq.size < 200000 && (i % 3 === 0)) uniq.add((r >> 2) << 12 | (gg >> 2) << 6 | (b >> 2));
+    }
+    var satMean = satSum / n;
+    return {
+      satMean: satMean,
+      satStd: Math.sqrt(Math.max(0, sat2 / n - satMean * satMean)),
+      clippedRatio: clipped / n,
+      darkRatio: dark / n,
+      uniqColors: uniq.size,
+      colorfulness: Math.sqrt((rg / n) * (rg / n) + (yb / n) * (yb / n))
+    };
+  }
+
+  function edgeStats(g, w, h) {
+    var sum = 0, n = 0, strong = 0, blockJump = 0, bn = 0;
+    for (var y = 1; y < h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var i = y * w + x;
+        var gx = g[i + 1] - g[i - 1], gy = g[i + w] - g[i - w];
+        var m = Math.sqrt(gx * gx + gy * gy);
+        sum += m; n++;
+        if (m > 60) strong++;
+        if (x % 8 === 0) { blockJump += Math.abs(g[i] - g[i - 1]); bn++; }
+      }
+    }
+    return { gradMean: sum / n, strongEdgeRatio: strong / n, blockiness: bn ? blockJump / bn : 0 };
+  }
+
+  function histogram(g) {
+    var hb = new Float32Array(256), n = g.length;
+    for (var i = 0; i < n; i++) hb[Math.min(255, Math.max(0, Math.round(g[i])))]++;
+    var ent = 0, empty = 0;
+    for (i = 0; i < 256; i++) {
+      var p = hb[i] / n;
+      if (p > 0) ent -= p * Math.log2(p); else empty++;
+    }
+    return { entropy: ent, emptyBins: empty };
+  }
+
+  /* مقارنة الصورة بالصورة المصغرة اللي جوه EXIF */
+  function compareThumb(mainGray, mw, mh, thumbGray, tw, th) {
+    var S = 32, a = new Float32Array(S * S), b = new Float32Array(S * S);
+    var x, y;
+    for (y = 0; y < S; y++) {
+      for (x = 0; x < S; x++) {
+        a[y * S + x] = mainGray[Math.floor(y * mh / S) * mw + Math.floor(x * mw / S)];
+        b[y * S + x] = thumbGray[Math.floor(y * th / S) * tw + Math.floor(x * tw / S)];
+      }
+    }
+    var ma = 0, mb = 0;
+    for (var i = 0; i < a.length; i++) { ma += a[i]; mb += b[i]; }
+    ma /= a.length; mb /= b.length;
+    var num = 0, da = 0, db = 0;
+    for (i = 0; i < a.length; i++) {
+      var daa = a[i] - ma, dbb = b[i] - mb;
+      num += daa * dbb; da += daa * daa; db += dbb * dbb;
+    }
+    return da && db ? num / Math.sqrt(da * db) : 0;
+  }
+
+  function analyzePixels(img) {
+    var g = toGray(img), w = img.width, h = img.height;
+    var r = residual(g, w, h);
+    var blocks = blockStats(r, w, h, 8);
+    var floor = percentile(blocks.map(function (b) { return b.meanAbs; }), 0.2);
+    var medVar = percentile(blocks.map(function (b) { return b.varv; }), 0.5);
+    var ac = autocorrFlat(g, r, w, h, blocks);
+    var hf = hfEnergy(g, w, h);
+    var sp = spectrum(g, w, h, Math.min(128, Math.max(64, Math.floor(Math.min(w, h) / 4))));
+    var peaks = spectralPeaks(sp);
+    var col = colorStats(img);
+    var ed = edgeStats(g, w, h);
+    var hist = histogram(g);
+    return {
+      width: w, height: h,
+      noiseFloor: floor, blockVarMedian: medVar,
+      acH: ac.h, acV: ac.v,
+      hfRatio: hf.ratio, midRatio: hf.midRatio,
+      spikes: peaks.spikes, spikeMax: peaks.maxRatio, spikeRadius: peaks.radius,
+      sat: col, edges: ed, hist: hist
+    };
+  }
+
+  /* تحويل الأرقام لمؤشرات مفهومة + وزن كل مؤشر */
+  function score(meta, m) {
+    var out = [], score = 0;
+    function add(title, detail, weight, verdict) {
+      out.push({ title: title, detail: detail, weight: weight, verdict: verdict });
+      score += weight;
+    }
+
+    /* ---------- 1) أدلة قاطعة من الملف نفسه ---------- */
+    if (meta.generatorPrompt) {
+      add('الملف فيه بيانات مولد صور بالكامل',
+        'جوه الصورة فيه سطر بيوصف الصورة بالكلمات وإعدادات التوليد (Steps / Sampler / CFG / Seed). ' +
+        'ده مش بيحصل إلا لو الصورة طلعت من أداة زي Stable Diffusion أو ComfyUI أو Automatic1111.',
+        45, 'ai');
+    }
+    if (meta.aiHits && meta.aiHits.length) {
+      add('اسم أداة توليد مكتوب جوه بيانات الصورة',
+        'العلامات اللي اتلقت: ' + meta.aiHits.slice(0, 8).join('، ') + '.',
+        meta.c2pa ? 25 : 35, 'ai');
+    }
+    if (meta.c2pa) {
+      add('الصورة فيها Content Credentials (C2PA)',
+        'C2PA ده توقيع بيقول الصورة اتعملت أو اتعدلت بأداة إيه. وجوده معناه إن فيه سجل تعديل رقمي، ' +
+        'ومحتاجه نقراه من جوه الملف. لو فيه "trainedAlgorithmicMedia" يبقى الصورة مولدة بالذكاء الاصطناعي رسميًا.',
+        12, 'ai-maybe');
+    }
+    if (meta.hasCameraExif && meta.cameraMakeKnown) {
+      add('بيانات كاميرا حقيقية موجودة',
+        'الكاميرا: ' + (meta.exif.tags.make || '') + ' ' + (meta.exif.tags.model || '') +
+        (meta.exif.tags.dateTimeOriginal ? ' — تاريخ التصوير: ' + meta.exif.tags.dateTimeOriginal : '') + '.',
+        -22, 'real');
+    } else if (!meta.hasCameraExif) {
+      add('مفيش أي بيانات كاميرا (EXIF)',
+        'الصور اللي بتتصور بالموبايل بتحتوي عادة على اسم الجهاز ووقت التصوير. غيابها ممكن يكون ' +
+        'لأن الصورة اتشالت بياناتها (واتساب وتليجرام بيعملوا كده) أو لأنها مش صورة كاميرا من الأساس.',
+        6, 'ai-maybe');
+    }
+
+    /* ---------- 2) الضوضاء ---------- */
+    if (m.noiseFloor < 0.55) {
+      add('مستوى الضوضاء شبه معدوم في المناطق الهادئة',
+        'المتوسط ' + m.noiseFloor.toFixed(2) + ' (الصور الحقيقية عادة من 0.8 لفوق). ده بيحصل في الصور ' +
+        'المولدة، لأن مفيش حساس كاميرا بيسيب أثر ضوضاء.',
+        18, 'ai');
+    } else if (m.noiseFloor < 1.1) {
+      add('ضوضاء أقل من المعتاد',
+        'المتوسط ' + m.noiseFloor.toFixed(2) + '. ممكن تكون صورة حقيقية اتنضفت بفلتر، أو مولدة.',
+        8, 'ai-maybe');
+    } else {
+      add('فيه ضوضاء حساس طبيعية',
+        'المتوسط ' + m.noiseFloor.toFixed(2) + ' وده في مدى الكاميرات الحقيقية.',
+        -10, 'real');
+    }
+    if (Math.abs(m.acH) < 0.06 && Math.abs(m.acV) < 0.06 && m.noiseFloor < 1.5) {
+      add('الضوضاء مش مترابطة بين البكسلات المتجاورة',
+        'الترابط الأفقي ' + m.acH.toFixed(2) + ' والرأسي ' + m.acV.toFixed(2) + '. ضوضاء الحساس الحقيقية ' +
+        'مترابطة؛ الضوضاء الصناعية اللي بتتضاف بعد التوليد بتكون عشوائية.',
+        10, 'ai-maybe');
+    }
+
+    /* ---------- 3) الترددات والطيف ---------- */
+    if (m.hfRatio < 0.02) {
+      add('تفاصيل عالية التردد قليلة جدًا',
+        'نسبة الطاقة في التفاصيل الدقيقة ' + (m.hfRatio * 100).toFixed(2) + '%. الصور المولدة والمكبرة ' +
+        'صناعيًا بتفقد التفاصيل الدقيقة دي.',
+        12, 'ai-maybe');
+    }
+    if (m.spikes > 40) {
+      add('نمط دوري في الطيف (' + m.spikes + ' قمة)',
+        'فيه قمم متكررة في الترددات، وده أثر مشهور لعمليات التكبير بالشبكات العصبية (upsampling). ' +
+        'أقوى قمة عند نصف قطر ' + m.spikeRadius.toFixed(1) + '.',
+        14, 'ai-maybe');
+    }
+
+    /* ---------- 4) الألوان ---------- */
+    if (m.sat.clippedRatio > 0.02) {
+      add('نسبة عالية من البكسلات المحروقة في الإضاءة',
+        (m.sat.clippedRatio * 100).toFixed(1) + '% من البكسلات وصلت أقصى إضاءة. المولدات بتحب تعمل ' +
+        'إضاءة درامية، بس الكاميرا الحقيقية بتحافظ على تفاصيل أكتر.',
+        8, 'ai-maybe');
+    }
+    if (m.sat.satMean > 0.55 && m.sat.satStd < 0.18) {
+      add('تشبع لوني عالي وموحّد',
+        'متوسط التشبع ' + m.sat.satMean.toFixed(2) + ' وانحرافه ' + m.sat.satStd.toFixed(2) +
+        '. الألوان الفاقعة المتساوية من غير تنوع = بصمة أسلوب مولّد.',
+        10, 'ai-maybe');
+    }
+    if (m.hist.entropy > 7.6 && m.noiseFloor < 1) {
+      add('توزيع الإضاءة ناعم جدًا مع ضوضاء قليلة',
+        'الإنتروبيا ' + m.hist.entropy.toFixed(2) + ' بت وده ناتج عن تدرجات ناعمة مثالية.',
+        6, 'ai-maybe');
+    }
+    if (m.edges.blockiness > 6 && meta.format === 'jpeg') {
+      add('أثر ضغط JPEG قوي على حدود البلوكات',
+        'الفرق على حدود كل 8 بكسل ' + m.edges.blockiness.toFixed(1) + '. معناه إن الصورة اتحفظت أو ' +
+        'اتعاد ضغطها أكتر من مرة، وده بيحصل كتير لما حد ينزّل صورة ويعيد حفظها.',
+        6, 'edit');
+    }
+    return { findings: out, score: Math.round(Math.max(0, Math.min(100, score))) };
+  }
+
+  function verdictOf(score, hasStrongAi) {
+    if (hasStrongAi) return { level: 'ai', label: 'الصورة مولدة بالذكاء الاصطناعي (دليل من الملف)' };
+    if (score >= 55) return { level: 'ai', label: 'مؤشرات قوية إنها مولدة' };
+    if (score >= 28) return { level: 'maybe', label: 'مؤشرات متوسطة — محتاجة تدقيق' };
+    if (score >= 10) return { level: 'weak', label: 'مؤشرات ضعيفة' };
+    return { level: 'real', label: 'مفيش مؤشرات توليد' };
+  }
+
+  root.PGImgPixels = {
+    analyzePixels: analyzePixels, score: score, verdictOf: verdictOf,
+    toGray: toGray, compareThumb: compareThumb, residual: residual
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- bytes.js ---- */
+/* PhoneGuard — تحليل أي ملف: بصمات، نوع حقيقي، إنتروبيا، نصوص، مؤشرات خطر */
+(function (root) {
+  'use strict';
+
+  var K = [
+    0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+    0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+    0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+    0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+    0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+    0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+    0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+    0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391
+  ];
+  var SHIFT = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21];
+
+  function md5(bytes) {
+    var len = bytes.length;
+    var withPad = ((len + 8) >> 6) + 1;
+    var words = new Int32Array(withPad * 16);
+    var i;
+    for (i = 0; i < len; i++) words[i >> 2] |= bytes[i] << ((i % 4) * 8);
+    words[i >> 2] |= 0x80 << ((i % 4) * 8);
+    words[withPad * 16 - 2] = len * 8;
+    var a = 1732584193, b = -271733879, c = -1732584194, d = 271733878;
+    for (var w = 0; w < words.length; w += 16) {
+      var oa = a, ob = b, oc = c, od = d, f, g, tmp;
+      for (var r = 0; r < 64; r++) {
+        if (r < 16) { f = (b & c) | (~b & d); g = r; }
+        else if (r < 32) { f = (d & b) | (~d & c); g = (5 * r + 1) % 16; }
+        else if (r < 48) { f = b ^ c ^ d; g = (3 * r + 5) % 16; }
+        else { f = c ^ (b | ~d); g = (7 * r) % 16; }
+        tmp = d; d = c; c = b;
+        var x = (a + f + K[r] + words[w + g]) | 0;
+        b = (b + ((x << SHIFT[r]) | (x >>> (32 - SHIFT[r])))) | 0;
+        a = tmp;
+      }
+      a = (a + oa) | 0; b = (b + ob) | 0; c = (c + oc) | 0; d = (d + od) | 0;
+    }
+    return [a, b, c, d].map(function (n) {
+      var s = (n >>> 0).toString(16);
+      while (s.length < 8) s = '0' + s;
+      return s;
+    }).join('');
+  }
+
+  function hex(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+    return s;
+  }
+
+  function webHash(algo, bytes) {
+    if (!root.crypto || !root.crypto.subtle) return Promise.resolve(null);
+    return root.crypto.subtle.digest(algo, bytes).then(hex).catch(function () { return null; });
+  }
+
+  var SIGNATURES = [
+    { m: [0x50, 0x4b, 0x03, 0x04], type: 'zip', desc: 'أرشيف ZIP (أو APK/JAR/DOCX)' },
+    { m: [0x7f, 0x45, 0x4c, 0x46], type: 'elf', desc: 'ملف تنفيذي لينكس/أندرويد (ELF)' },
+    { m: [0x4d, 0x5a], type: 'pe', desc: 'برنامج ويندوز (PE/EXE)' },
+    { m: [0x25, 0x50, 0x44, 0x46], type: 'pdf', desc: 'مستند PDF' },
+    { m: [0x89, 0x50, 0x4e, 0x47], type: 'png', desc: 'صورة PNG' },
+    { m: [0xff, 0xd8, 0xff], type: 'jpeg', desc: 'صورة JPEG' },
+    { m: [0x47, 0x49, 0x46, 0x38], type: 'gif', desc: 'صورة GIF' },
+    { m: [0x52, 0x49, 0x46, 0x46], type: 'riff', desc: 'RIFF (WebP/WAV/AVI)' },
+    { m: [0x23, 0x21], type: 'script', desc: 'سكربت نصي (#!)' },
+    { m: [0x44, 0x45, 0x58, 0x0a], type: 'dex', desc: 'كود دالفيك (classes.dex)' },
+    { m: [0x1f, 0x8b], type: 'gzip', desc: 'أرشيف gzip' },
+    { m: [0x37, 0x7a, 0xbc, 0xaf], type: '7z', desc: 'أرشيف 7z' },
+    { m: [0x52, 0x61, 0x72, 0x21], type: 'rar', desc: 'أرشيف RAR' },
+    { m: [0xca, 0xfe, 0xba, 0xbe], type: 'macho', desc: 'ملف Mach-O (آبل)' },
+    { m: [0xd0, 0xcf, 0x11, 0xe0], type: 'ole', desc: 'مستند أوفيس قديم / MSI' }
+  ];
+
+  function sniff(bytes) {
+    for (var i = 0; i < SIGNATURES.length; i++) {
+      var s = SIGNATURES[i], ok = true;
+      for (var j = 0; j < s.m.length; j++) {
+        if (bytes[j] !== s.m[j]) { ok = false; break; }
+      }
+      if (ok) return s;
+    }
+    return { type: 'unknown', desc: 'نوع مش معروف من أول بايتات' };
+  }
+
+  function entropy(bytes) {
+    var h = new Float64Array(256), n = bytes.length, i;
+    for (i = 0; i < n; i++) h[bytes[i]]++;
+    var e = 0;
+    for (i = 0; i < 256; i++) {
+      if (h[i]) { var p = h[i] / n; e -= p * Math.log2(p); }
+    }
+    return e;
+  }
+
+  function chunkEntropy(bytes, chunks) {
+    var out = [], size = Math.ceil(bytes.length / chunks);
+    for (var i = 0; i < chunks; i++) {
+      var s = i * size, e = Math.min(bytes.length, s + size);
+      if (s >= e) break;
+      out.push({ start: s, size: e - s, entropy: entropy(bytes.subarray(s, e)) });
+    }
+    return out;
+  }
+
+  var URL_RE = /https?:\/\/[^\s"'<>\\)\]}]{4,200}/g;
+  var IP_RE = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+  var DOMAIN_RE = /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|xyz|top|ru|cn|tk|info|biz|online|site|shop|club|app|dev|me|cc|ws|su|pw)\b/gi;
+  var B64_RE = /[A-Za-z0-9+/]{60,}={0,2}/g;
+
+  var SUSPICIOUS_STRINGS = [
+    ['DexClassLoader', 'بيحمّل كود من برا التطبيق وقت التشغيل', 18],
+    ['PathClassLoader', 'تحميل كود ديناميكي', 8],
+    ['AccessibilityService', 'خدمة إمكانية وصول (بتشوف كل حاجة على الشاشة)', 14],
+    ['BIND_ACCESSIBILITY_SERVICE', 'طلب صلاحية إمكانية الوصول', 14],
+    ['SYSTEM_ALERT_WINDOW', 'رسم فوق التطبيقات التانية (overlay)', 12],
+    ['DEVICE_ADMIN', 'طلب صلاحية مدير الجهاز', 14],
+    ['sendTextMessage', 'إرسال رسائل SMS من ورا ظهرك', 20],
+    ['TelephonyManager', 'قراءة بيانات الشبكة والشريحة', 8],
+    ['getDeviceId', 'قراءة معرّف الجهاز', 8],
+    ['getSubscriberId', 'قراءة معرّف الشريحة (IMSI)', 12],
+    ['su ', 'محاولة استخدام صلاحيات روت', 14],
+    ['busybox', 'أدوات لينكس (بتستخدم في استغلال الروت)', 12],
+    ['/system/bin/sh', 'تنفيذ أوامر شل', 12],
+    ['Runtime;->exec', 'تنفيذ أوامر نظام', 14],
+    ['java.lang.Runtime', 'تنفيذ أوامر نظام', 10],
+    ['onAccessibilityEvent', 'مراقبة كل حاجة على الشاشة', 16],
+    ['NotificationListenerService', 'قراءة كل الإشعارات (فيه أكواد OTP)', 16],
+    ['MediaProjection', 'تسجيل الشاشة', 12],
+    ['Camera', 'الوصول للكاميرا', 6],
+    ['RECORD_AUDIO', 'تسجيل الصوت', 8],
+    ['READ_SMS', 'قراءة الرسائل', 14],
+    ['READ_CONTACTS', 'قراءة جهات الاتصال', 10],
+    ['READ_CALL_LOG', 'قراءة سجل المكالمات', 12],
+    ['CALL_PHONE', 'إجراء مكالمات', 8],
+    ['INSTALL_PACKAGES', 'تثبيت تطبيقات تانية بنفسه', 20],
+    ['REQUEST_INSTALL_PACKAGES', 'بيطلب تثبيت تطبيقات', 14],
+    ['DELETE_PACKAGES', 'حذف تطبيقات', 12],
+    ['QUERY_ALL_PACKAGES', 'بيشوف كل التطبيقات المثبتة', 8],
+    ['SYSTEM_ALERT', 'نافذة فوق التطبيقات', 10],
+    ['android:debuggable', 'التطبيق قابل للتتبع والتعديل', 14],
+    ['test-keys', 'متوقّع بمفتاح اختبار', 18],
+    ['eval(', 'كود بينفذ نفسه', 10],
+    ['base64_decode', 'فك تشفير مخفي', 8],
+    ['shell_exec', 'تنفيذ أوامر نظام', 14],
+    ['powershell', 'أوامر ويندوز', 12],
+    ['WScript.Shell', 'تحكم في ويندوز', 16],
+    ['CreateObject', 'إنشاء كائنات COM (ماكرو)', 10],
+    ['AutoOpen', 'ماكرو بيشتغل لوحده', 18],
+    ['Document_Open', 'ماكرو بيشتغل لوحده', 18],
+    ['/etc/passwd', 'محاولة قراءة ملفات النظام', 14],
+    ['chmod 777', 'فتح صلاحيات كاملة', 10],
+    ['curl ', 'تحميل من النت', 6],
+    ['wget ', 'تحميل من النت', 6],
+    ['nc -e', 'شل عكسي (netcat)', 24],
+    ['/dev/tcp/', 'اتصال شبكة عكسي', 22]
+  ];
+
+  function extractStrings(bytes, max) {
+    var res = [], cur = '', start = 0, i, c;
+    var limit = Math.min(bytes.length, max || 4 * 1024 * 1024);
+    for (i = 0; i < limit; i++) {
+      c = bytes[i];
+      if (c >= 32 && c < 127) {
+        if (!cur) start = i;
+        cur += String.fromCharCode(c);
+      } else {
+        if (cur.length >= 4) res.push({ s: cur, off: start });
+        cur = '';
+      }
+      if (res.length > 60000) break;
+    }
+    if (cur.length >= 4) res.push({ s: cur, off: start });
+    /* نصوص UTF-16LE (زي اللي في ملفات أندرويد) */
+    var cur16 = '';
+    for (i = 0; i + 1 < limit; i += 2) {
+      c = bytes[i];
+      if (c >= 32 && c < 127 && bytes[i + 1] === 0) cur16 += String.fromCharCode(c);
+      else {
+        if (cur16.length >= 5) res.push({ s: cur16, off: i, utf16: true });
+        cur16 = '';
+      }
+    }
+    return res;
+  }
+
+  function analyzeStrings(strings) {
+    var bag = strings.map(function (x) { return x.s; }).join('\n');
+    var urls = (bag.match(URL_RE) || []).filter(uniq).slice(0, 60);
+    var ips = (bag.match(IP_RE) || []).filter(uniq).slice(0, 30);
+    var domains = (bag.match(DOMAIN_RE) || []).map(function (d) { return d.toLowerCase(); })
+      .filter(uniq).slice(0, 60);
+    var b64 = (bag.match(B64_RE) || []).slice(0, 6);
+    var hits = [];
+    SUSPICIOUS_STRINGS.forEach(function (row) {
+      if (bag.indexOf(row[0]) >= 0) hits.push({ token: row[0], why: row[1], weight: row[2] });
+    });
+    var seen = {}, out = [];
+    hits.forEach(function (h) {
+      if (seen[h.why]) return;
+      seen[h.why] = 1; out.push(h);
+    });
+    out.sort(function (a, b) { return b.weight - a.weight; });
+    return { urls: urls, ips: ips, domains: domains, base64: b64, hits: out, total: strings.length };
+  }
+
+  function uniq(v, i, a) { return a.indexOf(v) === i; }
+
+  function analyzeFile(bytes, name, maxStrings) {
+    bytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    var sig = sniff(bytes);
+    var e = entropy(bytes);
+    var chunks = chunkEntropy(bytes, Math.min(24, Math.max(4, Math.floor(bytes.length / 65536) || 4)));
+    var strings = extractStrings(bytes, maxStrings);
+    var strInfo = analyzeStrings(strings);
+    return Promise.all([
+      webHash('SHA-256', bytes), webHash('SHA-1', bytes)
+    ]).then(function (h) {
+      var md5v = bytes.length < 40 * 1024 * 1024 ? md5(bytes) : null;
+      return {
+        name: name || '', size: bytes.length,
+        sha256: h[0], sha1: h[1], md5: md5v,
+        type: sig.type, typeDesc: sig.desc,
+        entropy: e, chunks: chunks,
+        strings: strInfo,
+        isZip: sig.type === 'zip',
+        isApk: sig.type === 'zip' && hasEntryName(bytes, 'AndroidManifest.xml')
+      };
+    });
+  }
+
+  function hasEntryName(bytes, name) {
+    var needle = name;
+    var n = needle.length;
+    for (var i = 0; i + n <= bytes.length; i++) {
+      var ok = true;
+      for (var j = 0; j < n; j++) {
+        if (bytes[i + j] !== needle.charCodeAt(j)) { ok = false; break; }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+
+  root.PGBytes = { md5: md5, hex: hex, sniff: sniff, entropy: entropy,
+    analyzeFile: analyzeFile, extractStrings: extractStrings, analyzeStrings: analyzeStrings };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- apk.js ---- */
+/* PhoneGuard — تحليل APK: قراءة الأرشيف، المانيفست، الصلاحيات، التوقيع */
+(function (root) {
+  'use strict';
+
+  function rd16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function rd32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+  /* ---------- قراءة فهرس ZIP ---------- */
+  function readZip(bytes) {
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) {
+      if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) { eocd = i; break; }
+    }
+    if (eocd < 0) return null;
+    var count = rd16(bytes, eocd + 10);
+    var cdOffset = rd32(bytes, eocd + 16);
+    var entries = [], p = cdOffset;
+    for (var n = 0; n < count && p + 46 <= bytes.length; n++) {
+      if (bytes[p] !== 0x50 || bytes[p + 1] !== 0x4b || bytes[p + 2] !== 0x01 || bytes[p + 3] !== 0x02) break;
+      var method = rd16(bytes, p + 10);
+      var csize = rd32(bytes, p + 20);
+      var usize = rd32(bytes, p + 24);
+      var nameLen = rd16(bytes, p + 28);
+      var extraLen = rd16(bytes, p + 30);
+      var cmtLen = rd16(bytes, p + 32);
+      var localOff = rd32(bytes, p + 42);
+      var name = '';
+      for (var k = 0; k < nameLen; k++) name += String.fromCharCode(bytes[p + 46 + k]);
+      entries.push({ name: name, method: method, csize: csize, usize: usize, offset: localOff });
+      p += 46 + nameLen + extraLen + cmtLen;
+    }
+    return { entries: entries, count: entries.length, cdOffset: cdOffset };
+  }
+
+  function readEntry(bytes, zip, name) {
+    var e = null;
+    for (var i = 0; i < zip.entries.length; i++) {
+      if (zip.entries[i].name === name) { e = zip.entries[i]; break; }
+    }
+    if (!e) return null;
+    var p = e.offset;
+    if (bytes[p] !== 0x50 || bytes[p + 1] !== 0x4b || bytes[p + 2] !== 0x03 || bytes[p + 3] !== 0x04) return null;
+    var nameLen = rd16(bytes, p + 26), extraLen = rd16(bytes, p + 28);
+    var start = p + 30 + nameLen + extraLen;
+    var raw = bytes.subarray(start, start + e.csize);
+    if (e.method === 0) return raw;
+    return null;
+  }
+
+  /* فك ضغط deflate خام — DecompressionStream لو موجود، وإلا نرجع null */
+  function inflateRawAsync(raw) {
+    return new Promise(function (resolve, reject) {
+      if (typeof DecompressionStream === 'undefined') { resolve(null); return; }
+      var ds = new DecompressionStream('deflate-raw');
+      var writer = ds.writable.getWriter();
+      writer.write(raw).then(function () { return writer.close(); }).catch(function () { });
+      var reader = ds.readable.getReader();
+      var chunks = [], total = 0;
+      function pump() {
+        reader.read().then(function (r) {
+          if (r.done) {
+            var out = new Uint8Array(total), off = 0;
+            chunks.forEach(function (c) { out.set(c, off); off += c.length; });
+            resolve(out); return;
+          }
+          chunks.push(r.value); total += r.value.length;
+          pump();
+        }).catch(reject);
+      }
+      pump();
+    });
+  }
+
+  /* ---------- قراءة AndroidManifest.xml الثنائي ---------- */
+  function parseAxml(bytes) {
+    if (!bytes || bytes.length < 8) return null;
+    var type = rd16(bytes, 0);
+    if (type !== 0x0003) return null;
+    var res = { strings: [], package: null, versionName: null, versionCode: null,
+      permissions: [], components: { activities: 0, services: 0, receivers: 0, providers: 0 },
+      flags: {}, targetSdk: null, minSdk: null, usesSdk: null };
+    var p = 8;
+    var strOffsets = [], strDataStart = 0, strDataSize = 0, strUtf8 = false;
+    var resourceIds = [];
+    while (p + 8 <= bytes.length) {
+      var cType = rd16(bytes, p);
+      var cHeaderSize = rd16(bytes, p + 2);
+      var cSize = rd32(bytes, p + 4);
+      if (cSize < 8 || p + cSize > bytes.length) break;
+      if (cType === 0x0001) {
+        var strCount = rd32(bytes, p + 8);
+        strUtf8 = (rd32(bytes, p + 16) & 0x100) !== 0;
+        strDataStart = p + rd32(bytes, p + 20);
+        strDataSize = rd32(bytes, p + 24);
+        for (var i = 0; i < strCount; i++) strOffsets.push(rd32(bytes, p + 28 + i * 4));
+        for (i = 0; i < strCount; i++) {
+          res.strings.push(readString(bytes, strDataStart + strOffsets[i], strUtf8));
+        }
+      } else if (cType === 0x0180) {
+        for (var r = 0; r + 4 <= cSize - 8; r += 4) resourceIds.push(rd32(bytes, p + 8 + r));
+      } else if (cType === 0x0102) {
+        var ext = p + cHeaderSize;
+        var nameIdx = rd32(bytes, ext + 4);
+        var attrStart = rd16(bytes, ext + 8);
+        var attrSize = rd16(bytes, ext + 10);
+        var attrCount = rd16(bytes, ext + 12);
+        var elName = res.strings[nameIdx] || '';
+        var attrs = {};
+        for (var a = 0; a < attrCount; a++) {
+          var ao = ext + attrStart + a * attrSize;
+          var ns = rd32(bytes, ao);
+          var nm = rd32(bytes, ao + 4);
+          var rawVal = rd32(bytes, ao + 8);
+          var dType = bytes[ao + 15];
+          var data = rd32(bytes, ao + 16);
+          var attrName = res.strings[nm] || ('#' + nm);
+          var value = null;
+          if (dType === 0x03 && res.strings[data] !== undefined) value = res.strings[data];
+          else if (dType === 0x10) value = data;
+          else if (dType === 0x12) value = data !== 0;
+          else if (dType === 0x01 && res.strings[data] !== undefined) value = res.strings[data];
+          else if (rawVal !== 0xffffffff && res.strings[rawVal] !== undefined) value = res.strings[rawVal];
+          else value = data;
+          attrs[attrName] = value;
+        }
+        if (elName === 'manifest') {
+          res.package = attrs.package || res.package;
+          res.versionName = attrs.versionName || res.versionName;
+          res.versionCode = attrs.versionCode || res.versionCode;
+        } else if (elName === 'uses-permission' || elName === 'uses-permission-sdk-23') {
+          if (attrs.name) res.permissions.push(String(attrs.name));
+        } else if (elName === 'uses-sdk') {
+          res.minSdk = attrs.minSdkVersion !== undefined ? attrs.minSdkVersion : res.minSdk;
+          res.targetSdk = attrs.targetSdkVersion !== undefined ? attrs.targetSdkVersion : res.targetSdk;
+        } else if (elName === 'application') {
+          if (attrs.debuggable !== undefined) res.flags.debuggable = attrs.debuggable === true || attrs.debuggable === 1 || attrs.debuggable === 'true';
+          if (attrs.allowBackup !== undefined) res.flags.allowBackup = attrs.allowBackup;
+          if (attrs.usesCleartextTraffic !== undefined) res.flags.cleartext = attrs.usesCleartextTraffic === true || attrs.usesCleartextTraffic === 1 || attrs.usesCleartextTraffic === 'true';
+          if (attrs.networkSecurityConfig !== undefined) res.flags.networkConfig = true;
+        } else if (elName === 'activity') res.components.activities++;
+        else if (elName === 'service') res.components.services++;
+        else if (elName === 'receiver') res.components.receivers++;
+        else if (elName === 'provider') res.components.providers++;
+      }
+      p += cSize;
+    }
+    return res;
+  }
+
+  function readString(bytes, off, utf8) {
+    try {
+      if (utf8) {
+        var len = bytes[off];
+        var p2 = off + 1;
+        if (len & 0x80) { len = ((len & 0x7f) << 8) | bytes[off + 1]; p2 = off + 2; }
+        var uLen = bytes[p2++];
+        if (uLen & 0x80) { uLen = ((uLen & 0x7f) << 8) | bytes[p2++]; }
+        var s = '';
+        for (var i = 0; i < len; i++) s += String.fromCharCode(bytes[p2 + i]);
+        return s;
+      }
+      var l = rd16(bytes, off);
+      var p = off + 2;
+      if (l & 0x8000) { l = ((l & 0x7fff) << 16) | rd16(bytes, p); p += 2; }
+      var out = '';
+      for (var k = 0; k < l; k++) out += String.fromCharCode(rd16(bytes, p + k * 2));
+      return out;
+    } catch (e) { return ''; }
+  }
+
+  /* ---------- التوقيع ---------- */
+  function signingInfo(bytes, zip) {
+    var v1 = false, v2v3 = false, v3 = false;
+    (zip ? zip.entries : []).forEach(function (e) {
+      if (/^META-INF\/.*\.(RSA|DSA|EC)$/i.test(e.name)) v1 = true;
+    });
+    var magic = 'APK Sig Block 42';
+    for (var i = Math.max(0, bytes.length - 200000); i + magic.length < bytes.length; i++) {
+      var ok = true;
+      for (var j = 0; j < magic.length; j++) {
+        if (bytes[i + j] !== magic.charCodeAt(j)) { ok = false; break; }
+      }
+      if (ok) { v2v3 = true; break; }
+    }
+    if (v2v3 && bytes.length > 40) {
+      var tail = bytes.subarray(Math.max(0, bytes.length - 70000));
+      for (var t = 0; t + 4 <= tail.length; t++) {
+        if (tail[t] === 0x1a && tail[t + 1] === 0x87 && tail[t + 2] === 0x2b && tail[t + 3] === 0x04) { v3 = true; break; }
+      }
+    }
+    return { v1: v1, v2: v2v3, v3: v3 };
+  }
+
+  var DANGEROUS = {
+    'android.permission.SEND_SMS': 18,
+    'android.permission.RECEIVE_SMS': 14,
+    'android.permission.READ_SMS': 14,
+    'android.permission.READ_CALL_LOG': 12,
+    'android.permission.READ_CONTACTS': 10,
+    'android.permission.RECORD_AUDIO': 8,
+    'android.permission.CAMERA': 6,
+    'android.permission.ACCESS_FINE_LOCATION': 8,
+    'android.permission.READ_PHONE_STATE': 8,
+    'android.permission.SYSTEM_ALERT_WINDOW': 12,
+    'android.permission.REQUEST_INSTALL_PACKAGES': 14,
+    'android.permission.QUERY_ALL_PACKAGES': 6,
+    'android.permission.PACKAGE_USAGE_STATS': 8,
+    'android.permission.BIND_ACCESSIBILITY_SERVICE': 16,
+    'android.permission.BIND_DEVICE_ADMIN': 14,
+    'android.permission.BIND_NOTIFICATION_LISTENER_SERVICE': 16,
+    'android.permission.READ_EXTERNAL_STORAGE': 4,
+    'android.permission.WRITE_EXTERNAL_STORAGE': 4,
+    'android.permission.CALL_PHONE': 8,
+    'android.permission.PROCESS_OUTGOING_CALLS': 12
+  };
+
+  var KNOWN_APPS = ['com.whatsapp', 'org.telegram.messenger', 'com.facebook.katana',
+    'com.instagram.android', 'com.google.android.gms', 'com.android.vending',
+    'com.android.chrome', 'com.zhiliaoapp.musically', 'com.snapchat.android',
+    'com.netflix.mediaclient', 'com.spotify.music', 'com.discord',
+    'com.vodafone.eg', 'com.orange.eg', 'com.binance.dev', 'com.paypal.android.p2pmobile'];
+
+  function scoreApk(info) {
+    var out = [], score = 0;
+    function add(title, detail, weight) { out.push({ title: title, detail: detail, weight: weight }); score += weight; }
+
+    var perms = info.manifest ? info.manifest.permissions : [];
+    var permScore = 0, permList = [];
+    perms.forEach(function (p) {
+      if (DANGEROUS[p]) { permScore += DANGEROUS[p]; permList.push(p.replace('android.permission.', '')); }
+    });
+    var has = function (x) { return perms.indexOf(x) >= 0; };
+
+    if (permList.length) {
+      add('صلاحيات حساسة: ' + permList.length,
+        permList.slice(0, 12).join('، ') + (permList.length > 12 ? ' وكمان ' + (permList.length - 12) : ''),
+        Math.min(34, Math.round(permScore * 0.6)));
+    }
+    if (has('android.permission.SEND_SMS') && (has('android.permission.READ_SMS') || has('android.permission.RECEIVE_SMS'))) {
+      add('قراءة وإرسال رسائل SMS مع بعض',
+        'التركيبة دي هي بصمة تطبيقات سحب الأكواد والاشتراكات الخفية. تطبيق عادي مش محتاجها.', 22);
+    }
+    if ((has('android.permission.BIND_ACCESSIBILITY_SERVICE') || has('android.permission.BIND_NOTIFICATION_LISTENER_SERVICE')) &&
+      (has('android.permission.SYSTEM_ALERT_WINDOW') || has('android.permission.REQUEST_INSTALL_PACKAGES'))) {
+      add('إمكانية وصول + نوافذ فوق التطبيقات',
+        'التركيبة دي بتخلي التطبيق يقدر يشوف كل حاجة على الشاشة ويحط نافذة فوقها ويضغط بدالك. ' +
+        'دي بصمة برامج سرقة الحسابات البنكية على أندرويد.', 28);
+    }
+    if (info.manifest && info.manifest.flags && info.manifest.flags.debuggable) {
+      add('التطبيق قابل للتتبع (debuggable)', 'أي حد يقدر يوصله ويعدل في بياناته. متستخدمهوش لحاجة فيها فلوس.', 16);
+    }
+    if (info.manifest && info.manifest.flags && info.manifest.flags.cleartext) {
+      add('بيسمح باتصالات غير مشفرة', 'البيانات ممكن تتقرا في الطريق.', 8);
+    }
+    if (info.manifest && info.manifest.targetSdk && info.manifest.targetSdk < 30) {
+      add('مبني لإصدار أندرويد قديم (targetSdk ' + info.manifest.targetSdk + ')',
+        'التطبيقات القديمة بتاخد صلاحيات أوسع ومفيهاش قيود الخصوصية الجديدة.', 8);
+    }
+    if (info.signing && !info.signing.v1 && !info.signing.v2) {
+      add('التطبيق مش موقّع', 'أي حد يقدر يعدل فيه ويعيد توزيعه.', 20);
+    }
+    var pkg = info.manifest ? info.manifest.package : null;
+    if (pkg) {
+      var fake = KNOWN_APPS.filter(function (k) {
+        if (k === pkg) return false;
+        var a = k.split('.'), b = pkg.split('.');
+        return a.length === b.length && a.slice(0, -1).join('.') === b.slice(0, -1).join('.');
+      });
+      if (fake.length) {
+        add('اسم الحزمة بيقلّد تطبيق مشهور', pkg + ' — التطبيق الأصلي اسمه ' + fake[0] + '.', 26);
+      }
+    }
+    if (info.entries) {
+      var nativeLibs = info.entries.filter(function (e) { return /^lib\/.+\/lib.+\.so$/.test(e.name); });
+      if (nativeLibs.length > 6) {
+        add('فيه ' + nativeLibs.length + ' مكتبة أصلية (native)',
+          'التطبيقات العادية بتضم مكتبة أو اتنين. العدد الكبير ممكن يكون تشفير أو حماية ضد التحليل.', 6);
+      }
+      var dexCount = info.entries.filter(function (e) { return /^classes\d*\.dex$/.test(e.name); }).length;
+      if (dexCount > 3) add('عدد ملفات الكود ' + dexCount, 'حجم كود كبير — بيصعّب المراجعة اليدوية.', 4);
+      var ratio = 0;
+      info.entries.forEach(function (e) {
+        if (e.usize > 1000000 && e.csize > 0 && e.usize / e.csize > 60) ratio++;
+      });
+      if (ratio) add('فيه ملفات مضغوطة بنسبة غريبة', 'ممكن تكون قنبلة ضغط (zip bomb) أو بيانات متشفرة.', 10);
+    }
+    if (info.strings && info.strings.hits && info.strings.hits.length) {
+      var top = info.strings.hits.slice(0, 6);
+      add('مؤشرات في الكود: ' + top.length,
+        top.map(function (h) { return h.token + ' — ' + h.why; }).join(' | '),
+        Math.min(30, top.reduce(function (s, h) { return s + h.weight; }, 0) / 2));
+    }
+    if (info.entropy > 7.5) {
+      add('الملف شبه مشفر بالكامل (إنتروبيا ' + info.entropy.toFixed(2) + ')',
+        'مفيش نصوص مفهومة كتير. ممكن يكون متشفر أو مضغوط بقوة عشان يخفي محتواه.', 8);
+    }
+    return { findings: out, score: Math.round(Math.max(0, Math.min(100, score))) };
+  }
+
+  function analyzeApk(bytes, base) {
+    var zip = readZip(bytes);
+    if (!zip) return Promise.resolve(null);
+    var manifestPromise = Promise.resolve(null);
+    var e = null, i;
+    for (i = 0; i < zip.entries.length; i++) if (zip.entries[i].name === 'AndroidManifest.xml') e = zip.entries[i];
+    if (e) {
+      var p = e.offset;
+      var nameLen = rd16(bytes, p + 26), extraLen = rd16(bytes, p + 28);
+      var start = p + 30 + nameLen + extraLen;
+      if (e.method === 0) {
+        manifestPromise = Promise.resolve(parseAxml(bytes.subarray(start, start + e.csize)));
+      } else if (e.method === 8) {
+        manifestPromise = inflateRawAsync(bytes.subarray(start, start + e.csize)).then(function (out) {
+          return out ? parseAxml(out) : null;
+        });
+      }
+    }
+    return manifestPromise.then(function (m) {
+      var info = {
+        entries: zip.entries.map(function (en) { return { name: en.name, usize: en.usize, csize: en.csize }; }),
+        manifest: m,
+        signing: signingInfo(bytes, zip),
+        strings: base ? base.strings : null,
+        entropy: base ? base.entropy : 0
+      };
+      info.score = scoreApk(info);
+      return info;
+    });
+  }
+
+  root.PGApk = { readZip: readZip, parseAxml: parseAxml, analyzeApk: analyzeApk,
+    signingInfo: signingInfo, scoreApk: scoreApk, readEntry: readEntry };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- app.js ---- */
+/* PhoneGuard — واجهة التشغيل */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var lastReport = {};
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function verdictBox(level, label, score) {
+    return '<div class="verdict ' + level + '">' + esc(label) +
+      (score !== undefined ? '<span class="tag">' + score + '/100</span>' : '') + '</div>' +
+      (score !== undefined ? '<div class="meter"><i style="width:' + Math.min(100, score) + '%"></i></div>' : '');
+  }
+  function findingsHtml(list, key) {
+    if (!list || !list.length) return '<p class="hint" style="margin-top:12px">مفيش أي علامات اتلقت.</p>';
+    return '<ul class="findings">' + list.map(function (f) {
+      return '<li class="' + esc(f.verdict || key || '') + '"><b>' + esc(f.title) + '</b>' +
+        '<span>' + esc(f.detail) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function download(name, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  /* ================= الروابط ================= */
+  function runUrl() {
+    var input = $('#urlInput').value.trim();
+    var box = $('#urlResult');
+    if (!input) { box.innerHTML = '<p class="hint">اكتب رابط الأول.</p>'; return; }
+    var r = PGUrl.analyze(input);
+    if (!r.ok) { box.innerHTML = '<p class="hint">' + esc(r.error) + '</p>'; return; }
+    lastReport.url = r;
+    box.innerHTML = verdictBox(r.level, r.label, r.score) +
+      '<dl class="kv"><dt>النطاق</dt><dd>' + esc(r.meta.registrable || '') + '</dd>' +
+      '<dt>الاسم كامل</dt><dd>' + esc(r.meta.host || '') + '</dd>' +
+      '<dt>البروتوكول</dt><dd>' + esc(r.meta.scheme || '') + '</dd></dl>' +
+      findingsHtml(r.findings, 'ai-maybe') +
+      '<div class="row"><button class="ghost" id="rdapBtn">فحص عمر النطاق (RDAP)</button>' +
+      '<button class="ghost" id="dlUrl">تنزيل التقرير</button></div>' +
+      '<div id="rdapBox"></div>';
+    $('#dlUrl').onclick = function () { download('phoneguard-link.json', r); };
+    $('#rdapBtn').onclick = function () {
+      var b = $('#rdapBox');
+      b.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل سجل النطاقات...</p>';
+      PGUrl.rdapLookup(r.meta.host).then(function (x) {
+        if (!x.ok) {
+          b.innerHTML = '<p class="hint">تعذّر الفحص: ' + esc(x.error) + ' (الموقع شغال عادي من غير الخدمة دي)</p>';
+          return;
+        }
+        var risk = '';
+        if (x.ageDays !== null) {
+          if (x.ageDays < 60) risk = '<li class="ai"><b>نطاق جديد جدًا (' + x.ageDays + ' يوم)</b><span>النطاقات اللي عمرها شهور قليلة هي الأكثر استخدامًا في حملات التصيّد.</span></li>';
+          else if (x.ageDays < 365) risk = '<li class="ai-maybe"><b>نطاق عمره أقل من سنة (' + x.ageDays + ' يوم)</b><span>يستاهل حذر زيادة.</span></li>';
+          else risk = '<li class="real"><b>نطاق قديم (' + Math.round(x.ageDays / 365) + ' سنة)</b><span>النطاقات القديمة أقل خطرًا بشكل عام.</span></li>';
+        }
+        b.innerHTML = '<dl class="kv"><dt>تاريخ التسجيل</dt><dd>' + esc(x.created || 'مش متاح') + '</dd>' +
+          '<dt>المسجّل</dt><dd>' + esc(x.registrar || 'مش متاح') + '</dd>' +
+          '<dt>العمر</dt><dd>' + (x.ageDays === null ? 'مش متاح' : x.ageDays + ' يوم') + '</dd></dl>' +
+          (risk ? '<ul class="findings">' + risk + '</ul>' : '');
+        lastReport.rdap = x;
+      });
+    };
+  }
+
+  /* ================= الصور ================= */
+  function loadBitmap(blob) {
+    if (window.createImageBitmap) return createImageBitmap(blob);
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      img.onload = function () { res(img); };
+      img.onerror = rej;
+      img.src = URL.createObjectURL(blob);
+    });
+  }
+
+  function drawTo(img, maxSide) {
+    var w = img.width, h = img.height;
+    var k = Math.min(1, maxSide / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return { canvas: c, ctx: ctx, data: ctx.getImageData(0, 0, c.width, c.height) };
+  }
+
+  function noiseMap(data, w, h) {
+    var g = PGImgPixels.toGray(data), r = PGImgPixels.residual(g, w, h);
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d');
+    var out = ctx.createImageData(w, h);
+    for (var i = 0; i < r.length; i++) {
+      var v = Math.min(255, Math.abs(r[i]) * 14);
+      out.data[i * 4] = v; out.data[i * 4 + 1] = v; out.data[i * 4 + 2] = v; out.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    return c;
+  }
+
+  function runImage(file) {
+    var box = $('#imgResult');
+    box.innerHTML = '<p class="hint"><span class="spin"></span> بيحلل الصورة...</p>';
+    file.arrayBuffer().then(function (buf) {
+      var bytes = new Uint8Array(buf);
+      var meta = PGImgMeta.parseMeta(bytes);
+      return loadBitmap(file).then(function (img) {
+        var small = drawTo(img, 720);
+        var metrics = PGImgPixels.analyzePixels(small.data);
+        var sc = PGImgPixels.score(meta, metrics);
+        var strongAi = !!meta.generatorPrompt || (meta.aiHits && meta.aiHits.length > 0);
+        var v = PGImgPixels.verdictOf(sc.score, strongAi);
+        var html = verdictBox(v.level, v.label, sc.score);
+        html += '<dl class="kv">' +
+          '<dt>النوع</dt><dd>' + esc(meta.format) + ' — ' + esc(meta.size.toLocaleString('en')) + ' بايت</dd>' +
+          '<dt>المقاس</dt><dd>' + img.width + '×' + img.height + '</dd>' +
+          '<dt>الكاميرا</dt><dd>' + esc(meta.exif && meta.exif.tags.make ? (meta.exif.tags.make + ' ' + (meta.exif.tags.model || '')) : 'مفيش بيانات') + '</dd>' +
+          '<dt>تاريخ التصوير</dt><dd>' + esc(meta.exif && meta.exif.tags.dateTimeOriginal ? meta.exif.tags.dateTimeOriginal : 'مش موجود') + '</dd>' +
+          '<dt>برنامج التعديل</dt><dd>' + esc(meta.exif && meta.exif.tags.software ? meta.exif.tags.software : 'مش موجود') + '</dd>' +
+          '<dt>مستوى الضوضاء</dt><dd>' + metrics.noiseFloor.toFixed(2) + '</dd>' +
+          '<dt>ترابط الضوضاء</dt><dd>' + metrics.acH.toFixed(2) + ' / ' + metrics.acV.toFixed(2) + '</dd>' +
+          '<dt>طاقة التفاصيل</dt><dd>' + (metrics.hfRatio * 100).toFixed(2) + '%</dd>' +
+          '<dt>قمم دورية</dt><dd>' + metrics.spikes + '</dd>' +
+          '<dt>تشبع لوني</dt><dd>' + metrics.sat.satMean.toFixed(2) + '</dd>' +
+          '<dt>إنتروبيا</dt><dd>' + metrics.hist.entropy.toFixed(2) + ' بت</dd>' +
+          '</dl>' + findingsHtml(sc.findings, 'ai-maybe');
+        if (meta.texts && Object.keys(meta.texts).length) {
+          html += '<details><summary>النصوص المخزنة جوه الصورة</summary><pre class="code">' +
+            esc(JSON.stringify(meta.texts, null, 1).slice(0, 2000)) + '</pre></details>';
+        }
+        box.innerHTML = html;
+
+        var nm = noiseMap(small.data, small.canvas.width, small.canvas.height);
+        nm.className = 'vis';
+        var cap = document.createElement('p');
+        cap.className = 'hint';
+        cap.textContent = 'خريطة الضوضاء: المناطق الفاتحة فيها تفاصيل حساس، السودة ناعمة جدًا.';
+        box.appendChild(nm); box.appendChild(cap);
+
+        /* مقارنة الصورة المصغرة جوه EXIF بالصورة نفسها */
+        if (meta.exif && meta.exif.thumbnail && meta.exif.thumbnail.length > 200) {
+          loadBitmap(new Blob([meta.exif.thumbnail], { type: 'image/jpeg' })).then(function (tb) {
+            var ts = drawTo(tb, 64);
+            var tg = PGImgPixels.toGray(ts.data);
+            var mg = PGImgPixels.toGray(small.data);
+            var corr = PGImgPixels.compareThumb(mg, small.canvas.width, small.canvas.height,
+              tg, ts.canvas.width, ts.canvas.height);
+            var note = document.createElement('ul');
+            note.className = 'findings';
+            note.innerHTML = '<li class="' + (corr > 0.7 ? 'real' : 'ai') + '"><b>مقارنة الصورة بالنسخة المصغرة المخزنة</b>' +
+              '<span>التشابه ' + (corr * 100).toFixed(0) + '%. ' + (corr > 0.7 ?
+                'النسخة المصغرة بتطابق الصورة، يعني الصورة مش متعدلة بعد التصوير.' :
+                'النسخة المصغرة مختلفة عن الصورة الحالية — ده معناه إن الصورة اتعدلت أو اتبدلت بعد ما الكاميرا سجلتها.') +
+              '</span></li>';
+            box.appendChild(note);
+            lastReport.image = { meta: meta, metrics: metrics, score: sc, thumbCorr: corr };
+          }).catch(function () { });
+        } else {
+          lastReport.image = { meta: meta, metrics: metrics, score: sc };
+        }
+        var btn = document.createElement('button');
+        btn.className = 'ghost';
+        btn.textContent = 'تنزيل التقرير';
+        btn.onclick = function () { download('phoneguard-image.json', lastReport.image); };
+        var row = document.createElement('div');
+        row.className = 'row'; row.appendChild(btn);
+        box.appendChild(row);
+      });
+    }).catch(function (e) {
+      box.innerHTML = '<p class="hint">تعذّر تحليل الصورة: ' + esc(e && e.message) + '</p>';
+    });
+  }
+
+  /* ================= الملفات و APK ================= */
+  function runFile(file) {
+    var box = $('#fileResult');
+    box.innerHTML = '<p class="hint"><span class="spin"></span> بيقرا الملف...</p>';
+    file.arrayBuffer().then(function (buf) {
+      var bytes = new Uint8Array(buf);
+      return PGBytes.analyzeFile(bytes, file.name).then(function (base) {
+        var p = base.isApk ? PGApk.analyzeApk(bytes, base) : Promise.resolve(null);
+        return p.then(function (apk) {
+          var html = '<dl class="kv">' +
+            '<dt>الاسم</dt><dd>' + esc(file.name) + '</dd>' +
+            '<dt>الحجم</dt><dd>' + esc(base.size.toLocaleString('en')) + ' بايت</dd>' +
+            '<dt>النوع الحقيقي</dt><dd>' + esc(base.typeDesc) + '</dd>' +
+            '<dt>SHA-256</dt><dd>' + esc(base.sha256 || 'مش متاح') + '</dd>' +
+            '<dt>SHA-1</dt><dd>' + esc(base.sha1 || '') + '</dd>' +
+            '<dt>MD5</dt><dd>' + esc(base.md5 || '') + '</dd>' +
+            '<dt>الإنتروبيا</dt><dd>' + base.entropy.toFixed(2) + ' / 8</dd>' +
+            '</dl>';
+          if (apk && apk.manifest) {
+            var m = apk.manifest;
+            html += '<h3 style="font-size:.95rem;margin:16px 0 0">تحليل APK</h3><dl class="kv">' +
+              '<dt>اسم الحزمة</dt><dd>' + esc(m.package || '؟') + '</dd>' +
+              '<dt>الإصدار</dt><dd>' + esc(m.versionName || '؟') + ' (' + esc(m.versionCode || '؟') + ')</dd>' +
+              '<dt>أقل إصدار</dt><dd>' + esc(m.minSdk || '؟') + ' / المستهدف ' + esc(m.targetSdk || '؟') + '</dd>' +
+              '<dt>التوقيع</dt><dd>' + (apk.signing.v2 ? 'v2/v3 ' : '') + (apk.signing.v1 ? 'v1' : '') + (apk.signing.v1 || apk.signing.v2 ? '' : 'مفيش توقيع!') + '</dd>' +
+              '<dt>المكوّنات</dt><dd>أنشطة ' + m.components.activities + '، خدمات ' + m.components.services + '، مستقبلات ' + m.components.receivers + '</dd>' +
+              '<dt>الصلاحيات</dt><dd>' + (m.permissions.length ? esc(m.permissions.map(function (x) { return x.replace('android.permission.', ''); }).join('، ')) : 'مفيش') + '</dd>' +
+              '</dl>';
+            html += findingsHtml(apk.score.findings, 'ai-maybe');
+            html += '<p class="hint">درجة الخطر: ' + apk.score.score + '/100 — دي قراءة ساكنة للكود والصلاحيات، مش تشغيل للتطبيق.</p>';
+          }
+          html += '<details><summary>الروابط والأدوات اللي جوه الملف (' + base.strings.urls.length + ' رابط)</summary><pre class="code">' +
+            esc(base.strings.urls.slice(0, 40).join('\n') || 'مفيش') + '</pre></details>';
+          if (base.strings.hits.length) {
+            html += '<ul class="findings">' + base.strings.hits.slice(0, 12).map(function (h) {
+              return '<li class="ai-maybe"><b>' + esc(h.token) + '</b><span>' + esc(h.why) + '</span></li>';
+            }).join('') + '</ul>';
+          }
+          html += '<div class="row"><a href="https://www.virustotal.com/gui/file/' + encodeURIComponent(base.sha256 || '') +
+            '" target="_blank" rel="noopener"><button class="ghost">افحص البصمة على VirusTotal</button></a>' +
+            '<button class="ghost" id="dlFile">تنزيل التقرير</button></div>';
+          box.innerHTML = html;
+          lastReport.file = { base: base, apk: apk };
+          var b = $('#dlFile');
+          if (b) b.onclick = function () { download('phoneguard-file.json', lastReport.file); };
+        });
+      });
+    }).catch(function (e) {
+      box.innerHTML = '<p class="hint">تعذّر تحليل الملف: ' + esc(e && e.message) + '</p>';
+    });
+  }
+
+  function wireDrop(dropSel, inputSel, handler) {
+    var drop = $(dropSel), input = $(inputSel);
+    drop.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () { if (input.files[0]) handler(input.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+    });
+    drop.addEventListener('drop', function (e) {
+      var f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handler(f);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('#urlBtn').onclick = runUrl;
+    $('#urlInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runUrl();
+    });
+    wireDrop('#imgDrop', '#imgInput', runImage);
+    wireDrop('#fileDrop', '#fileInput', runFile);
+    var cmd = 'pkg install -y git && git clone https://github.com/Alambrator100k/PhoneGuard && cd PhoneGuard && bash guard.sh';
+    $('#termuxCmd').textContent = cmd;
+    $('#copyCmd').onclick = function () {
+      navigator.clipboard.writeText(cmd).then(function () {
+        $('#copyCmd').textContent = 'اتنسخ';
+        setTimeout(function () { $('#copyCmd').textContent = 'انسخ الأمر'; }, 1500);
+      });
+    };
+  });
+})();
+
+</script>
 </body>
 </html>
