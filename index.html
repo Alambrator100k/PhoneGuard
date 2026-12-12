@@ -2538,7 +2538,8 @@ footer.note a { color: var(--accent-2); }
 
   function combinedVerdict(local, eng) {
     var order = { ok: 0, warn: 1, danger: 2 };
-    var selfFalse = eng ? brandSelfReason(local, eng) : false;
+    var selfFalse = (eng && (eng.verdict === 'suspicious' || eng.verdict === 'danger'))
+      ? brandSelfReason(local, eng) : false;
     var lv = local.level, el = eng ? (selfFalse ? 'ok' : (ENGINE_LEVEL[eng.verdict] || 'warn')) : 'ok';
     var worst = order[lv] >= order[el] ? lv : el;
     var who = [];
