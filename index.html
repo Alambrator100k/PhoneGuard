@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <title>PhoneGuard — فحص الروابط والصور والملفات والـAPK</title>
-<meta name="description" content="أداة فحص تعمل بالكامل على جهازك: تحليل الروابط المشبوهة، كشف الصور المولدة بالذكاء الاصطناعي، وفحص الملفات وملفات APK.">
+<meta name="description" content="أداة فحص تعمل بالكامل على جهازك: تحليل الروابط المشبوهة، مؤشرات الصور المولّدة بالذكاء الاصطناعي، وفحص الملفات وملفات APK.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%230f6f4f' d='M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z'/></svg>">
 <style>
 :root {
@@ -112,6 +112,29 @@ footer.note a { color: var(--accent-2); }
   .kv { grid-template-columns: 1fr; }
 }
 
+/* سجل الفحوصات */
+#histList { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; }
+.hist-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "kind target tag" "kind when tag";
+  gap: 2px 10px; width: 100%; text-align: right; background: transparent; border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; }
+.hist-row:hover { border-color: var(--accent); }
+.hist-kind { grid-area: kind; align-self: center; font-size: .78rem; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 99px; padding: 2px 8px; }
+.hist-target { grid-area: target; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: left; }
+.hist-when { grid-area: when; font-size: .74rem; color: var(--muted); }
+.hist-tag { grid-area: tag; align-self: center; font-size: .74rem; border-radius: 99px; padding: 2px 8px; border: 1px solid var(--line); }
+.hist-tag.ai { color: #b42318; border-color: #f3b4ae; }
+.hist-tag.ai-maybe { color: #b54708; border-color: #f5d3a3; }
+.hist-tag.real { color: #0f6f4f; border-color: #a9d9c6; }
+.modal-back { position: fixed; inset: 0; background: rgba(10,14,18,.55); display: flex; align-items: flex-end;
+  justify-content: center; z-index: 50; padding: 12px; }
+.modal { background: var(--card, #fff); color: inherit; border-radius: 14px; width: 100%; max-width: 560px;
+  max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.modal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px 0; }
+.modal-top b { font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal .hint { padding: 0 14px; }
+.modal-body { padding: 4px 14px 16px; overflow-y: auto; }
+
 </style>
 </head>
 <body>
@@ -123,6 +146,13 @@ footer.note a { color: var(--accent-2); }
       <p class="sub">فحص حقيقي بيشتغل على جهازك — مفيش ملف بيتبعت لأي سيرفر</p>
     </div>
   </header>
+
+  <section class="card" id="histCard" hidden>
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3zm1 4v6l5 3-1 1.7-6-3.6V7h2z"/></svg> آخر الفحوصات على جهازك</h2>
+    <p class="hint">السجل محفوظ في المتصفح على جهازك بس، وبيشتغل من غير نت. اضغط على أي فحص يفتح تقريره كامل تاني.</p>
+    <div id="histList"></div>
+    <div class="row"><button class="ghost" id="histClear">امسح السجل</button></div>
+  </section>
 
 
   <section class="card">
@@ -143,6 +173,7 @@ footer.note a { color: var(--accent-2); }
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
     <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها. النتيجة مؤشرات إحصائية بدرجة ثقة، مش حكم نهائي على الصورة.</p>
+    <p class="hint" style="margin-top:8px">فحص «مولّدة ولا لأ» بموديل ذكاء اصطناعي <b>مش موجود هنا، وده مقصود</b>: جربنا ٥ موديلات مفتوحة على ١٦ صورة (٨ حقيقية و٨ مولّدة)، وأحسنهم سمّى ٤ صور حقيقية «مولّدة». اللي فوق مؤشرات من بيانات الصورة نفسها؛ والحكم النهائي بيتقرا على خدمة متخصصة زي Hive أو AI or Not (لينكاتها تحت).</p>
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
     <div class="result" id="imgResult"></div>
   </section>
@@ -2379,6 +2410,186 @@ footer.note a { color: var(--accent-2); }
     signingInfo: signingInfo, scoreApk: scoreApk, readEntry: readEntry };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ---- hashcheck.js ---- */
+/* PhoneGuard — فحص بصمة الملف في قاعدة مفتوحة، من غير مفتاح ولا رفع
+   المصدر: Team Cymru Malware Hash Registry عن طريق DNS-over-HTTPS.
+   اللي بيخرج من الجهاز هو البصمة (أرقام الهاش) بس، مش الملف. */
+(function (root) {
+  'use strict';
+
+  var DOH = 'https://dns.google/resolve';
+
+  function mhr(hash) {
+    var h = String(hash || '').toLowerCase().trim();
+    if (!/^[0-9a-f]{32}$/.test(h) && !/^[0-9a-f]{40}$/.test(h)) {
+      return Promise.resolve({ ok: false, error: 'محتاج بصمة MD5 أو SHA-1، والقاعدة دي بتستقبل البصمات القصيرة بس' });
+    }
+    var url = DOH + '?name=' + encodeURIComponent(h + '.malware.hash.cymru.com') + '&type=TXT';
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
+    function done(x) { if (timer) clearTimeout(timer); return x; }
+    return fetch(url, { headers: { accept: 'application/dns-json' }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        if (j.Status === 3) return done({ ok: true, known: false });
+        var ans = (j.Answer || []).filter(function (a) { return a.type === 16; })[0];
+        if (!ans) return done({ ok: true, known: false });
+        var parts = String(ans.data || '').replace(/"/g, '').trim().split(/\s+/);
+        var ts = parseInt(parts[0], 10);
+        var rate = parseInt(parts[1], 10);
+        return done({
+          ok: true, known: true,
+          lastSeen: (isFinite(ts) && ts > 0) ? new Date(ts * 1000) : null,
+          rate: isFinite(rate) ? rate : null
+        });
+      })
+      .catch(function (e) {
+        return done({ ok: false, error: (e && e.name === 'AbortError') ? 'القاعدة ما ردّتش في الوقت' : ((e && e.message) || 'فشل الاتصال') });
+      });
+  }
+
+  function boxHtml() {
+    return '<h3 style="font-size:.95rem;margin:16px 0 6px">فحص البصمة في قاعدة مفتوحة</h3>' +
+      '<div id="hashBox"><p class="hint"><span class="spin"></span> بيسأل Malware Hash Registry...</p></div>';
+  }
+
+  function run(box, base) {
+    if (!box) return;
+    var h = base && (base.md5 || base.sha1);
+    mhr(h).then(function (res) {
+      var head = '<ul class="findings">';
+      if (!res.ok) {
+        box.innerHTML = '<p class="hint">ما قدرناش نسأل القاعدة (' + res.error + '). ' +
+          'الفحص المحلي اللي فوق شغال عادي، ومفيش أي استنتاج من غياب الرد.</p>';
+        return;
+      }
+      if (res.known) {
+        var when = res.lastSeen ? res.lastSeen.toLocaleDateString('ar-EG') : 'تاريخ غير متاح';
+        var rate = (res.rate === null) ? 'نسبة الكشف مش متاحة' : ('كشفها ' + res.rate + ' من 100 محرك في آخر فحص مسجل');
+        box.innerHTML = head + '<li class="ai"><b>البصمة دي معروفة كخبيثة</b>' +
+          '<span>' + rate + ' — آخر مشاهدة ' + when + '.</span></li></ul>' +
+          '<p class="hint">المصدر: Team Cymru Malware Hash Registry. البصمة بتتسجل لما ناس ترفع الملف لمحلليهم، فالنتيجة دي دليل قوي مش تخمين.</p>';
+      } else {
+        box.innerHTML = '<p class="hint">البصمة مش موجودة في القاعدة. ده <b>مش</b> معناه إن الملف سليم: ' +
+          'القاعدة بتسجل ملفات شافها محللين قبل كده، والملفات الجديدة أو الخاصة مش موجودة فيها أصلًا.</p>';
+      }
+    });
+  }
+
+  root.PGHash = { mhr: mhr, boxHtml: boxHtml, run: run };
+})(window);
+
+/* ---- history.js ---- */
+/* PhoneGuard — سجل الفحوصات على الجهاز نفسه (localStorage)، بيشتغل أوفلاين وبيتمسح من الإعدادات */
+(function (root) {
+  'use strict';
+
+  var KEY = 'pg.history.v1';
+  var MAX = 20;
+  var MAX_CHARS = 280000;
+
+  function read() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var a = raw ? JSON.parse(raw) : [];
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function write(a) {
+    try { localStorage.setItem(KEY, JSON.stringify(a)); }
+    catch (e) {
+      // المساحة اتملت: نقلل ونحاول تاني
+      try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 3))); } catch (e2) {}
+    }
+  }
+  function chars(a) { try { return JSON.stringify(a).length; } catch (e) { return 0; } }
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function when(ts) {
+    try { return new Date(ts).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+
+  function add(entry) {
+    var a = read();
+    entry.ts = Date.now();
+    entry.id = 'h' + entry.ts + '-' + Math.floor(Math.random() * 1000);
+    a.unshift(entry);
+    while (a.length > MAX) a.pop();
+    while (a.length > 1 && chars(a) > MAX_CHARS) a.pop();
+    write(a);
+    render();
+    return entry.id;
+  }
+
+  function updateLast(html) {
+    var a = read();
+    if (!a.length) return;
+    a[0].html = String(html || '');
+    write(a);
+  }
+
+  function clearAll() {
+    write([]);
+    render();
+  }
+
+  function openEntry(id) {
+    var a = read();
+    var e = null;
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) e = a[i];
+    if (!e) return;
+    var back = document.createElement('div');
+    back.className = 'modal-back';
+    back.innerHTML = '<div class="modal"><div class="modal-top"><b>' + esc(e.kind) + ' — ' + esc(e.target) + '</b>' +
+      '<button class="ghost" id="modalClose">إغلاق</button></div>' +
+      '<p class="hint">' + esc(when(e.ts)) + ' · ' + esc(e.label || '') + (e.score !== undefined && e.score !== null ? ' · ' + esc(e.score) + '/100' : '') + '</p>' +
+      '<div class="modal-body">' + (e.html || '<p class="hint">التقرير الكامل مش محفوظ.</p>') + '</div></div>';
+    document.body.appendChild(back);
+    back.addEventListener('click', function (ev) { if (ev.target === back) back.remove(); });
+    var c = back.querySelector('#modalClose');
+    if (c) c.onclick = function () { back.remove(); };
+  }
+
+  function render() {
+    var card = document.getElementById('histCard');
+    var list = document.getElementById('histList');
+    if (!card || !list) return;
+    var a = read();
+    if (!a.length) { card.hidden = true; list.innerHTML = ''; return; }
+    card.hidden = false;
+    list.innerHTML = a.map(function (e) {
+      var cls = e.level === 'danger' ? 'ai' : (e.level === 'warn' ? 'ai-maybe' : 'real');
+      return '<button class="hist-row" data-id="' + esc(e.id) + '">' +
+        '<span class="hist-kind">' + esc(e.kind) + '</span>' +
+        '<span class="hist-target">' + esc(e.target) + '</span>' +
+        '<span class="hist-tag ' + cls + '">' + esc(e.label || '') + '</span>' +
+        '<span class="hist-when">' + esc(when(e.ts)) + '</span>' +
+        '</button>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('.hist-row'), function (b) {
+      b.onclick = function () { openEntry(b.getAttribute('data-id')); };
+    });
+  }
+
+  function wire() {
+    var c = document.getElementById('histClear');
+    if (c) c.onclick = function () {
+      if (window.confirm('هيمسح سجل الفحوصات من على الجهاز. متأكد؟')) clearAll();
+    };
+    render();
+  }
+
+  root.PGHistory = { add: add, updateLast: updateLast, clear: clearAll, render: render, wire: wire, read: read };
+})(window);
+
 /* ---- app.js ---- */
 /* PhoneGuard — واجهة التشغيل */
 (function () {
@@ -2403,6 +2614,16 @@ footer.note a { color: var(--accent-2); }
         '<span>' + esc(f.detail) + '</span></li>';
     }).join('') + '</ul>';
   }
+  function remember(kind, target, level, label, score, sel) {
+    try {
+      if (!window.PGHistory) return;
+      var el = $(sel);
+      if (!el) return;
+      PGHistory.add({ kind: kind, target: String(target || '').slice(0, 200), level: level,
+        label: label || '', score: (typeof score === 'number' ? score : null), html: el.innerHTML });
+    } catch (e) {}
+  }
+
   function download(name, obj) {
     var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
@@ -2478,6 +2699,7 @@ footer.note a { color: var(--accent-2); }
         lastReport.feed = { count: res.count, at: res.at, hit: hit };
       });
     };
+    remember('رابط', r.meta.url || raw, r.level, r.label, r.score, '#urlResult');
   }
 
 
@@ -2574,6 +2796,10 @@ footer.note a { color: var(--accent-2); }
         try { v.innerHTML = combinedVerdict(local, d); }
         catch (e) { v.innerHTML = verdictBox(local.level, 'التحليل المحلي: ' + local.label, local.score); }
       }
+      if (window.PGHistory) {
+        var full = $('#urlResult');
+        if (full) PGHistory.updateLast(full.innerHTML);
+      }
       lastReport.engine = d;
     });
   }
@@ -2665,6 +2891,7 @@ footer.note a { color: var(--accent-2); }
     btn.onclick = function () { download('phoneguard-message.json', r); };
     var row = document.createElement('div'); row.className = 'row'; row.appendChild(btn);
     box.appendChild(row);
+    remember('رسالة', txt.trim().slice(0, 90), r.level, r.label, r.score, '#msgResult');
   }
 
   /* ================= الصور ================= */
@@ -2734,6 +2961,7 @@ footer.note a { color: var(--accent-2); }
             esc(JSON.stringify(meta.texts, null, 1).slice(0, 2000)) + '</pre></details>';
         }
         box.innerHTML = html;
+        remember('صورة', file.name, v.level, v.label, sc.score, '#imgResult');
 
         var nm = noiseMap(small.data, small.canvas.width, small.canvas.height);
         nm.className = 'vis';
@@ -2830,11 +3058,15 @@ footer.note a { color: var(--accent-2); }
               return '<li class="ai-maybe"><b>' + esc(h.token) + '</b><span>' + esc(h.why) + '</span></li>';
             }).join('') + '</ul>';
           }
+          html += PGHash.boxHtml();
           html += servicesHtml(PGServices.forFile(base.sha256, file.name).concat(base.isApk ? PGServices.forApk(base.sha256) : []), 'فحص خارجي بالبصمة');
           html += '<div class="row"><a href="https://www.virustotal.com/gui/file/' + encodeURIComponent(base.sha256 || '') +
             '" target="_blank" rel="noopener"><button class="ghost">افحص البصمة على VirusTotal</button></a>' +
             '<button class="ghost" id="dlFile">تنزيل التقرير</button></div>';
           box.innerHTML = html;
+          PGHash.run($('#hashBox'), base);
+          var hlevel = (apk && apk.score && apk.score.score >= 40) ? 'warn' : (base.isApk ? 'warn' : 'ok');
+          remember('ملف', file.name, hlevel, base.isApk ? 'APK — قراءة ساكنة' : 'ملف', null, '#fileResult');
           lastReport.file = { base: base, apk: apk };
           var b = $('#dlFile');
           if (b) b.onclick = function () { download('phoneguard-file.json', lastReport.file); };
@@ -2870,6 +3102,7 @@ footer.note a { color: var(--accent-2); }
     $('#urlInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runUrl();
     });
+    if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
     var cmd = 'pkg install -y git && git clone https://github.com/Alambrator100k/PhoneGuard && cd PhoneGuard && bash guard.sh';
