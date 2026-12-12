@@ -443,10 +443,11 @@ footer.note a { color: var(--accent-2); }
 
     /* تقليد العلامات التجارية */
     var brandHit = null;
+    var normHost = uniHost.replace(/[-_.]/g, '');
     BRANDS.forEach(function (b) {
       var token = b[0], real = b[1];
       if (brandHit) return;
-      if (uniHost.indexOf(token) < 0) return;
+      if (uniHost.indexOf(token) < 0 && normHost.indexOf(token.replace(/[-_.]/g, '')) < 0) return;
       if (reg === real || uniHost === real || reg === 'www.' + real) return;
       if (uniHost === token + '.' + real) return;
       if (uniHost.slice(-(real.length + 1)) === '.' + real) return; /* ساب-دومين حقيقي */
@@ -454,8 +455,8 @@ footer.note a { color: var(--accent-2); }
     });
     if (brandHit) {
       add(findings, 'brand-fake', 'بيقلّد موقع ' + brandHit.token,
-        'اسم ' + brandHit.token + ' موجود في اللينك، بس النطاق الحقيقي هو ' +
-        brandHit.real + ' مش ' + reg + '.', 30, uniHost);
+        'اسم ' + brandHit.token + ' موجود في اللينك (ولو مقسوم بشرطات زي face-book)، ' +
+        'بس النطاق الحقيقي هو ' + brandHit.real + ' مش ' + reg + '.', 30, uniHost);
     } else {
       BRANDS.forEach(function (b) {
         var real = b[1], realLabel = real.split('.')[0];
@@ -611,7 +612,75 @@ footer.note a { color: var(--accent-2); }
       });
   }
 
+
+  /* ---------- قائمة تصيّد حيّة (OpenPhish) ---------- */
+  var FEED_URL = 'https://openphish.com/feed.txt';
+  var FEED_KEY = 'pg_feed_v1';
+  var feedState = { hosts: null, at: 0, count: 0, error: null };
+
+  function parseFeed(text) {
+    var hosts = Object.create(null), n = 0;
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      if (!line || line.charAt(0) === '#') return;
+      var h = '';
+      try { h = new URL(line).hostname.toLowerCase(); }
+      catch (e) { h = line.toLowerCase().replace(/^https?:\/\//, '').split('/')[0]; }
+      if (h && !hosts[h]) { hosts[h] = 1; n++; }
+    });
+    return { hosts: hosts, count: n };
+  }
+
+  function feedFromCache(maxAgeMs) {
+    try {
+      var raw = root.localStorage && root.localStorage.getItem(FEED_KEY);
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      if (!j || !j.at || !j.hosts) return null;
+      if (maxAgeMs && Date.now() - j.at > maxAgeMs) return null;
+      feedState.hosts = j.hosts; feedState.at = j.at; feedState.count = j.count || 0;
+      return feedState;
+    } catch (e) { return null; }
+  }
+
+  function loadFeed(force) {
+    var cached = feedFromCache(force ? 0 : 6 * 3600 * 1000);
+    if (cached) return Promise.resolve({ ok: true, cached: true, count: cached.count, at: cached.at });
+    return fetch(FEED_URL, { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (txt) {
+        var p = parseFeed(txt);
+        if (!p.count) throw new Error('القائمة رجعت فاضية');
+        feedState.hosts = p.hosts; feedState.at = Date.now(); feedState.count = p.count;
+        try {
+          root.localStorage && root.localStorage.setItem(FEED_KEY,
+            JSON.stringify({ at: feedState.at, count: p.count, hosts: p.hosts }));
+        } catch (e) { }
+        return { ok: true, cached: false, count: p.count, at: feedState.at };
+      })
+      .catch(function (e) {
+        feedState.error = e && e.message ? e.message : 'فشل التحميل';
+        return { ok: false, error: feedState.error };
+      });
+  }
+
+  function feedCheck(host) {
+    if (!feedState.hosts || !host) return null;
+    var h = String(host).toLowerCase();
+    if (feedState.hosts[h]) return { host: h, exact: true, count: feedState.count, at: feedState.at };
+    var reg = registrable(h);
+    var keys = Object.keys(feedState.hosts);
+    for (var i = 0; i < keys.length; i++) {
+      if (registrable(keys[i]) === reg) return { host: keys[i], exact: false, count: feedState.count, at: feedState.at };
+    }
+    return null;
+  }
+
   root.PGUrl = { analyze: analyze, rdapLookup: rdapLookup, registrable: registrable,
+    loadFeed: loadFeed, feedCheck: feedCheck, feedState: feedState, parseFeed: parseFeed,
     decodeHost: decodeHost, BRANDS: BRANDS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1955,8 +2024,9 @@ footer.note a { color: var(--accent-2); }
       '<dt>البروتوكول</dt><dd>' + esc(r.meta.scheme || '') + '</dd></dl>' +
       findingsHtml(r.findings, 'ai-maybe') +
       '<div class="row"><button class="ghost" id="rdapBtn">فحص عمر النطاق (RDAP)</button>' +
+      '<button class="ghost" id="feedBtn">فحص ضد قائمة التصيّد الحيّة</button>' +
       '<button class="ghost" id="dlUrl">تنزيل التقرير</button></div>' +
-      '<div id="rdapBox"></div>';
+      '<div id="rdapBox"></div><div id="feedBox"></div>';
     $('#dlUrl').onclick = function () { download('phoneguard-link.json', r); };
     $('#rdapBtn').onclick = function () {
       var b = $('#rdapBox');
@@ -1977,6 +2047,29 @@ footer.note a { color: var(--accent-2); }
           '<dt>العمر</dt><dd>' + (x.ageDays === null ? 'مش متاح' : x.ageDays + ' يوم') + '</dd></dl>' +
           (risk ? '<ul class="findings">' + risk + '</ul>' : '');
         lastReport.rdap = x;
+      });
+    };
+    $('#feedBtn').onclick = function () {
+      var b = $('#feedBox');
+      b.innerHTML = '<p class="hint"><span class="spin"></span> بينزّل قائمة التصيّد المنشورة...</p>';
+      PGUrl.loadFeed().then(function (res) {
+        if (!res.ok) {
+          b.innerHTML = '<p class="hint">تعذّر تحميل القائمة (' + esc(res.error) + '). الفحص المحلي اللي فوق شغال عادي.</p>';
+          return;
+        }
+        var hit = PGUrl.feedCheck(r.meta.host);
+        var when = new Date(res.at).toLocaleString('ar-EG');
+        var head = '<p class="hint">القائمة فيها ' + res.count + ' نطاق، آخر تحميل ' + esc(when) +
+          (res.cached ? ' (نسخة محفوظة على جهازك)' : '') + '.</p>';
+        if (hit) {
+          b.innerHTML = head + '<ul class="findings"><li class="ai"><b>النطاق موجود في قائمة تصيّد منشورة</b>' +
+            '<span>' + esc(hit.host) + (hit.exact ? '' : ' (نفس النطاق الرئيسي)') +
+            ' — ده مش تخمين، ده نطاق اتسجل فعليًا في قائمة تصيّد عامة.</span></li></ul>';
+        } else {
+          b.innerHTML = head + '<ul class="findings"><li class="real"><b>النطاق مش في القائمة الحالية</b>' +
+            '<span>القوائم بتتحدث كل دقايق، وغيابه منها مش شهادة أمان — الفحص المحلي اللي فوق هو الأساس.</span></li></ul>';
+        }
+        lastReport.feed = { count: res.count, at: res.at, hit: hit };
       });
     };
   }
