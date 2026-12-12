@@ -707,6 +707,133 @@ footer.note a { color: var(--accent-2); }
     decodeHost: decodeHost, BRANDS: BRANDS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ---- services.js ---- */
+/* PhoneGuard — خدمات الفحص الخارجية
+   كل لينك هنا اتأكدت إنه بيفتح فعلًا. اللي محتاج مفتاح أو رفع ملف بيقول كده صريح.
+   مفيش أي خدمة بتترجم لـ"سليم": اللي مبيردش بيقول إنه ما ردش. */
+(function (root) {
+  'use strict';
+
+  function b64url(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function enc(s) { return encodeURIComponent(s); }
+
+  /* ---------- روابط ---------- */
+  function forUrl(fullUrl, host, reg) {
+    var d = reg || host;
+    return [
+      { name: 'VirusTotal', url: 'https://www.virustotal.com/gui/url/' + b64url(fullUrl),
+        what: 'أكبر تجميعة محركات فحص. بيديك كام محرك شايف الرابط خطر واسم العائلة.', mode: 'link' },
+      { name: 'URLVoid', url: 'https://www.urlvoid.com/scan/' + enc(d) + '/',
+        what: 'سمعة النطاق عند عشرات القوائم السوداء، وكام يوم عمره.', mode: 'link' },
+      { name: 'urlquery', url: 'https://urlquery.net/search?q=' + enc(fullUrl),
+        what: 'سجل زيارات وفحص للرابط نفسه (سكربتات، تحويلات، عناوين IP اللي بيتصل بيها).', mode: 'link' },
+      { name: 'hathr.sa', url: 'https://hathr.sa/url/?url=' + enc(fullUrl),
+        what: 'خدمة فحص روابط سعودية (المركز الوطني للأمن السيبراني) — واجهة عربية.', mode: 'link' },
+      { name: 'Google Safe Browsing', url: 'https://transparencyreport.google.com/safe-browsing/search?url=' + enc(fullUrl),
+        what: 'هل الرابط ده مسجل في قوائم جوجل للتصيّد والبرمجيات الخبيثة.', mode: 'link' },
+      { name: 'urlscan.io', url: 'https://urlscan.io/search/#domain%3A' + enc(d),
+        what: 'سجل عمليات فحص سابقة للنطاق: الصفحة بتتصل بإيه وفين بتودّي.', mode: 'link' },
+      { name: 'AlienVault OTX', url: 'https://otx.alienvault.com/browse/global/pulses?q=' + enc(d),
+        what: 'حملات مفتوحة اتسجل فيها النطاق ده.', mode: 'link' },
+      { name: 'ScamAdviser', url: 'https://www.scamadviser.com/check-website/' + enc(d),
+        what: 'تقييم تجاري للنطاق: عمره، سجله، وتقييمات مستخدمين.', mode: 'link' }
+    ];
+  }
+
+  /* ---------- ملفات (بالبصمة، من غير رفع) ---------- */
+  function forFile(sha256, name) {
+    var h = sha256 || '';
+    return [
+      { name: 'VirusTotal', url: 'https://www.virustotal.com/gui/file/' + h,
+        what: 'نتيجة فحص الملف ده بالبصمة عند عشرات المحركات (لو حد رفعه قبل كده).', mode: 'link' },
+      { name: 'MalwareBazaar', url: 'https://bazaar.abuse.ch/sample/' + h + '/',
+        what: 'أرشيف عينات البرمجيات الخبيثة — لو البصمة مسجلة هتلاقي العائلة والتفاصيل.', mode: 'link' },
+      { name: 'MetaDefender Cloud', url: 'https://metadefender.opswat.com/results/file/' + h,
+        what: 'فحص متعدد المحركات بالبصمة.', mode: 'link' },
+      { name: 'Hybrid Analysis', url: 'https://www.hybrid-analysis.com/sample/' + h,
+        what: 'تقارير تحليل سلوكي (sandbox) لو الملف اتفحص قبل كده.', mode: 'link' },
+      { name: 'Kaspersky OpenTIP', url: 'https://opentip.kaspersky.com/' + h + '/results?tab=upload',
+        what: 'رأي كاسبرسكي في البصمة دي.', mode: 'link' }
+    ];
+  }
+
+  /* ---------- APK ---------- */
+  function forApk(sha256) {
+    return [
+      { name: 'Koodous', url: 'https://koodous.com/apks/' + (sha256 || ''),
+        what: 'مجتمع تحليل تطبيقات أندرويد — بيوريك السلوك والصلاحيات الخطرة اللي اتلقطت.', mode: 'link' },
+      { name: 'Exodus Privacy', url: 'https://reports.exodus-privacy.eu.org/en/',
+        what: 'بيقول التطبيق فيه مكتبات تتبع إعلانات إيه. محتاج ترفع الـAPK عندهم.', mode: 'upload' }
+    ];
+  }
+
+  /* ---------- صور ---------- */
+  function forImage(onlineUrl) {
+    var out = [
+      { name: 'AI or Not', url: 'https://aiornot.com/',
+        what: 'كشف صور الذكاء الاصطناعي — بيرجع نسبة ثقة. محتاج ترفع الصورة عندهم.', mode: 'upload' },
+      { name: 'Hive AI Detector', url: 'https://hivemoderation.com/ai-generated-content-detection',
+        what: 'كاشف صور مولدة من Hive — من أدق اللي متاح مجانًا. رفع صورة.', mode: 'upload' },
+      { name: 'Illuminarty', url: 'https://illuminarty.ai/',
+        what: 'بيقول الصورة مولدة ولا لأ وكمان بيحاول يحدد المولد. رفع صورة.', mode: 'upload' },
+      { name: 'Was It AI', url: 'https://wasitai.com/',
+        what: 'فحص سريع لصورة واحدة. رفع صورة.', mode: 'upload' }
+    ];
+    if (onlineUrl) {
+      out.push({ name: 'Google Lens', url: 'https://lens.google.com/uploadbyurl?url=' + enc(onlineUrl),
+        what: 'بحث عكسي: الصورة دي منشورة فين قبل كده، ولو نسخة أصلية موجودة هتلاقيها.', mode: 'link' });
+      out.push({ name: 'Yandex Images', url: 'https://yandex.com/images/search?rpt=imageview&url=' + enc(onlineUrl),
+        what: 'بحث عكسي — أقوى من جوجل في التعرف على نسخ معدلة من نفس الصورة.', mode: 'link' });
+    }
+    return out;
+  }
+
+  /* ---------- Google Safe Browsing v5 (مفتاح مجاني، الفحص بيحصل هنا) ---------- */
+  var SB_URL = 'https://safebrowsing.googleapis.com/v5/urls:search';
+
+  function safeBrowsing(url, key) {
+    if (!key) return Promise.resolve({ ok: false, needKey: true, error: 'محتاج مفتاح مجاني من Google' });
+    var target = SB_URL + '?key=' + enc(key.trim()) + '&urls=' + enc(url);
+    return fetch(target, { method: 'GET' })
+      .then(function (r) {
+        return r.text().then(function (txt) {
+          if (!r.ok) {
+            var msg = txt || ('HTTP ' + r.status);
+            if (/API key not valid|API_KEY_INVALID/i.test(msg)) {
+              return { ok: false, badKey: true, error: 'المفتاح مش صحيح أو لسه مفعّلش' };
+            }
+            return { ok: false, error: 'الخدمة ردّت بخطأ: HTTP ' + r.status };
+          }
+          var j = {};
+          try { j = JSON.parse(txt || '{}'); } catch (e) { return { ok: false, error: 'رد غير مفهوم من الخدمة' }; }
+          var threats = j.threats || [];
+          return { ok: true, threats: threats, matched: threats.length > 0 };
+        });
+      })
+      .catch(function (e) {
+        return { ok: false, error: 'تعذّر الوصول للخدمة من المتصفح (' + (e && e.message ? e.message : 'شبكة') + ')' };
+      });
+  }
+
+  function keyGet() {
+    try { return root.localStorage ? (root.localStorage.getItem('pg_sb_key') || '') : ''; } catch (e) { return ''; }
+  }
+  function keySet(k) {
+    try { if (root.localStorage) root.localStorage.setItem('pg_sb_key', k); } catch (e) { }
+  }
+
+  root.PGServices = {
+    forUrl: forUrl, forFile: forFile, forApk: forApk, forImage: forImage,
+    safeBrowsing: safeBrowsing, keyGet: keyGet, keySet: keySet, b64url: b64url
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ---- message.js ---- */
 /* PhoneGuard — تحليل رسالة أو إشعار: أنماط النصب، الروابط اللي جواها، وطلبات الأكواد */
 (function (root) {
@@ -2219,11 +2346,14 @@ footer.note a { color: var(--accent-2); }
       '<dt>الاسم كامل</dt><dd>' + esc(r.meta.host || '') + '</dd>' +
       '<dt>البروتوكول</dt><dd>' + esc(r.meta.scheme || '') + '</dd></dl>' +
       findingsHtml(r.findings, 'ai-maybe') +
+      servicesHtml(PGServices.forUrl(r.meta.url || raw, r.meta.host, r.meta.registrable), 'فحص خارجي على خدمات معروفة') +
+      safeBrowsingBox(r.meta.url || raw) +
       '<div class="row"><button class="ghost" id="rdapBtn">فحص عمر النطاق (RDAP)</button>' +
       '<button class="ghost" id="feedBtn">فحص ضد قائمة التصيّد الحيّة</button>' +
       '<button class="ghost" id="dlUrl">تنزيل التقرير</button></div>' +
       '<div id="rdapBox"></div><div id="feedBox"></div>';
     $('#dlUrl').onclick = function () { download('phoneguard-link.json', r); };
+    wireSafeBrowsing(r.meta.url || raw);
     $('#rdapBtn').onclick = function () {
       var b = $('#rdapBox');
       b.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل سجل النطاقات...</p>';
@@ -2270,6 +2400,68 @@ footer.note a { color: var(--accent-2); }
     };
   }
 
+
+
+  /* ================= الخدمات الخارجية ================= */
+  var THREAT_AR = {
+    MALWARE: 'برمجيات خبيثة',
+    SOCIAL_ENGINEERING: 'تصيّد / هندسة اجتماعية',
+    UNWANTED_SOFTWARE: 'برامج غير مرغوبة',
+    POTENTIALLY_HARMFUL_APPLICATION: 'تطبيق ممكن يضر'
+  };
+
+  function servicesHtml(list, title) {
+    if (!list || !list.length) return '';
+    return '<h3 style="font-size:.95rem;margin:18px 0 6px">' + esc(title) + '</h3>' +
+      '<ul class="findings">' + list.map(function (s) {
+        var tag = s.mode === 'upload' ? 'محتاج رفع' : s.mode === 'key' ? 'محتاج مفتاح' : 'بيفحص فورًا';
+        return '<li class="edit"><b><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(s.name) + '</a><span class="tag">' + tag + '</span></b><span>' + esc(s.what) + '</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="hint" style="margin-top:8px">النتيجة بتتقرا على موقع الخدمة نفسها. الخدمة اللي ما بتردش أو ما بتفحصش، مش معناها إن الرابط سليم.</p>';
+  }
+
+  function safeBrowsingBox(url) {
+    var key = PGServices.keyGet();
+    return '<details style="margin-top:14px"><summary>فحص بقوائم Google Safe Browsing (مفتاح مجاني)</summary>' +
+      '<p class="hint" style="margin-top:8px">الفحص ده بيحصل هنا في المتصفح وبيروح لجوجل بالرابط بس. ' +
+      'المفتاح بيتخزن على جهازك. تجيبه من console.cloud.google.com: فعّل Safe Browsing API واعمل API key (مجاني ومش محتاج كارت).</p>' +
+      '<div class="row" style="margin-top:8px"><input type="text" id="sbKey" placeholder="مفتاح Google Safe Browsing" value="' + esc(key) + '">' +
+      '<button class="ghost" id="sbSave">احفظ المفتاح</button><button id="sbRun">افحص دلوقتي</button></div>' +
+      '<div id="sbOut"></div></details>';
+  }
+
+  function wireSafeBrowsing(url) {
+    var btn = $('#sbRun');
+    if (!btn) return;
+    $('#sbSave').onclick = function () {
+      PGServices.keySet($('#sbKey').value.trim());
+      $('#sbOut').innerHTML = '<p class="hint">اتحفظ على جهازك.</p>';
+    };
+    btn.onclick = function () {
+      var k = $('#sbKey').value.trim();
+      if (k) PGServices.keySet(k);
+      var out = $('#sbOut');
+      out.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل جوجل...</p>';
+      PGServices.safeBrowsing(url, k).then(function (r) {
+        if (r.ok && r.matched) {
+          var types = (r.threats || []).map(function (t) {
+            var tt = (t.threatTypes || t.threat || []).map(function (x) { return THREAT_AR[x] || x; });
+            return (t.url || '') + ' — ' + tt.join('، ');
+          }).join(' | ');
+          out.innerHTML = '<ul class="findings"><li class="ai"><b>الرابط مسجل في قوائم جوجل</b><span>' +
+            esc(types || 'نوع تهديد مسجل') + ' — ده دليل مباشر، مش مؤشر.</span></li></ul>';
+        } else if (r.ok) {
+          out.innerHTML = '<ul class="findings"><li class="real"><b>مفيش تطابق في قوائم جوجل</b>' +
+            '<span>ده معناه إن الرابط مش مسجل عندهم دلوقتي — مش معناه إنه سليم. القوائم مش شاملة وبتتأخر عن الحملات الجديدة.</span></li></ul>';
+        } else if (r.needKey) {
+          out.innerHTML = '<p class="hint">محتاج مفتاح مجاني الأول (الخطوات فوق). مفيش فحص اتعمل.</p>';
+        } else {
+          out.innerHTML = '<p class="hint">الفحص ما تمّش: ' + esc(r.error) + ' — استخدم لينك Google Safe Browsing فوق واقرا النتيجة بنفسك.</p>';
+        }
+      });
+    };
+  }
 
   /* ================= الرسائل ================= */
   function runMsg() {
@@ -2395,6 +2587,16 @@ footer.note a { color: var(--accent-2); }
         } else {
           lastReport.image = { meta: meta, metrics: metrics, score: sc };
         }
+        var svc = document.createElement('div');
+        svc.innerHTML = servicesHtml(PGServices.forImage(null), 'فحص الصورة على كواشف الذكاء الاصطناعي') +
+          '<div class="row" style="margin-top:8px"><input type="text" id="imgUrl" placeholder="أو الصق لينك الصورة من النت (لبحث عكسي)">' +
+          '<button class="ghost" id="imgUrlBtn">روابط البحث العكسي</button></div><div id="imgUrlOut"></div>';
+        box.appendChild(svc);
+        $('#imgUrlBtn').onclick = function () {
+          var u = $('#imgUrl').value.trim();
+          if (!/^https?:\/\//i.test(u)) { $('#imgUrlOut').innerHTML = '<p class="hint">اللينك لازم يبدأ بـhttp.</p>'; return; }
+          $('#imgUrlOut').innerHTML = servicesHtml(PGServices.forImage(u).slice(-2), 'بحث عكسي عن الصورة');
+        };
         var btn = document.createElement('button');
         btn.className = 'ghost';
         btn.textContent = 'تنزيل التقرير';
@@ -2452,6 +2654,7 @@ footer.note a { color: var(--accent-2); }
               return '<li class="ai-maybe"><b>' + esc(h.token) + '</b><span>' + esc(h.why) + '</span></li>';
             }).join('') + '</ul>';
           }
+          html += servicesHtml(PGServices.forFile(base.sha256, file.name).concat(base.isApk ? PGServices.forApk(base.sha256) : []), 'فحص خارجي بالبصمة');
           html += '<div class="row"><a href="https://www.virustotal.com/gui/file/' + encodeURIComponent(base.sha256 || '') +
             '" target="_blank" rel="noopener"><button class="ghost">افحص البصمة على VirusTotal</button></a>' +
             '<button class="ghost" id="dlFile">تنزيل التقرير</button></div>';
