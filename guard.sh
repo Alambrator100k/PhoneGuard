@@ -118,85 +118,145 @@ TOPLIST=$(printf '%s' "$TOPOUT" | awk '{print $2}' | head -6 | paste -sd ', ' -)
 row "أعلى العمليات استهلاكًا" "$TOPLIST" ""
 
 # ---------- 4) apps ----------------------------------------------------
-SIDE_LIST=""
-PERM_LIST=""
-APP_LINE=""
+APP_STATE="unavailable"
+APP_NOTE_AR="فحص التطبيقات ما اشتغلش على الجهاز ده."
 if [ "$IS_ANDROID" -eq 1 ]; then
   hr "4) APPLICATIONS"
-  ALL=$(pm list packages 2>/dev/null | sed 's/^package://' | grep -c .)
-  THIRD=$(pm list packages -3 2>/dev/null | sed 's/^package://' | grep -c .)
-  info "installed: $ALL | user-installed: $THIRD"
-  row "التطبيقات" "$ALL إجمالي — $THIRD مثبتة من المستخدم" ""
+  PM_RAW=$(pm list packages 2>/tmp/pg_pm_err.$$); PM_RC=$?
+  PM_ERRTXT=$(head -2 /tmp/pg_pm_err.$$ 2>/dev/null | tr '\n' ' ')
+  rm -f /tmp/pg_pm_err.$$
+  ALL=$(printf '%s\n' "$PM_RAW" | sed 's/^package://' | grep -c . )
+  THIRD_RAW=$(pm list packages -3 2>/dev/null); THIRD_RC=$?
+  THIRD=$(printf '%s\n' "$THIRD_RAW" | sed 's/^package://' | grep -c . )
+  THIRD_LIST=$(printf '%s\n' "$THIRD_RAW" | sed 's/^package://' | grep . )
 
-  hr "5) SIDELOADED APPS (outside the store)"
-  SIDE=0
-  for p in $(pm list packages -3 2>/dev/null | sed 's/^package://'); do
-    INST=$(dumpsys package "$p" 2>/dev/null | awk '/installerPackageName=/{print $1; exit}' | cut -d= -f2)
-    case "$INST" in
-      com.android.vending|com.google.android.packageinstaller|com.android.packageinstaller|com.sec.android.app.samsungapps|"") ;;
-    esac
-    if [ -z "$INST" ] || [ "$INST" = "null" ]; then
-      SIDE=$((SIDE + 1))
-      SIDE_LIST="$SIDE_LIST$p (source unknown), "
-      info "$p : source unknown"
-    elif [ "$INST" != "com.android.vending" ] && [ "$INST" != "com.google.android.packageinstaller" ] \
-      && [ "$INST" != "com.android.packageinstaller" ] && [ "$INST" != "com.sec.android.app.samsungapps" ]; then
-      SIDE=$((SIDE + 1))
-      SIDE_LIST="$SIDE_LIST$p (from $INST), "
-      info "$p : installed by $INST"
-    fi
-  done
-  if [ "$SIDE" -eq 0 ]; then
-    ok "all apps came from the store"
-    card "كل التطبيقات من المتجر" "مفيش تطبيق اتثبت من برا المتجر أو من مصدر غير معروف." ok
+  if [ "$PM_RC" -ne 0 ] || [ "$ALL" -eq 0 ]; then
+    APP_STATE="unavailable"
+    warn "package list UNAVAILABLE (pm exit $PM_RC, entries $ALL) ${PM_ERRTXT:+| pm said: $PM_ERRTXT}"
+    info "this check did NOT run: no conclusion about installed apps"
+    row "قراءة قائمة التطبيقات" "فشلت (كود $PM_RC)" bad
+    card "فحص التطبيقات ما اشتغلش" "أمر قراءة التطبيقات فشل أو رجّع قائمة فاضية. معناه إن الجزء ده مش متغطي في الفحص ده — مش معناه إن الجهاز سليم." warn
+    APP_NOTE_AR="فحص التطبيقات ما اشتغلش، فمفيش أي استنتاج عن التطبيقات المثبتة."
   else
-    warn "$SIDE app(s) outside the store"
-    card "تطبيقات مش من المتجر" "$SIDE تطبيق: $SIDE_LIST — راجعهم واحد واحد، ولو مش عارف واحد منهم شيله." bad
-  fi
-  row "تطبيقات مش من المتجر" "$SIDE" "$([ "$SIDE" -gt 0 ] && echo bad || echo ok)"
+    APP_STATE="ok"
+    if [ "$THIRD_RC" -ne 0 ]; then
+      APP_STATE="partial"
+      warn "user-app list UNAVAILABLE (pm -3 exit $THIRD_RC)"
+      card "قائمة تطبيقات المستخدم ما اتقرأتش" "اتقرأ إجمالي التطبيقات ($ALL) بس قائمة تطبيقات المستخدم فشلت، فالتطبيقات من برا المتجر مش متغطية." warn
+      APP_NOTE_AR="الفحص غطّى جزء من التطبيقات بس: قائمة تطبيقات المستخدم ما اتقرأتش."
+    fi
+    info "installed: $ALL | user-installed: $THIRD"
+    row "التطبيقات" "$ALL إجمالي — $THIRD مثبتة من المستخدم" ""
 
-  hr "6) DANGEROUS PERMISSIONS"
-  for p in $(pm list packages -3 2>/dev/null | sed 's/^package://'); do
-    D=$(dumpsys package "$p" 2>/dev/null | grep -E 'android.permission.(SEND_SMS|READ_SMS|RECEIVE_SMS|BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|REQUEST_INSTALL_PACKAGES|BIND_DEVICE_ADMIN|READ_CALL_LOG)' | sed 's/.*android.permission.//' | sort -u | tr '\n' ' ')
-    [ -z "$D" ] && continue
-    info "$p : $D"
-    PERM_LIST="$PERM_LIST$p: $D; "
-    case "$D" in
-      *SEND_SMS*|*BIND_ACCESSIBILITY_SERVICE*|*BIND_DEVICE_ADMIN*)
-        card "صلاحيات خطرة: $p" "$D — دي صلاحيات بتخلي التطبيق يقرا رسايلك أو يشوف كل حاجة على الشاشة أو يتحكم في الجهاز." bad ;;
-      *)
-        card "صلاحيات تحتاج مراجعة: $p" "$D" warn ;;
-    esac
-  done
-  row "تطبيقات بصلاحيات خطرة" "$([ -n "$PERM_LIST" ] && echo "$PERM_LIST" || echo "مفيش")" "$([ -n "$PERM_LIST" ] && echo warn || echo ok)"
+    hr "5) INSTALL SOURCE (sideload check)"
+    STORE=0; GENERIC=0; UNKNOWN=0; NOINFO=0
+    STORE_LIST=""; GENERIC_LIST=""; UNKNOWN_LIST=""; NOINFO_LIST=""
+    for p in $THIRD_LIST; do
+      DET=$(dumpsys package "$p" 2>/dev/null); DRC=$?
+      if [ "$DRC" -ne 0 ] || [ -z "$DET" ]; then
+        NOINFO=$((NOINFO + 1)); NOINFO_LIST="$NOINFO_LIST$p "
+        info "$p : details unavailable"
+        continue
+      fi
+      INST=$(printf '%s' "$DET" | awk '/installerPackageName=/{print $1; exit}' | cut -d= -f2)
+      case "$INST" in
+        com.android.vending|com.sec.android.app.samsungapps|com.huawei.appmarket|com.amazon.venezia|com.xiaomi.mipicks)
+          STORE=$((STORE + 1)); STORE_LIST="$STORE_LIST$p " ;;
+        com.android.packageinstaller|com.google.android.packageinstaller|com.miui.packageinstaller|com.samsung.android.packageinstaller|com.sec.android.app.packageinstaller)
+          GENERIC=$((GENERIC + 1)); GENERIC_LIST="$GENERIC_LIST$p "
+          info "$p : generic system installer (origin not recorded)" ;;
+        ""|null|undefined)
+          UNKNOWN=$((UNKNOWN + 1)); UNKNOWN_LIST="$UNKNOWN_LIST$p "
+          info "$p : no installer recorded" ;;
+        *)
+          UNKNOWN=$((UNKNOWN + 1)); UNKNOWN_LIST="$UNKNOWN_LIST$p($INST) "
+          info "$p : installed by $INST" ;;
+      esac
+    done
+    info "store: $STORE | generic installer: $GENERIC | unknown: $UNKNOWN | details unavailable: $NOINFO"
+    row "مصدر التثبيت" "متجر: $STORE — مثبت نظام عام: $GENERIC — غير معروف: $UNKNOWN — مفيش تفاصيل: $NOINFO" \
+      "$([ $((UNKNOWN + NOINFO)) -gt 0 ] && echo warn || { [ "$GENERIC" -gt 0 ] && echo warn || echo ok; })"
 
-  hr "7) ROOT AND BOOT STATE"
-  ROOT_FOUND=0
-  if command -v su >/dev/null 2>&1 || [ -e /system/xbin/su ] || [ -e /system/bin/su ]; then ROOT_FOUND=1; fi
-  VB=$(getprop ro.boot.verifiedbootstate 2>/dev/null || echo "-")
-  BL=$(getprop ro.boot.flash.locked 2>/dev/null || echo "-")
-  DEVOPTS=$(settings get global development_settings_enabled 2>/dev/null || echo "-")
-  info "root: $ROOT_FOUND | verified boot: $VB | bootloader locked: $BL | dev options: $DEVOPTS"
-  row "روت" "$([ "$ROOT_FOUND" -eq 1 ] && echo "موجود" || echo "مفيش آثار")" "$([ "$ROOT_FOUND" -eq 1 ] && echo bad || echo ok)"
-  row "حالة التحقق من الإقلاع" "$VB" "$([ "$VB" = "green" ] && echo ok || echo warn)"
-  row "البووت لودر" "$([ "$BL" = "1" ] && echo "مقفول" || echo "مفتوح أو غير معروف")" "$([ "$BL" = "1" ] && echo ok || echo warn)"
-  if [ "$ROOT_FOUND" -eq 1 ]; then
-    card "الجهاز عليه روت" "أي تطبيق ياخد صلاحيات روت بيقدر يقرا كل حاجة على الجهاز. روت معناه مسؤولية أكبر." bad
-  fi
-  if [ "$DEVOPTS" = "1" ]; then
-    card "خيارات المطور مفتوحة" "خيارات المطور مفتوحة، وده معناه إن تصحيح USB ممكن يكون شغال. اقفلها لو مش بتستخدمها." warn
-  fi
+    if [ "$UNKNOWN" -gt 0 ]; then
+      card "تطبيقات مصدرها مش معروف ($UNKNOWN)" "$UNKNOWN_LIST — مفيش سجل لمين ثبت التطبيقات دي. راجعها بنفسك." warn
+    fi
+    if [ "$GENERIC" -gt 0 ]; then
+      card "اتثبتت ببرنامج تثبيت النظام ($GENERIC)" "$GENERIC_LIST — ده مش معناه إنها خطرة، ومش معناه إنها من المتجر. أندرويد بيسجل مثبت النظام العام لما المصدر مش معروف، فمصدرها الحقيقي مش ظاهر في الفحص ده." warn
+    fi
+    if [ "$NOINFO" -gt 0 ]; then
+      APP_STATE="partial"
+      card "مفيش تفاصيل لـ($NOINFO) تطبيق" "$NOINFO_LIST — قراءة تفاصيل التطبيق فشلت، فمش عارفين مصدره. مش متغطي." warn
+    fi
+    if [ "$UNKNOWN" -eq 0 ] && [ "$GENERIC" -eq 0 ] && [ "$NOINFO" -eq 0 ] && [ "$THIRD" -gt 0 ]; then
+      ok "no suspicious install source detected among the apps visible to this check"
+      card "مفيش مصدر مشبوه في التطبيقات اللي الفحص شافها" "الفحص شاف $THIRD تطبيق مثبت من المستخدم وكلهم مصدرهم متجر معروف. ده مش حكم على الجهاز كله: أندرويد بيحدّ من رؤية التطبيقات لبعضها، وغياب الدليل مش دليل على عدم الوجود." ok
+    fi
 
-  hr "8) BACKGROUND PROCESSES"
-  PN=$(dumpsys activity processes 2>/dev/null | grep -cE '^ *\* ProcessRecord')
-  info "running process records: $PN"
-  row "عمليات شغالة" "$PN" ""
-  if [ "$QUICK" -eq 0 ]; then
-    dumpsys activity processes 2>/dev/null | grep -E 'ProcessRecord\{.* (cached|svc)' | head -8 | sed 's/^ */          /'
+    hr "6) DANGEROUS PERMISSIONS"
+    PERM_LIST=""
+    PERM_UNAVAILABLE=0
+    for p in $THIRD_LIST; do
+      DET=$(dumpsys package "$p" 2>/dev/null)
+      if [ -z "$DET" ]; then PERM_UNAVAILABLE=$((PERM_UNAVAILABLE + 1)); continue; fi
+      D=$(printf '%s' "$DET" | grep -E 'android.permission.(SEND_SMS|READ_SMS|RECEIVE_SMS|BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|REQUEST_INSTALL_PACKAGES|BIND_DEVICE_ADMIN|READ_CALL_LOG)' | sed 's/.*android.permission.//' | sort -u | tr '\n' ' ')
+      [ -z "$D" ] && continue
+      info "$p : $D"
+      PERM_LIST="$PERM_LIST$p: $D; "
+      case "$D" in
+        *SEND_SMS*|*BIND_ACCESSIBILITY_SERVICE*|*BIND_DEVICE_ADMIN*)
+          card "صلاحيات خطرة: $p" "$D — صلاحيات بتخلي التطبيق يقرا رسايلك أو يشوف كل حاجة على الشاشة أو يتحكم في الجهاز." bad ;;
+        *)
+          card "صلاحيات تحتاج مراجعة: $p" "$D" warn ;;
+      esac
+    done
+    if [ "$PERM_UNAVAILABLE" -gt 0 ]; then
+      info "permission details unavailable for $PERM_UNAVAILABLE app(s)"
+      card "صلاحيات $PERM_UNAVAILABLE تطبيق ما اتقرأتش" "قراءة صلاحيات التطبيقات دي فشلت، فمش داخلة في نتيجة الصلاحيات." warn
+      APP_STATE="partial"
+    fi
+    row "تطبيقات بصلاحيات خطرة" "$([ -n "$PERM_LIST" ] && echo "$PERM_LIST" || echo "مفيش في اللي اتقرأ")" \
+      "$([ -n "$PERM_LIST" ] && echo warn || echo ok)"
+    if [ "$APP_STATE" = "ok" ]; then
+      APP_NOTE_AR="فحص التطبيقات اشتغل على $THIRD تطبيق مثبت من المستخدم واتقرأ كله. أندرويد بيحدّ من رؤية التطبيقات لبعضها، فالنتيجة دي عن اللي الفحص شافه بس."
+    else
+      APP_NOTE_AR="فحص التطبيقات ناقص: جزء من التطبيقات أو صلاحياتها ما اتقرأش. النتيجة دي عن الجزء اللي اتقرأ بس."
+    fi
+
+    hr "7) ROOT AND BOOT STATE"
+    ROOT_FOUND=0
+    if command -v su >/dev/null 2>&1 || [ -e /system/xbin/su ] || [ -e /system/bin/su ]; then ROOT_FOUND=1; fi
+    VB=$(getprop ro.boot.verifiedbootstate 2>/dev/null || echo "-")
+    BL=$(getprop ro.boot.flash.locked 2>/dev/null || echo "-")
+    DEVOPTS=$(settings get global development_settings_enabled 2>/dev/null || echo "-")
+    info "root: $ROOT_FOUND | verified boot: $VB | bootloader locked: $BL | dev options: $DEVOPTS"
+    row "روت" "$([ "$ROOT_FOUND" -eq 1 ] && echo "مؤشرات روت موجودة" || echo "مفيش مؤشرات روت ظاهرة")" "$([ "$ROOT_FOUND" -eq 1 ] && echo bad || echo ok)"
+    row "حالة التحقق من الإقلاع" "$VB" "$([ "$VB" = "green" ] && echo ok || echo warn)"
+    row "البووت لودر" "$([ "$BL" = "1" ] && echo "مقفول" || echo "مفتوح أو غير معروف")" "$([ "$BL" = "1" ] && echo ok || echo warn)"
+    if [ "$ROOT_FOUND" -eq 1 ]; then
+      card "مؤشرات روت على الجهاز" "أي تطبيق ياخد صلاحيات روت بيقدر يقرا كل حاجة. ده مؤشر على مستوى الجهاز، مش على تطبيق معين." bad
+    fi
+    if [ "$DEVOPTS" = "1" ]; then
+      card "خيارات المطور مفتوحة" "خيارات المطور مفتوحة، وده معناه إن تصحيح USB ممكن يكون شغال. اقفلها لو مش بتستخدمها." warn
+    fi
+
+    hr "8) BACKGROUND PROCESSES"
+    PROCS=$(dumpsys activity processes 2>/dev/null)
+    if [ -z "$PROCS" ]; then
+      warn "process list unavailable"
+      card "قائمة العمليات ما اتقرأتش" "مش عارفين نقيس التطبيقات الشغالة في الخلفية في الفحص ده." warn
+    else
+      PN=$(printf '%s' "$PROCS" | grep -cE '^ *\* ProcessRecord')
+      info "running process records: $PN"
+      row "عمليات شغالة" "$PN" ""
+      if [ "$QUICK" -eq 0 ]; then
+        printf '%s' "$PROCS" | grep -E 'ProcessRecord\{.* (cached|svc)' | head -8 | sed 's/^ */          /'
+      fi
+    fi
   fi
 else
   hr "4) APPLICATIONS"
   info "not Android: pm/dumpsys unavailable (this part runs in Termux only)"
+  APP_NOTE_AR="الجهاز ده مش أندرويد، ففحص التطبيقات مش بيشتغل عليه."
 fi
 
 # ---------- 9) downloads ----------------------------------------------
@@ -242,6 +302,8 @@ fi
 
 printf '\n== SUMMARY\n'
 printf '   warnings: %s | problems: %s\n' "$N_WARN" "$N_BAD"
+printf '   app check: %s\n' "$APP_STATE"
+printf '   note: Android limits app visibility between apps; a quiet result is not a clean-device verdict.\n' 
 if [ "$N_BAD" -eq 0 ] && [ "$N_WARN" -eq 0 ]; then
   printf '   nothing flagged.\n'
 fi
@@ -289,6 +351,7 @@ footer{color:var(--muted);font-size:.8rem;margin-top:26px;text-align:center}
 <h1>تقرير فحص الجهاز</h1>
 <p class="s"><span dir="ltr">$NOW</span> — نفس البيانات اللي ظهرت في الترمنال، بس بالعربي ومقروءة.</p>
 <div class="sum">$STATE_AR</div>
+<p class="s">$APP_NOTE_AR</p>
 <table>$ROWS</table>
 <h2>التفاصيل والملاحظات</h2>
 $CARDS

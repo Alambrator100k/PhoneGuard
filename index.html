@@ -134,7 +134,7 @@ footer.note a { color: var(--accent-2); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
-    <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها.</p>
+    <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها. النتيجة مؤشرات إحصائية بدرجة ثقة، مش حكم نهائي على الصورة.</p>
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
     <div class="result" id="imgResult"></div>
   </section>
@@ -1378,11 +1378,11 @@ footer.note a { color: var(--accent-2); }
   }
 
   function verdictOf(score, hasStrongAi) {
-    if (hasStrongAi) return { level: 'ai', label: 'الصورة مولدة بالذكاء الاصطناعي (دليل من الملف)' };
-    if (score >= 55) return { level: 'ai', label: 'مؤشرات قوية إنها مولدة' };
+    if (hasStrongAi) return { level: 'ai', label: 'بيانات مولد صور موجودة جوه الملف — دليل قوي، مش إثبات نهائي (البيانات دي ممكن تتشال أو تتزوّر)' };
+    if (score >= 55) return { level: 'ai', label: 'مؤشرات قوية إنها مولدة — مؤشرات إحصائية، مش حكم نهائي' };
     if (score >= 28) return { level: 'maybe', label: 'مؤشرات متوسطة — محتاجة تدقيق' };
     if (score >= 10) return { level: 'weak', label: 'مؤشرات ضعيفة' };
-    return { level: 'real', label: 'مفيش مؤشرات توليد' };
+    return { level: 'real', label: 'مفيش مؤشرات توليد في الفحص ده (مش دليل إنها حقيقية)' };
   }
 
   root.PGImgPixels = {
