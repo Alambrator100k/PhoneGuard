@@ -707,6 +707,83 @@ footer.note a { color: var(--accent-2); }
     decodeHost: decodeHost, BRANDS: BRANDS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ---- aql.js ---- */
+/* PhoneGuard — محرك عقل الخارجي (Aql proxy) مع بوابة Proof-of-Work
+   التحدي بيتبعت لكل طلب، بيتحل هنا في المتصفح، والحل بيتبعت في الهيدر X-Aql-Proof. */
+(function (root) {
+  'use strict';
+
+  var BASE = 'https://aql-proxy.alambrator.workers.dev';
+
+  function sha256Hex(text) {
+    return root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      var b = new Uint8Array(buf), s = '';
+      for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+      return s;
+    });
+  }
+
+  function solve(challenge, difficulty, maxIter) {
+    var zeros = new Array(Math.max(1, Number(difficulty) || 4) + 1).join('0');
+    var nonce = 0;
+    var limit = maxIter || 3000000;
+    function step() {
+      if (nonce >= limit) return Promise.reject(new Error('مش قادر أحل التحدي'));
+      var n = nonce++;
+      return sha256Hex(challenge + '.' + n).then(function (h) {
+        if (h.indexOf(zeros) === 0) return String(n);
+        return step();
+      });
+    }
+    return step();
+  }
+
+  function timeoutFetch(url, opts, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 20000);
+    return fetch(url, ctl ? Object.assign({}, opts, { signal: ctl.signal }) : opts)
+      .then(function (r) { clearTimeout(t); return r; })
+      .catch(function (e) { clearTimeout(t); throw e; });
+  }
+
+  function scan(url) {
+    var t0 = Date.now();
+    return timeoutFetch(BASE + '/challenge', { method: 'GET', cache: 'no-store' }, 12000)
+      .then(function (r) {
+        if (!r.ok) throw new Error('خدمة التحدي مردّتش (' + r.status + ')');
+        return r.json();
+      })
+      .then(function (ch) {
+        if (!ch || !ch.challenge) throw new Error('تحدي غير مفهوم من الخدمة');
+        return solve(ch.challenge, ch.difficulty).then(function (nonce) {
+          return timeoutFetch(BASE + '/v1/scan/url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Aql-Proof': ch.challenge + '.' + nonce },
+            body: JSON.stringify({ url: url })
+          }, 30000);
+        });
+      })
+      .then(function (r) {
+        return r.text().then(function (txt) {
+          var j = null;
+          try { j = JSON.parse(txt); } catch (e) { }
+          if (!r.ok) {
+            var msg = j && j.error && j.error.message ? j.error.message : ('HTTP ' + r.status);
+            throw new Error(msg);
+          }
+          if (!j) throw new Error('رد غير مفهوم من المحرك');
+          j.ms = Date.now() - t0;
+          return { ok: true, data: j };
+        });
+      })
+      .catch(function (e) {
+        return { ok: false, error: e && e.message ? e.message : 'تعذّر الوصول للمحرك' };
+      });
+  }
+
+  root.PGAql = { scan: scan, solve: solve, BASE: BASE };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ---- services.js ---- */
 /* PhoneGuard — خدمات الفحص الخارجية
    كل لينك هنا اتأكدت إنه بيفتح فعلًا. اللي محتاج مفتاح أو رفع ملف بيقول كده صريح.
@@ -2341,7 +2418,9 @@ footer.note a { color: var(--accent-2); }
     var r = PGUrl.analyze(input);
     if (!r.ok) { box.innerHTML = '<p class="hint">' + esc(r.error) + '</p>'; return; }
     lastReport.url = r;
-    box.innerHTML = verdictBox(r.level, r.label, r.score) +
+    box.innerHTML =
+      '<div id="verdictSlot">' + verdictBox(r.level, 'التحليل المحلي: ' + r.label, r.score) + '</div>' +
+      '<div id="engineSlot"><p class="hint"><span class="spin"></span> بيسأل المحرك الخارجي (OpenPhish + urlscan + RDAP)...</p></div>' +
       '<dl class="kv"><dt>النطاق</dt><dd>' + esc(r.meta.registrable || '') + '</dd>' +
       '<dt>الاسم كامل</dt><dd>' + esc(r.meta.host || '') + '</dd>' +
       '<dt>البروتوكول</dt><dd>' + esc(r.meta.scheme || '') + '</dd></dl>' +
@@ -2354,6 +2433,7 @@ footer.note a { color: var(--accent-2); }
       '<div id="rdapBox"></div><div id="feedBox"></div>';
     $('#dlUrl').onclick = function () { download('phoneguard-link.json', r); };
     wireSafeBrowsing(r.meta.url || raw);
+    runEngine(r, r.meta.url || raw);
     $('#rdapBtn').onclick = function () {
       var b = $('#rdapBox');
       b.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل سجل النطاقات...</p>';
@@ -2401,6 +2481,98 @@ footer.note a { color: var(--accent-2); }
   }
 
 
+
+
+  /* ================= دمج المحرك الخارجي ================= */
+  var ENGINE_LEVEL = { low_risk: 'ok', suspicious: 'warn', medium_risk: 'warn', high_risk: 'danger', malicious: 'danger' };
+  var ENGINE_AR = { low_risk: 'مفيش دليل خطر', suspicious: 'مشبوه', medium_risk: 'مشبوه', high_risk: 'خطر', malicious: 'خطر' };
+
+  function srcRow(name, s, okText) {
+    if (!s) return '<tr><th>' + esc(name) + '</th><td dir="auto">مش موجود في الرد</td></tr>';
+    if (s.ok === false) {
+      return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">ما ردّش: ' + esc(s.error || 'خطأ') + '</td></tr>';
+    }
+    return '<tr class="ok"><th>' + esc(name) + '</th><td dir="auto">' + esc(okText(s)) + '</td></tr>';
+  }
+
+  function engineHtml(d) {
+    var reasons = (d.reasons || []);
+    var sources = d.sources || {};
+    var html = '<h3 style="font-size:.95rem;margin:16px 0 6px">أسباب الحكم من المحرك</h3>';
+    if (reasons.length) {
+      html += '<ul class="findings">' + reasons.map(function (r) {
+        return '<li class="' + (r.weight >= 30 ? 'ai' : 'ai-maybe') + '"><b>' + esc(r.detail || r.id) + '</b>' +
+          '<span>وزن السبب: ' + esc(String(r.weight)) + ' من 100</span></li>';
+      }).join('') + '</ul>';
+    } else {
+      html += '<p class="hint">المحرك مالوش أسباب مسجلة للرابط ده.</p>';
+    }
+    html += '<h3 style="font-size:.95rem;margin:16px 0 6px">المصادر: مين ردّ ومين لأ</h3>';
+    html += '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' +
+      srcRow('OpenPhish (قائمة تصيّد)', sources.openphish, function (s) {
+        return (s.entries || 0) + ' نطاق في القائمة — ' + (s.hit ? 'الرابط موجود فيها' : 'مفيش تطابق');
+      }) +
+      srcRow('urlscan.io', sources.urlscan, function (s) {
+        return (s.scanned || 0) + ' فحص من ' + (s.total || 0) + ' — خبيث: ' + (s.malicious || 0) +
+          (s.lastScan ? ' — آخر فحص ' + new Date(s.lastScan).toLocaleDateString('ar-EG') : '');
+      }) +
+      srcRow('RDAP (عمر النطاق)', sources.rdap, function (s) {
+        return (s.domain || '') + ' — مسجل من ' + (s.registered ? new Date(s.registered).toLocaleDateString('ar-EG') : '؟') +
+          (typeof s.ageDays === 'number' ? ' — عمره ' + s.ageDays + ' يوم' : '');
+      }) +
+      '</table>';
+    if (d.note) html += '<p class="hint" style="margin-top:8px">' + esc(d.note) + '</p>';
+    return html;
+  }
+
+  function brandSelfReason(local, eng) {
+    var reasons = (eng && eng.reasons) || [];
+    if (!reasons.length) return false;
+    var allBrand = reasons.every(function (r) { return /brand|typo|impersonat/i.test(r.id || ''); });
+    if (!allBrand) return false;
+    var reg = (local.meta && local.meta.registrable) || '';
+    var host = (local.meta && local.meta.host) || '';
+    var brands = (root.PGUrl && PGUrl.BRANDS) || [];
+    return brands.some(function (b) { return b[1] === reg || b[1] === host; });
+  }
+
+  function combinedVerdict(local, eng) {
+    var order = { ok: 0, warn: 1, danger: 2 };
+    var selfFalse = eng ? brandSelfReason(local, eng) : false;
+    var lv = local.level, el = eng ? (selfFalse ? 'ok' : (ENGINE_LEVEL[eng.verdict] || 'warn')) : 'ok';
+    var worst = order[lv] >= order[el] ? lv : el;
+    var who = [];
+    if (eng && selfFalse) {
+      who.push('المحرك الخارجي: ' + (ENGINE_AR[eng.verdict] || eng.verdict) + ' (' + (eng.score || 0) + '/100) — ' +
+        'لكن الإنذار كان «تقليد علامة» على نطاق هو نفسه النطاق الرسمي للعلامة، فاتشال من الحكم');
+    } else if (eng) {
+      who.push('المحرك الخارجي: ' + (ENGINE_AR[eng.verdict] || eng.verdict) + ' (' + (eng.score || 0) + '/100)');
+    }
+    who.push('التحليل المحلي: ' + local.label + ' (' + local.score + '/100)');
+    var label;
+    if (worst === 'danger') label = 'خطر — فيه دليل واضح';
+    else if (worst === 'warn') label = 'مشبوه — محتاج تدقيق';
+    else label = 'مفيش دليل خطر في اللي اتراجع (مش شهادة أمان)';
+    return '<div class="verdict ' + worst + '">' + esc(label) + '</div>' +
+      '<p class="hint" style="margin-top:6px">' + esc(who.join(' · ')) + '</p>';
+  }
+
+  function runEngine(local, url) {
+    var slot = $('#engineSlot');
+    if (!slot) return;
+    PGAql.scan(url).then(function (res) {
+      if (!res.ok) {
+        slot.innerHTML = '<p class="hint">المحرك الخارجي ما ردّش (' + esc(res.error) + '). ' +
+          'التحليل المحلي تحت شغال عادي، ولينكات الخدمات تحت متاحة.</p>';
+        return;
+      }
+      var d = res.data;
+      slot.innerHTML = engineHtml(d);
+      var v = $('#verdictSlot');
+      if (v) v.innerHTML = combinedVerdict(local, d);
+      lastReport.engine = d;
+    });
+  }
 
   /* ================= الخدمات الخارجية ================= */
   var THREAT_AR = {
