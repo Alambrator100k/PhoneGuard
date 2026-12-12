@@ -2532,7 +2532,7 @@ footer.note a { color: var(--accent-2); }
     if (!allBrand) return false;
     var reg = (local.meta && local.meta.registrable) || '';
     var host = (local.meta && local.meta.host) || '';
-    var brands = (root.PGUrl && PGUrl.BRANDS) || [];
+    var brands = (window.PGUrl && window.PGUrl.BRANDS) || [];
     return brands.some(function (b) { return b[1] === reg || b[1] === host; });
   }
 
@@ -2569,7 +2569,10 @@ footer.note a { color: var(--accent-2); }
       var d = res.data;
       slot.innerHTML = engineHtml(d);
       var v = $('#verdictSlot');
-      if (v) v.innerHTML = combinedVerdict(local, d);
+      if (v) {
+        try { v.innerHTML = combinedVerdict(local, d); }
+        catch (e) { v.innerHTML = verdictBox(local.level, 'التحليل المحلي: ' + local.label, local.score); }
+      }
       lastReport.engine = d;
     });
   }
