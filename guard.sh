@@ -43,7 +43,7 @@ info() { printf '          %s\n' "$1"; }
 h() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 
 row() { # label_ar value_ar state
-  ROWS="${ROWS}<tr class=\"$3\"><th>$(h "$1")</th><td>$(h "$2")</td></tr>"
+  ROWS="${ROWS}<tr class=\"$3\"><th>$(h "$1")</th><td dir="auto">$(h "$2")</td></tr>"
 }
 card() { # title_ar detail_ar state
   CARDS="${CARDS}<div class=\"card $3\"><b>$(h "$1")</b><p>$(h "$2")</p></div>"
@@ -87,7 +87,9 @@ if [ -r /proc/meminfo ]; then
   MA=$(awk '/MemAvailable/{print $2}' /proc/meminfo)
   MT_MB=$((MT / 1024)); MA_MB=$((MA / 1024)); USED=$(( (MT - MA) * 100 / MT ))
   info "total: ${MT_MB}MB | available: ${MA_MB}MB | used: ${USED}%"
-  row "الرام" "${MT_MB}MB إجمالي — ${MA_MB}MB متاح — مستخدم ${USED}%" ""
+  row "الرام (إجمالي)" "${MT_MB} MB" ""
+  row "الرام (متاح)" "${MA_MB} MB" ""
+  row "الرام (مستخدم)" "${USED}%" "$([ "$USED" -ge 90 ] && echo bad || { [ "$USED" -ge 75 ] && echo warn || echo ok; })"
   if [ "$USED" -ge 90 ]; then
     bad "RAM usage ${USED}%"
     card "الرام مضغوطة جدًا" "المستخدم ${USED}% من الرام. ده أكتر سبب مباشر لتقل الفون وتقطيع التطبيقات." bad
@@ -208,7 +210,7 @@ if [ -n "$DL" ]; then
   FOUND=$(find "$DL" -maxdepth 2 -type f \( -name '*.apk' -o -name '*.exe' -o -name '*.scr' -o -name '*.zip' -o -name '*.xapk' \) 2>/dev/null | head -20)
   if [ -n "$FOUND" ]; then
     printf '%s\n' "$FOUND" | sed 's/^/          /'
-    FLIST=$(printf '%s\n' "$FOUND" | while read -r f; do printf '%s (%sKB), ' "$(basename "$f")" "$(( $(wc -c < "$f" 2>/dev/null || echo 0) / 1024 ))"; done)
+    FLIST=$(printf '%s\n' "$FOUND" | while read -r f; do printf '%s (%sKB), ' "$(basename "$f")" "$(( $(wc -c < "$f" 2>/dev/null || echo 0) / 1024 ))"; done | sed 's/, $//')
     warn "$(printf '%s\n' "$FOUND" | grep -c .) installer/archive file(s) in downloads"
     row "ملفات تنفيذية في التنزيلات" "$FLIST" warn
     card "ملفات تنفيذية في مجلد التنزيلات" "الملفات دي: $FLIST — أي ملف APK مش عارف مصدره متثبتوش." warn
@@ -285,7 +287,7 @@ footer{color:var(--muted);font-size:.8rem;margin-top:26px;text-align:center}
 <body>
 <div class="w">
 <h1>تقرير فحص الجهاز</h1>
-<p class="s">$NOW — نفس البيانات اللي ظهرت في الترمنال، بس بالعربي ومقروءة.</p>
+<p class="s"><span dir="ltr">$NOW</span> — نفس البيانات اللي ظهرت في الترمنال، بس بالعربي ومقروءة.</p>
 <div class="sum">$STATE_AR</div>
 <table>$ROWS</table>
 <h2>التفاصيل والملاحظات</h2>
