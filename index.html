@@ -124,6 +124,14 @@ footer.note a { color: var(--accent-2); }
     </div>
   </header>
 
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 5h10v1.6H7V9zm0 3.4h7V14H7v-1.6z"/></svg> فحص رسالة أو إشعار</h2>
+    <p class="h">الصق أي رسالة وصلتك (SMS، واتساب، إيميل) — يدور على أنماط النصب، ويفحص أي لينك جواها بنفس محرك الروابط. النتيجة أنماط معروفة، مش حكم نهائي.</p>
+    <textarea id="msgInput" placeholder="مثال: مبروك، حسابك هيتقفل خلال 24 ساعة، فعّله من هنا: http://..." spellcheck="false"></textarea>
+    <div class="row"><button id="msgBtn">افحص الرسالة</button></div>
+    <div class="result" id="msgResult"></div>
+  </section>
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.6 13.4a1 1 0 0 1 0-1.4l4.2-4.2a3 3 0 1 1 4.2 4.2l-2.1 2.1-1.4-1.4 2.1-2.1a1 1 0 1 0-1.4-1.4l-4.2 4.2a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-4.2 4.2a3 3 0 1 1-4.2-4.2l2.1-2.1 1.4 1.4-2.1 2.1a1 1 0 1 0 1.4 1.4l4.2-4.2a1 1 0 0 1 1.4 0z"/></svg> فحص رابط</h2>
     <p class="hint">يحلل شكل اللينك ويقارنه بأنماط التصيّد المعروفة، وبيقدر يسأل سجل النطاقات عن عمر الموقع.</p>
@@ -394,6 +402,19 @@ footer.note a { color: var(--accent-2); }
         'الحيلة دي بتخلي المتصفح يبان كأنه رايح لموقع تاني وهو رايح لحاجة تانية خالص.', 30,
         u.username + '@' + host);
     }
+    var rawHost = String(input).replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[\/?#]/)[0];
+    rawHost = rawHost.split('@').pop().replace(/^\[|\]$/g, '').split(':')[0].toLowerCase();
+    var obfIp = null;
+    if (/^(0x[0-9a-f]+|\d{6,})$/i.test(rawHost)) obfIp = rawHost;
+    else if (/^0x[0-9a-f]+(\.0x[0-9a-f]+){1,3}$/i.test(rawHost)) obfIp = rawHost;
+    else if (/^0\d{1,3}(\.0?\d{1,3}){1,3}$/.test(rawHost) && !/^0\./.test(rawHost)) obfIp = rawHost;
+    else if (rawHost !== host && /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) obfIp = rawHost;
+    if (obfIp) {
+      add(findings, 'ip-obfuscated', 'عنوان IP مكتوب بشكل متخفي',
+        'الاسم ده مش اسم موقع، ده عنوان IP مكتوب بنظام تاني (عشري/ست عشري/ثماني) عشان يبان كأنه دومين. ' +
+        'المتصفح بيفكّه ويروح لعنوان حقيقي. الشكل المكتوب: ' + obfIp,
+        24, obfIp);
+    }
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.indexOf(':') >= 0) {
       add(findings, 'ip-host', 'الرابط رايح لعنوان IP مش اسم موقع',
         'المواقع الحقيقية نادرًا بتستخدم IP في اللينك. ده أسلوب شائع في صفحات النصب.', 18, host);
@@ -462,6 +483,8 @@ footer.note a { color: var(--accent-2); }
         var real = b[1], realLabel = real.split('.')[0];
         if (brandHit || reg === real) return;
         var lab = reg.split('.')[0];
+        if (lab.length < 4 || realLabel.length < 4) return;
+        if (!/[a-z]/.test(lab)) return;
         if (Math.abs(lab.length - realLabel.length) > 2) return;
         var d = lev(lab, realLabel);
         if (d > 0 && d <= 2) {
@@ -682,6 +705,125 @@ footer.note a { color: var(--accent-2); }
   root.PGUrl = { analyze: analyze, rdapLookup: rdapLookup, registrable: registrable,
     loadFeed: loadFeed, feedCheck: feedCheck, feedState: feedState, parseFeed: parseFeed,
     decodeHost: decodeHost, BRANDS: BRANDS };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- message.js ---- */
+/* PhoneGuard — تحليل رسالة أو إشعار: أنماط النصب، الروابط اللي جواها، وطلبات الأكواد */
+(function (root) {
+  'use strict';
+
+  var PATTERNS = [
+    { id: 'otp-ask', w: 30, ar: 'بيطلب منك كود تحقق أو OTP',
+      detail: 'مفيش جهة رسمية بتطلب منك الكود اللي بيوصلك في رسالة. الكود ده مفتاح حسابك.',
+      re: [/(ابعت|قول|عطني|اديني|بلغني|وفر|زودني)\s*(لي|ليا|لى)?\s*(ال)?(كود|رمز|أو تي بي|otp)/i,
+           /\b(otp|one[- ]time code|verification code)\b/i,
+           /(كود|رمز)\s*(التحقق|التفعيل|الدخول)/i] },
+    { id: 'pin-ask', w: 32, ar: 'بيطلب منك رقم سري أو PIN',
+      detail: 'أي حد بيطلب رقمك السري أو الـPIN بيحاول ياخد حسابك أو فلوسك. البنك مش بيطلبها أبدًا.',
+      re: [/(رقمك|رقم)\s*(السري|السرّي)/i, /\b(pin|password|كلمة المرور|الباسورد)\b/i] },
+    { id: 'card-ask', w: 34, ar: 'بيطلب بيانات كارت',
+      detail: 'رقم الكارت وCVV والرقم اللي ورا الكارت — دي حاجات مفيش حد بيطلبها في رسالة أو مكالمة.',
+      re: [/(رقم|أرقام)\s*(الكارت|البطاقة|الفيزا)/i, /\b(cvv|card number|expiry)\b/i] },
+    { id: 'money-ask', w: 22, ar: 'بيطلب تحويل فلوس أو دفع',
+      detail: 'طلب تحويل في رسالة من رقم غريب أو حساب جديد هو أشهر شكل للنصب.',
+      re: [/(حوّل|حول|ابعت|دفع)\s*(فلوس|مبلغ|المبلغ|مصاريف)/i,
+           /(فودافون كاش|انستاباي|محفظة|فوري|instapay|vodafone cash)/i,
+           /\b(transfer|wire|send money|gift card)\b/i] },
+    { id: 'urgency', w: 14, ar: 'لغة استعجال وتهديد',
+      detail: 'الاستعجال عشان ما تفكرش. الجهات الرسمية بتدي وقت وبتبعت ورقة مكتوبة.',
+      re: [/(خلال|في غضون)\s*(٢٤|24|٤٨|48|ساعة|ساعات|يوم)/i,
+           /(فورًا|فورا|حالًا|حالا|بسرعة|آخر فرصة|اخر فرصة)/i,
+           /(هيتقفل|سيتم إغلاق|هيتم إيقاف|إيقاف|تجميد|حظر)/i,
+           /\b(urgent|immediately|final warning|suspended|blocked)\b/i] },
+    { id: 'prize', w: 24, ar: 'جائزة أو ربح من غير مشاركة',
+      detail: 'الجوايز اللي بتيجي من غير مسابقة شاركت فيها هي طعم للتصيّد.',
+      re: [/(مبروك|فزت|كسبت|ربحت|جائزة|هدية)/i, /\b(congratulations|you won|prize|reward)\b/i] },
+    { id: 'delivery', w: 16, ar: 'شحنة أو طرد متأخر',
+      detail: 'رسايل «طرد متوقف، ادفع رسوم» منتشرة جدًا وبتبان من شركات شحن حقيقية.',
+      re: [/(طرد|شحنة|باقة|رسوم جمركية|عنوان غير صحيح|تعذر التسليم)/i,
+           /\b(parcel|package|shipment|customs fee|delivery failed)\b/i] },
+    { id: 'account-threat', w: 18, ar: 'حساب هيتقفل أو محتاج تفعيل',
+      detail: 'الرسايل دي بتخليك تدوس بسرعة. افتح التطبيق الرسمي بنفسك بدل ما تدوس على اللينك.',
+      re: [/(حسابك|حسابك البنكي)\s*(هيتقفل|سيتم إغلاقه|معلق|مقفول|يحتاج|مراجعة)/i,
+           /(تحديث البيانات|تأكيد الهوية|التحقق من الحساب)/i,
+           /\b(verify your account|account locked|unusual activity)\b/i] },
+    { id: 'job-scam', w: 16, ar: 'شغل أو دخل من البيت بفلوس سريعة',
+      detail: 'إعلانات «شغل من البيت بأرباح يومية» غالبًا بتخلص بطلب تحويل أو بيانات بنك.',
+      re: [/(شغل|عمل)\s*(من البيت|اونلاين|أونلاين)/i, /(أرباح|ربح)\s*(يومي|سريع|مضمون)/i,
+           /\b(work from home|daily profit|guaranteed income)\b/i] },
+    { id: 'crypto', w: 20, ar: 'عملات رقمية أو محفظة',
+      detail: 'طلب محفظة أو «عبارة الاسترداد» معناه سرقة. مفيش حد محتاج العبارة دي غيرك.',
+      re: [/(عبارة|كلمات)\s*(الاسترداد|الاستعادة|السرية)/i, /\b(seed phrase|recovery phrase|airdrop|wallet connect)\b/i] },
+    { id: 'impersonate', w: 12, ar: 'بيقول إنه جهة رسمية',
+      detail: 'ادعاء إنه بنك أو شركة أو دعم فني. الجهات دي بتبعت من أرقامها المعروفة ومش بتطلب بيانات.',
+      re: [/(البنك|خدمة العملاء|الدعم الفني|شركة|مصلحة|هيئة|وزارة)/i,
+           /\b(bank|support team|customer service|security team)\b/i] }
+  ];
+
+  var URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"'\)\]،؛]+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|info|xyz|top|tk|ml|ga|cf|gq|link|click|site|online|shop|store|app|dev|me|ly|io|co|eg|sa|ae|ru|cn|pw|su|ws|cc|icu|buzz|cyou|vip|live|life|world|today|support|help|finance|money|bank|secure|verify)(?:\/[^\s<>"'\)\]،؛]*)?)/gi;
+
+  function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+
+  function extractUrls(text) {
+    var m = String(text || '').match(URL_RE) || [];
+    return uniq(m.map(function (u) {
+      return u.replace(/[.,;:!?]+$/, '');
+    }));
+  }
+
+  function analyze(text) {
+    var raw = String(text || '').trim();
+    if (!raw) return { ok: false, error: 'اكتب الرسالة الأول' };
+    var findings = [], score = 0;
+    PATTERNS.forEach(function (p) {
+      var hit = null;
+      p.re.some(function (re) { var m = raw.match(re); if (m) { hit = m[0]; return true; } return false; });
+      if (hit) {
+        findings.push({ id: p.id, title: p.ar, detail: p.detail, weight: p.w, evidence: hit });
+        score += p.w;
+      }
+    });
+
+    var links = extractUrls(raw);
+    var linkReports = [];
+    if (links.length) {
+      if (links.length >= 3) {
+        findings.push({ id: 'many-links', title: 'الرسالة فيها ' + links.length + ' روابط',
+          detail: 'رسالة رسمية عادة فيها لينك واحد أو مفيش. الروابط الكتير علامة إعلان أو تصيّد.',
+          weight: 12, evidence: String(links.length) });
+        score += 12;
+      }
+      links.forEach(function (l) {
+        var r = root.PGUrl && root.PGUrl.analyze ? root.PGUrl.analyze(l) : null;
+        linkReports.push({ url: l, report: r });
+        if (r && r.ok) score += Math.round(r.score * 0.5);
+      });
+    } else if (/(اضغط|دوس|افتح|ادخل)\s*(هنا|على|الرابط|اللينك)/i.test(raw)) {
+      findings.push({ id: 'click-ask', title: 'بيقولك تدوس على لينك مش موجود',
+        detail: 'مفيش لينك في النص، بس فيه طلب ضغط. غالبًا اللينك في رسالة تانية أو صورة.',
+        weight: 10, evidence: 'click' });
+      score += 10;
+    }
+
+    if (/(\+?\d[\d\s\-]{7,})/.test(raw) && /(كلم|اتصل|رن|whatsapp|واتساب|تليجرام|telegram)/i.test(raw)) {
+      findings.push({ id: 'call-me', title: 'بيقولك تتواصل على رقم',
+        detail: 'التحويل لرقم تاني بيخرجك من القناة الرسمية. كلّم الرقم اللي على ظهر الكارت أو الموقع الرسمي.',
+        weight: 10, evidence: 'phone' });
+      score += 10;
+    }
+
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    var level = score >= 55 ? 'danger' : score >= 25 ? 'warn' : 'ok';
+    var label = score >= 55 ? 'رسالة خطرة — متتعاملش معاها'
+      : score >= 25 ? 'مشبوهة — محتاجة تدقيق' : 'مفيش أنماط نصب معروفة في الرسالة دي';
+    return {
+      ok: true, score: score, level: level, label: label,
+      findings: findings.sort(function (a, b) { return b.weight - a.weight; }),
+      links: linkReports, charCount: raw.length
+    };
+  }
+
+  root.PGMsg = { analyze: analyze, extractUrls: extractUrls, PATTERNS: PATTERNS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- imgmeta.js ---- */
@@ -1640,7 +1782,61 @@ footer.note a { color: var(--accent-2); }
     return false;
   }
 
-  root.PGBytes = { md5: md5, hex: hex, sniff: sniff, entropy: entropy,
+
+  /* ---------- فحص عميق للمستندات والأرشيفات ---------- */
+  var PDF_RISK = [
+    ['/JavaScript', 'كود جافاسكربت جوه الـPDF', 24],
+    ['/JS', 'كود جافاسكربت مختصر جوه الـPDF', 18],
+    ['/OpenAction', 'أمر بيتنفذ أول ما تفتح الملف', 22],
+    ['/AA', 'أوامر تلقائية مرتبطة بأحداث الصفحة', 16],
+    ['/Launch', 'محاولة تشغيل برنامج من برا الملف', 30],
+    ['/EmbeddedFile', 'ملف مخفي جوه الـPDF', 20],
+    ['/RichMedia', 'محتوى تفاعلي ممكن يستغل ثغرة', 14],
+    ['/SubmitForm', 'بيبعت بياناتك لمكان تاني', 16],
+    ['/GoToR', 'بيحوّلك لملف أو رابط خارجي', 8],
+    ['/XFA', 'نماذج XFA (سطح هجوم قديم)', 10],
+    ['/Encrypt', 'الملف مشفّر', 4]
+  ];
+
+  function asciiIndex(bytes, needle) {
+    var n = needle.length;
+    for (var i = 0; i + n <= bytes.length; i++) {
+      var ok = true;
+      for (var j = 0; j < n; j++) { if (bytes[i + j] !== needle.charCodeAt(j)) { ok = false; break; } }
+      if (ok) return i;
+    }
+    return -1;
+  }
+
+  function deepCheck(bytes, base, zip) {
+    var out = [], score = 0;
+    function add(title, detail, w) { out.push({ title: title, detail: detail, weight: w }); score += w; }
+
+    if (base && base.type === 'pdf') {
+      PDF_RISK.forEach(function (row) {
+        if (asciiIndex(bytes, row[0]) >= 0) add(row[1], 'اتلقت العلامة ' + row[0] + ' جوه الملف.', row[2]);
+      });
+      if (asciiIndex(bytes, ' obj') < 0) add('بنية PDF غير معتادة', 'مفيش كائنات PDF عادية جوه الملف — ممكن يكون تالف أو متعدل.', 10);
+    }
+
+    if (zip && zip.entries && zip.entries.length) {
+      var names = zip.entries.map(function (e) { return e.name; });
+      var macros = names.filter(function (n) { return /vbaProject\.bin$/i.test(n); });
+      if (macros.length) add('الملف فيه ماكرو', 'vbaProject.bin جوه الملف — كود بينفذ نفسه أول ما تفتح الملف لو الماكرو مسموح.', 30);
+      var traversals = names.filter(function (n) { return n.indexOf('../') >= 0 || n.indexOf('..\\') >= 0; });
+      if (traversals.length) add('أرشيف فيه مسارات خارجة عن المجلد', traversals.length + ' مسار فيه ../ — محاولة كتابة ملفات برا مكان فك الضغط.', 24);
+      var execs = names.filter(function (n) { return /\.(exe|scr|js|jse|vbs|vbe|bat|cmd|hta|ps1|lnk|jar|apk)$/i.test(n); });
+      if (execs.length) add('أرشيف فيه ' + execs.length + ' ملف تنفيذي', execs.slice(0, 6).join('، ') + (execs.length > 6 ? ' وغيرها' : ''), 18);
+      var hidden = names.filter(function (n) { return /(^|\/)\.[^\/]+$/.test(n); });
+      if (hidden.length) add('ملفات مخفية جوه الأرشيف', hidden.slice(0, 5).join('، '), 6);
+      if (names.length > 3000) add('عدد ملفات كبير جوه الأرشيف (' + names.length + ')', 'أرشيف ضخم — راجعه قبل ما تفك ضغطه.', 4);
+    }
+
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    return { findings: out, score: score };
+  }
+
+  root.PGBytes = { deepCheck: deepCheck, md5: md5, hex: hex, sniff: sniff, entropy: entropy,
     analyzeFile: analyzeFile, extractStrings: extractStrings, analyzeStrings: analyzeStrings };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2074,6 +2270,35 @@ footer.note a { color: var(--accent-2); }
     };
   }
 
+
+  /* ================= الرسائل ================= */
+  function runMsg() {
+    var txt = $('#msgInput').value;
+    var box = $('#msgResult');
+    var r = PGMsg.analyze(txt);
+    if (!r.ok) { box.innerHTML = '<p class="hint">' + esc(r.error) + '</p>'; return; }
+    var html = verdictBox(r.level, r.label, r.score);
+    html += findingsHtml(r.findings, 'ai-maybe');
+    if (r.links.length) {
+      html += '<h3 style="font-size:.95rem;margin:16px 0 6px">الروابط اللي في الرسالة (' + r.links.length + ')</h3>';
+      html += '<ul class="findings">' + r.links.map(function (l) {
+        var rr = l.report || {};
+        var cls = !rr.ok ? 'edit' : (rr.level === 'danger' ? 'ai' : rr.level === 'warn' ? 'ai-maybe' : 'real');
+        var why = !rr.ok ? 'الرابط مش مفهوم' :
+          (rr.findings.length ? rr.findings.slice(0, 3).map(function (f) { return f.title; }).join(' | ') : 'مفيش علامات على الرابط');
+        return '<li class="' + cls + '"><b>' + esc(l.url) + '</b><span>' + esc(why) +
+          (rr.ok ? ' — درجة ' + rr.score + '/100' : '') + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    box.innerHTML = html;
+    lastReport.message = r;
+    var btn = document.createElement('button');
+    btn.className = 'ghost'; btn.textContent = 'تنزيل التقرير';
+    btn.onclick = function () { download('phoneguard-message.json', r); };
+    var row = document.createElement('div'); row.className = 'row'; row.appendChild(btn);
+    box.appendChild(row);
+  }
+
   /* ================= الصور ================= */
   function loadBitmap(blob) {
     if (window.createImageBitmap) return createImageBitmap(blob);
@@ -2201,6 +2426,12 @@ footer.note a { color: var(--accent-2); }
             '<dt>MD5</dt><dd>' + esc(base.md5 || '') + '</dd>' +
             '<dt>الإنتروبيا</dt><dd>' + base.entropy.toFixed(2) + ' / 8</dd>' +
             '</dl>';
+          if (deep && deep.findings.length) {
+            html += '<h3 style="font-size:.95rem;margin:16px 0 6px">فحص محتوى الملف</h3>';
+            html += findingsHtml(deep.findings.map(function (f) {
+              return { title: f.title, detail: f.detail, verdict: f.weight >= 20 ? 'ai' : 'ai-maybe' };
+            }), 'ai-maybe');
+          }
           if (apk && apk.manifest) {
             var m = apk.manifest;
             html += '<h3 style="font-size:.95rem;margin:16px 0 0">تحليل APK</h3><dl class="kv">' +
@@ -2253,6 +2484,10 @@ footer.note a { color: var(--accent-2); }
 
   document.addEventListener('DOMContentLoaded', function () {
     $('#urlBtn').onclick = runUrl;
+    $('#msgBtn').onclick = runMsg;
+    $('#msgInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runMsg();
+    });
     $('#urlInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runUrl();
     });

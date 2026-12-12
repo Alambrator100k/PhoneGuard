@@ -259,6 +259,101 @@ else
   APP_NOTE_AR="الجهاز ده مش أندرويد، ففحص التطبيقات مش بيشتغل عليه."
 fi
 
+
+# ---------- 12) special access ----------
+if [ "$IS_ANDROID" -eq 1 ]; then
+  hr "12) SPECIAL ACCESS (what can watch you)"
+  ACC_RAW=$(settings get secure enabled_accessibility_services 2>/dev/null); ACC_RC=$?
+  if [ "$ACC_RC" -ne 0 ]; then
+    warn "accessibility list unavailable"
+    card "خدمات إمكانية الوصول: ما اتقرأتش" "أمر قراءة الخدمات المفعلة فشل، فمش عارفين إذا كان فيه تطبيق بيشوف الشاشة. الجزء ده مش متغطي." warn
+  elif [ -z "$ACC_RAW" ] || [ "$ACC_RAW" = "null" ]; then
+    ok "no accessibility service enabled (as reported)"
+    card "مفيش خدمة إمكانية وصول مفعّلة" "الجهاز بيقول إن مفيش خدمة مفعّلة. ده عن اللي النظام بيرجّعه بس." ok
+  else
+    ACC_LIST=$(printf '%s' "$ACC_RAW" | tr ':' '\n' | grep . )
+    ACC_N=$(printf '%s' "$ACC_LIST" | grep -c .)
+    info "accessibility services enabled: $ACC_N"
+    printf '%s\n' "$ACC_LIST" | sed 's/^/          /'
+    row "خدمات إمكانية الوصول" "$ACC_N مفعّلة" warn
+    card "خدمة إمكانية وصول مفعّلة ($ACC_N)" "$(printf '%s' "$ACC_LIST" | tr '\n' ' ') — الخدمة دي بتقدر تشوف كل حاجة على الشاشة وتضغط بدالك. لو مش انت اللي فعّلتها، اقفلها." warn
+  fi
+
+  NL_RAW=$(settings get secure enabled_notification_listeners 2>/dev/null)
+  if [ -z "$NL_RAW" ] || [ "$NL_RAW" = "null" ]; then
+    ok "no notification listener (as reported)"
+  else
+    NL_N=$(printf '%s' "$NL_RAW" | tr ':' '\n' | grep -c .)
+    warn "notification listeners: $NL_N"
+    printf '%s' "$NL_RAW" | tr ':' '\n' | grep . | sed 's/^/          /'
+    card "قارئ إشعارات مفعّل ($NL_N)" "$NL_RAW — قارئ الإشعارات بيشوف كل الإشعارات، ومنها أكواد التحقق." warn
+  fi
+
+  ADM=$(dumpsys device_policy 2>/dev/null | grep -iE 'admin=' | head -6)
+  if [ -z "$ADM" ]; then
+    info "device admin list: empty or unavailable"
+  else
+    info "device admins:"; printf '%s\n' "$ADM" | sed 's/^ */          /'
+    card "مدير جهاز مفعّل" "$(printf '%s' "$ADM" | tr '\n' ' ' | cut -c1-200) — مدير الجهاز بيقدر يقفل الجهاز أو يمسح بياناته. راجعه." warn
+  fi
+
+  OVER=$(dumpsys appops 2>/dev/null | grep -A2 'SYSTEM_ALERT_WINDOW' | grep -c 'allowed=true')
+  if [ "${OVER:-0}" -gt 0 ]; then
+    warn "apps allowed to draw over other apps: $OVER"
+    row "تطبيقات بترسم فوق غيرها" "$OVER" warn
+  else
+    ok "no app draws over others (as reported)"
+  fi
+fi
+
+# ---------- 13) device security settings ----------
+if [ "$IS_ANDROID" -eq 1 ]; then
+  hr "13) DEVICE SECURITY SETTINGS"
+  VERIFIER=$(settings get global package_verifier_enable 2>/dev/null)
+  if [ "$VERIFIER" = "0" ]; then
+    warn "app verification (Play Protect) is OFF"
+    card "التحقق من التطبيقات مقفول" "التحقق من التطبيقات مقفول، يعني التطبيقات اللي بتتثبت من برا المتجر مش بتتفحص. ده مش خطأ في الجهاز، ده اختيار أمني ضعيف." bad
+  elif [ "$VERIFIER" = "1" ]; then
+    ok "app verification is ON"
+  else
+    info "app verification state: unknown ($VERIFIER)"
+  fi
+  PROXY=$(settings get global http_proxy 2>/dev/null)
+  case "$PROXY" in
+    ""|null|:0) ok "no global HTTP proxy" ;;
+    *) warn "global proxy set: $PROXY"
+       card "فيه بروكسي على الجهاز" "$PROXY — أي اتصال بيمر من البروكسي ده. لو مش انت ظابطه، شيله." bad ;;
+  esac
+  ADBW=$(settings get global adb_wifi_enabled 2>/dev/null)
+  if [ "$ADBW" = "1" ]; then
+    card "تصحيح USB عن طريق الواي فاي مفعّل" "أي حد على نفس الشبكة ممكن يحاول يوصل للجهاز. اقفله لو مش بتستخدمه." warn
+  fi
+  SX=$(getprop ro.crypto.state 2>/dev/null || echo "-")
+  row "تشفير التخزين" "$([ "$SX" = "encrypted" ] && echo "مشفّر" || echo "$SX")" "$([ "$SX" = "encrypted" ] && echo ok || echo warn)"
+  SL=$(getenforce 2>/dev/null || echo "-")
+  row "SELinux" "$SL" "$([ "$SL" = "Enforcing" ] && echo ok || echo warn)"
+fi
+
+# ---------- 14) load and heat ----------
+if [ "$IS_ANDROID" -eq 1 ]; then
+  hr "14) LOAD AND HEAT"
+  UP=$(uptime 2>/dev/null | sed 's/^ *//')
+  [ -n "${UP:-}" ] && info "$UP"
+  if [ -r /proc/loadavg ]; then
+    LA=$(cut -d' ' -f1-3 /proc/loadavg)
+    CORES=$(grep -c ^processor /proc/cpuinfo 2>/dev/null || echo 1)
+    info "load average: $LA (cores: $CORES)"
+    row "حمل المعالج" "$LA على $CORES نواة" ""
+  fi
+  TH=$(dumpsys thermalservice 2>/dev/null | grep -m1 -i 'Thermal Status' | sed 's/^ *//')
+  if [ -n "${TH:-}" ]; then
+    info "$TH"
+    row "حالة الحرارة" "$TH" ""
+  fi
+  BAT=$(dumpsys battery 2>/dev/null | grep -E 'level|temperature|health' | head -3 | tr '\n' ' ')
+  [ -n "${BAT:-}" ] && info "$BAT"
+fi
+
 # ---------- 9) downloads ----------------------------------------------
 hr "9) SUSPICIOUS FILES IN DOWNLOADS"
 DL=""
