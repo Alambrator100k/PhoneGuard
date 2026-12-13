@@ -2626,7 +2626,17 @@ footer.note a { color: var(--accent-2); }
 
   function add(entry) {
     var a = read();
-    entry.ts = Date.now();
+    var now = Date.now();
+    // نفس الفحص في نفس اللحظة ما يتكررش في السجل
+    if (a.length && a[0].kind === entry.kind && a[0].target === entry.target && (now - a[0].ts) < 6000) {
+      entry.ts = a[0].ts;
+      entry.id = a[0].id;
+      a[0] = entry;
+      write(a);
+      render();
+      return entry.id;
+    }
+    entry.ts = now;
     entry.id = 'h' + entry.ts + '-' + Math.floor(Math.random() * 1000);
     a.unshift(entry);
     while (a.length > MAX) a.pop();
@@ -3145,6 +3155,14 @@ footer.note a { color: var(--accent-2); }
       return PGBytes.analyzeFile(bytes, file.name).then(function (base) {
         var p = base.isApk ? PGApk.analyzeApk(bytes, base) : Promise.resolve(null);
         return p.then(function (apk) {
+          var deep = null;
+          try {
+            var zip = null;
+            if (base.isZip && window.PGApk && PGApk.readZip) {
+              try { zip = PGApk.readZip(bytes); } catch (e1) { zip = null; }
+            }
+            deep = PGBytes.deepCheck(bytes, base, zip);
+          } catch (e2) { deep = null; }
           var html = '<dl class="kv">' +
             '<dt>الاسم</dt><dd>' + esc(file.name) + '</dd>' +
             '<dt>الحجم</dt><dd>' + esc(base.size.toLocaleString('en')) + ' بايت</dd>' +
