@@ -2867,8 +2867,10 @@ footer.note a { color: var(--accent-2); }
         return (s.entries || 0) + ' نطاق في القائمة — ' + (s.hit ? 'الرابط موجود فيها' : 'مفيش تطابق');
       }) +
       srcRow('urlscan.io', sources.urlscan, function (s) {
-        return (s.scanned || 0) + ' فحص من ' + (s.total || 0) + ' — خبيث: ' + (s.malicious || 0) +
-          (s.lastScan ? ' — آخر فحص ' + new Date(s.lastScan).toLocaleDateString('ar-EG') : '');
+        var n = (s.scanned || 0), bad = (s.malicious || 0);
+        if (!n) return 'مفيش فحوصات سابقة مسجلة للدومين لحد الآن';
+        var head = bad ? (bad + ' نتيجة خبيثة من ' + n) : ('رجع ' + n + ' نتيجة، مفيش فيها حاجة خبيثة');
+        return head + (s.lastScan ? ' — آخر فحص ' + new Date(s.lastScan).toLocaleString('ar-EG') : '');
       }) +
       srcRow('RDAP (عمر النطاق)', sources.rdap, function (s) {
         return (s.domain || '') + ' — مسجل من ' + (s.registered ? new Date(s.registered).toLocaleDateString('ar-EG') : '؟') +
