@@ -5,19 +5,25 @@
 # A full Arabic report is written as a self-contained HTML file and opened in
 # the browser, where Arabic renders correctly.
 #
-# Usage:  bash guard.sh              full scan
-#         bash guard.sh --quick      fast scan
-#         bash guard.sh --no-open    do not try to open the report
+# Usage:  guard                      full scan (after install.sh)
+#         guard quick                fast scan, skips the slow collectors
+#         guard vt                   also check APK hashes on VirusTotal
+#         guard vt-all               check every sideloaded app as well
+#         guard --no-open            do not open the report in the browser
 
 set -u
 
 QUICK=0
 OPEN_REPORT=1
+VT_ON=0
+VT_ALL=0
 for a in "$@"; do
   case "$a" in
-    --quick) QUICK=1 ;;
+    --quick|quick) QUICK=1 ;;
     --no-open) OPEN_REPORT=0 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --vt|vt) VT_ON=1 ;;
+    --vt-all|vt-all) VT_ON=1; VT_ALL=1 ;;
+    -h|--help|help) sed -n '2,16p' "$0"; exit 0 ;;
   esac
 done
 
@@ -395,9 +401,205 @@ if [ -r /proc/net/tcp ]; then
   row "اتصالات TCP مفتوحة" "$EST" ""
 fi
 
+# ---------- 15) default apps and keyboard ---------------------------------
+if [ "$IS_ANDROID" -eq 1 ]; then
+  hr "15) DEFAULT APPS (who can read your messages and keys)"
+  SMSAPP=$(settings get secure sms_default_application 2>/dev/null || echo "-")
+  IME=$(settings get secure default_input_method 2>/dev/null || echo "-")
+  BROWSER=$(settings get secure browser_default 2>/dev/null || echo "-")
+  [ "$BROWSER" = "null" ] && BROWSER="-"
+  info "default SMS app: $SMSAPP"
+  info "keyboard (input method): $IME"
+  info "default browser: $BROWSER"
+  row "تطبيق الرسائل الافتراضي" "$SMSAPP" ""
+  row "الكيبورد الافتراضي" "$IME" ""
+  row "المتصفح الافتراضي" "$BROWSER" ""
+  case "$SMSAPP" in
+    com.google.android.apps.messaging*|com.android.mms*|com.samsung.android.messaging*|com.miui.smsextra*|com.oneplus.mms*|com.android.messaging*|""|-) : ;;
+    *) card "تطبيق رسائل غير معتاد ($SMSAPP)" "التطبيق ده هو اللي بيستقبل رسايلك دلوقتي، ومنها أكواد التحقق. لو مش عارفه، رجّع تطبيق الرسائل الأصلي." warn ;;
+  esac
+  case "$IME" in
+    com.google.android.inputmethod*|com.android.inputmethod*|com.samsung.android.honeyboard*|com.baidu.input*|com.sohu.inputmethod*|com.miui.inputmethod*|""|-) : ;;
+    *) card "كيبورد غير معتاد ($IME)" "الكيبورد بيشوف كل حاجة بتكتبها، ومنها كلمات السر. لو مش عارف التطبيق ده، غيّر الكيبورد." warn ;;
+  esac
+fi
+
+# ---------- 16) apps free to run in the background -------------------------
+if [ "$IS_ANDROID" -eq 1 ]; then
+  hr "16) APPS EXEMPT FROM BATTERY OPTIMISATION"
+  IDLE=$(dumpsys deviceidle whitelist 2>/dev/null)
+  if [ -z "$IDLE" ]; then
+    info "doze whitelist: unavailable"
+    card "قائمة استثناءات البطارية ما اتقرأتش" "مش عارفين أي تطبيقات مسموح لها تشتغل من غير قيود البطارية." warn
+  else
+    IDLE_LIST=$(printf '%s\n' "$IDLE" | sed -n 's/^ *system-excidle,//p; s/^ *system,//p; s/^ *user,//p' | grep . | sort -u)
+    IDLE_N=$(printf '%s' "$IDLE_LIST" | grep -c .)
+    info "apps exempt from battery optimisation: $IDLE_N"
+    if [ "$IDLE_N" -gt 0 ]; then
+      printf '%s\n' "$IDLE_LIST" | head -12 | sed 's/^/          /'
+      row "تطبيقات مستثناة من قيود البطارية" "$IDLE_N" "$([ "$IDLE_N" -gt 6 ] && echo warn || echo "")"
+      if [ "$IDLE_N" -gt 6 ]; then
+        card "تطبيقات كتير شغالة من غير قيود ($IDLE_N)" "$(printf '%s' "$IDLE_LIST" | head -8 | tr '\n' ' ') — التطبيقات دي مسموح لها تشتغل في الخلفية براحتها، وده بيستهلك بطارية وبيخلي تطبيقات تشتغل من غير ما تلاحظ." warn
+      fi
+    else
+      ok "no app exempt from battery optimisation"
+      row "تطبيقات مستثناة من قيود البطارية" "مفيش" ok
+    fi
+  fi
+fi
+
+# ---------- 17) VPN ------------------------------------------------------
+if [ "$IS_ANDROID" -eq 1 ]; then
+  hr "17) VPN"
+  VPNIF=$(ip -o link show 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(tun|ppp|wg)[0-9]+' | tr '\n' ' ')
+  if [ -n "${VPNIF:-}" ]; then
+    info "vpn interfaces: $VPNIF"
+    row "شبكة VPN شغالة" "$VPNIF" warn
+    card "فيه VPN شغال على الجهاز" "الواجهات: $VPNIF. كل الترافيك بيمر من تطبيق VPN — لو مش انت اللي مشغّله، اقفله واعرف مين شغّله." warn
+  else
+    ok "no VPN interface up"
+    row "شبكة VPN شغالة" "مفيش" ok
+  fi
+fi
+
+# ---------- 18) recently installed apps ----------------------------------
+if [ "$IS_ANDROID" -eq 1 ] && [ "$QUICK" -eq 0 ] && [ -n "${THIRD_LIST:-}" ]; then
+  hr "18) RECENTLY INSTALLED OR UPDATED (last 7 days)"
+  NOWS=$(date +%s)
+  RECENT=""; RECENT_N=0; RECENT_UNKNOWN=0
+  for p in $THIRD_LIST; do
+    LT=$(dumpsys package "$p" 2>/dev/null | grep -m1 'lastUpdateTime=' | cut -d= -f2 | cut -c1-19)
+    [ -z "$LT" ] && { RECENT_UNKNOWN=$((RECENT_UNKNOWN + 1)); continue; }
+    TS=$(date -d "$LT" +%s 2>/dev/null || echo 0)
+    [ "$TS" -eq 0 ] && { RECENT_UNKNOWN=$((RECENT_UNKNOWN + 1)); continue; }
+    if [ $((NOWS - TS)) -lt $((7 * 86400)) ]; then
+      RECENT_N=$((RECENT_N + 1)); RECENT="$RECENT$p ($LT) "
+      info "$p : updated $LT"
+    fi
+  done
+  info "updated in the last 7 days: $RECENT_N | no timestamp: $RECENT_UNKNOWN"
+  row "تطبيقات اتثبتت أو اتحدثت آخر أسبوع" "$RECENT_N" "$([ "$RECENT_N" -gt 3 ] && echo warn || echo "")"
+  if [ "$RECENT_N" -gt 0 ]; then
+    card "تطبيقات اتحدثت آخر أسبوع ($RECENT_N)" "$RECENT — لو مش فاكر إنك ثبتّها أو حدّثتها، راجعها." "$([ "$RECENT_N" -gt 3 ] && echo warn || echo ok)"
+  fi
+fi
+
+# ---------- 19) VirusTotal hash check ------------------------------------
+VT_STATE="not run"
+VT_NOTE_AR="فحص البصمات عند VirusTotal ما اتشغّلش في الفحص ده."
+vt_pow_nonce() { # challenge difficulty -> nonce on stdout (python3 first, then bash)
+  local ch="$1" d="$2" zeros
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$ch" "$d" <<'PY' 2>/dev/null
+import hashlib, sys
+ch, d = sys.argv[1], int(sys.argv[2])
+pref = "0" * d
+n = 0
+while True:
+    if hashlib.sha256(("%s.%d" % (ch, n)).encode()).hexdigest().startswith(pref):
+        print(n); break
+    n += 1
+PY
+    return 0
+  fi
+  zeros=$(printf '%*s' "$d" '' | tr ' ' '0')
+  seq 0 400000 | timeout 60 xargs -P 8 -n 1 sh -c 'printf "%s" "$0.$1" | sha256sum | grep -q "^'"$zeros"'" && printf "%s\n" "$1"' "$ch" 2>/dev/null | head -1
+}
+
+vt_lookup() { # sha256 -> echoes "malicious total found" or "UNAVAILABLE: reason"
+  local h="$1" ch diff nonce resp
+  command -v curl >/dev/null 2>&1 || { echo "UNAVAILABLE: curl مش موجود (pkg install curl)"; return 0; }
+  ch=$(curl -fsS --max-time 12 "https://aql-proxy.alambrator.workers.dev/challenge" 2>/dev/null) || { echo "UNAVAILABLE: خدمة التحدي ما ردّتش"; return 0; }
+  diff=$(printf '%s' "$ch" | sed -n 's/.*"difficulty"[ ]*:[ ]*\([0-9]*\).*/\1/p')
+  [ -z "$diff" ] && diff=4
+  local chal
+  chal=$(printf '%s' "$ch" | sed -n 's/.*"challenge"[ ]*:[ ]*"\([^"]*\)".*/\1/p')
+  [ -z "$chal" ] && { echo "UNAVAILABLE: التحدي غير مفهوم"; return 0; }
+  nonce=$(vt_pow_nonce "$chal" "$diff")
+  [ -z "$nonce" ] && { echo "UNAVAILABLE: مقدرتش أحل تحدي الخدمة في الوقت. ثبّت python وشغّله تاني: pkg install python"; return 0; }
+  resp=$(curl -fsS --max-time 30 -X POST "https://aql-proxy.alambrator.workers.dev/v1/scan/hash" \
+    -H "content-type: application/json" -H "X-Aql-Proof: $chal.$nonce" \
+    --data "{\"hash\":\"$h\"}" 2>/dev/null) || { echo "UNAVAILABLE: البروكسي ما ردّش"; return 0; }
+  printf '%s' "$resp" | sed -n 's/.*"virustotal"[ ]*:[ ]*{\([^}]*\)}.*/\1/p' | head -1 > /tmp/pg_vt.$$
+  local vt; vt=$(cat /tmp/pg_vt.$$ 2>/dev/null); rm -f /tmp/pg_vt.$$
+  if [ -z "$vt" ]; then echo "UNAVAILABLE: رد من غير مصدر VirusTotal"; return 0; fi
+  case "$vt" in
+    *'"configured":false'*) echo "UNAVAILABLE: المفتاح مش متحط على البروكسي"; return 0 ;;
+    *'"ok":false'*) echo "UNAVAILABLE: $(printf '%s' "$vt" | sed -n 's/.*"error"[ ]*:[ ]*"\([^"]*\)".*/\1/p')"; return 0 ;;
+  esac
+  local mal tot found
+  mal=$(printf '%s' "$vt" | sed -n 's/.*"malicious"[ ]*:[ ]*\([0-9]*\).*/\1/p' | head -1)
+  tot=$(printf '%s' "$vt" | sed -n 's/.*"stats"[ ]*:[ ]*{[^}]*"total"[ ]*:[ ]*\([0-9]*\).*/\1/p' | head -1)
+  found=$(printf '%s' "$vt" | sed -n 's/.*"found"[ ]*:[ ]*\(true\|false\).*/\1/p' | head -1)
+  echo "${mal:-0} ${tot:-0} ${found:-false}"
+}
+
+vt_check_file() { # path ; prints a line and records a card
+  local f="$1" h res mal tot found
+  [ -r "$f" ] || return 0
+  h=$(sha256sum "$f" 2>/dev/null | awk '{print $1}')
+  [ -z "$h" ] && return 0
+  res=$(vt_lookup "$h")
+  case "$res" in
+    UNAVAILABLE:*)
+      VT_STATE="unavailable"
+      info "$(basename "$f") : VT unavailable — ${res#UNAVAILABLE: }"
+      VT_NOTE_AR="فحص VirusTotal ما اشتغلش: ${res#UNAVAILABLE: }. البصمات المحلية اتحسبت، والحكم على الملف مش متاح."
+      ;;
+    *)
+      mal=$(printf '%s' "$res" | awk '{print $1}')
+      tot=$(printf '%s' "$res" | awk '{print $2}')
+      found=$(printf '%s' "$res" | awk '{print $3}')
+      VT_STATE="ok"
+      info "$(basename "$f") : VT $mal/$tot malicious (found=$found)"
+      if [ "${mal:-0}" -gt 0 ]; then
+        bad "VT: $(basename "$f") flagged by $mal engines of $tot"
+        card "فيروس توتال: $(basename "$f") خبيث ($mal من $tot)" "البصمة SHA-256: $h — كشفها $mal محرك من $tot. الملف ده معروف عند المحركات، وده دليل قوي مش تخمين." bad
+        row "بصمة الملف: $(basename "$f")" "$mal من $tot محرك قال خبيث" bad
+      else
+        ok "VT: $(basename "$f") clean on $tot engines"
+        card "فيروس توتال: $(basename "$f")" "البصمة SHA-256: $h — مفيش محرك من $tot قال خبيث. ده مش شهادة أمان: الملف ممكن يكون جديد ومحدش فحصه قبل كده." "$([ "$found" = "false" ] && echo warn || echo ok)"
+        row "بصمة الملف: $(basename "$f")" "0 من $tot محرك" "$([ "$found" = "false" ] && echo warn || echo ok)"
+      fi
+      ;;
+  esac
+}
+
+if [ "$VT_ALL" -eq 1 ] || [ "$VT_ON" -eq 1 ]; then
+  hr "19) VIRUSTOTAL HASH CHECK (via proxy)"
+  VT_MAX=3; [ "$VT_ALL" -eq 1 ] && VT_MAX=25
+  VT_DONE=0
+  # 1) installer files sitting in downloads
+  if [ -n "${DL:-}" ]; then
+    for f in $(find "$DL" -maxdepth 2 -type f \( -name '*.apk' -o -name '*.xapk' \) 2>/dev/null | head -"$VT_MAX"); do
+      [ "$VT_DONE" -ge "$VT_MAX" ] && break
+      vt_check_file "$f"; VT_DONE=$((VT_DONE + 1))
+    done
+  fi
+  # 2) apps whose install source is not the store
+  if [ -n "${UNKNOWN_LIST:-}${GENERIC_LIST:-}" ]; then
+    for p in $UNKNOWN_LIST $GENERIC_LIST; do
+      [ "$VT_DONE" -ge "$VT_MAX" ] && break
+      AP=$(pm path "$p" 2>/dev/null | sed -n 's/^package://p' | head -1)
+      [ -z "$AP" ] && continue
+      info "checking $p ($AP)"
+      vt_check_file "$AP"; VT_DONE=$((VT_DONE + 1))
+    done
+  fi
+  if [ "$VT_DONE" -eq 0 ]; then
+    info "nothing to check against VirusTotal"
+    VT_NOTE_AR="مفيش ملفات أو تطبيقات مشبوهة تتفحص عند VirusTotal في الفحص ده."
+  fi
+else
+  VT_NOTE_AR="فحص VirusTotal مش اتشغّل. شغّله بـ --vt (أو --vt-all لكل التطبيقات)."
+  hr "19) VIRUSTOTAL HASH CHECK (skipped)"
+  info "skipped: run with --vt to check download APKs and sideloaded apps, or --vt-all for everything"
+fi
+
 printf '\n== SUMMARY\n'
 printf '   warnings: %s | problems: %s\n' "$N_WARN" "$N_BAD"
 printf '   app check: %s\n' "$APP_STATE"
+printf '   virustotal: %s\n' "$VT_STATE"
 printf '   note: Android limits app visibility between apps; a quiet result is not a clean-device verdict.\n' 
 if [ "$N_BAD" -eq 0 ] && [ "$N_WARN" -eq 0 ]; then
   printf '   nothing flagged.\n'
@@ -420,12 +622,13 @@ cat > "$OUT" <<HTML
 @media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--ink:#e7ecf3;--muted:#9aa6b5;--line:#232c37;--ok:#3fb950;--warn:#e3b341;--bad:#ff7b72}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,sans-serif}
-.w{max-width:760px;margin:0 auto;padding:18px 14px 48px}
+.w{max-width:760px;margin:0 auto;padding:18px 14px 48px;overflow-x:hidden}
+.card p,.card b,.sum{overflow-wrap:anywhere;word-break:break-word}
 h1{font-size:1.3rem;margin:6px 0 2px}
 .s{color:var(--muted);font-size:.85rem;margin:0 0 16px}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;font-weight:700}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.9rem}
-th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.9rem}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
 th{color:var(--muted);font-weight:600;width:42%}
 tr:last-child th,tr:last-child td{border-bottom:0}
 tr.bad td{color:var(--bad);font-weight:600}
@@ -447,6 +650,7 @@ footer{color:var(--muted);font-size:.8rem;margin-top:26px;text-align:center}
 <p class="s"><span dir="ltr">$NOW</span> — نفس البيانات اللي ظهرت في الترمنال، بس بالعربي ومقروءة.</p>
 <div class="sum">$STATE_AR</div>
 <p class="s">$APP_NOTE_AR</p>
+<p class="s">$VT_NOTE_AR</p>
 <table>$ROWS</table>
 <h2>التفاصيل والملاحظات</h2>
 $CARDS
