@@ -189,6 +189,7 @@ footer.note a { color: var(--accent-2); }
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 18h6v1.5H9V18z"/></svg> فحص الفون من جوه (Termux)</h2>
     <p class="hint">المتصفح مبيقدرش يشوف التطبيقات المثبتة ولا الرام ولا الملفات — النظام نفسه بيمنع ده. الأداة دي بتشتغل جوه أندرويد من Termux وبتقرا الحاجات دي فعليًا.</p>
     <pre class="code" id="termuxCmd"></pre>
+    <p class="hint" style="margin-top:8px">السطر ده بيتثبت الأداة مرة واحدة ويضيف أمر <b>guard</b> للشل. بعد كده في أي وقت تفتح تيرمكس اكتب <b>guard</b>، أو <b>guard quick</b> للفحص السريع، أو <b>guard vt</b> عشان يفحص بصمات ملفات الـAPK عند فيروس توتال.</p>
     <div class="row"><button class="ghost" id="copyCmd">انسخ الأمر</button></div>
     <p class="hint" style="margin-top:10px">بتفحص: التطبيقات المثبتة من برا المتجر، التطبيقات اللي شغالة في الخلفية، ضغط الرام، صلاحيات التطبيقات الخطرة، الأجهزة الروت، الملفات المشبوهة في التنزيلات، وحجم البيانات.</p>
   </section>
@@ -3252,7 +3253,7 @@ footer.note a { color: var(--accent-2); }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'pkg install -y git && git clone https://github.com/Alambrator100k/PhoneGuard && cd PhoneGuard && bash guard.sh';
+    var cmd = 'curl -fsSL https://raw.githubusercontent.com/Alambrator100k/PhoneGuard/main/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
