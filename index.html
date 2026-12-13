@@ -777,8 +777,8 @@ footer.note a { color: var(--accent-2); }
       .catch(function (e) { clearTimeout(t); throw e; });
   }
 
-  function scan(url) {
-    var t0 = Date.now();
+  function post(path, body, t0) {
+    var start = t0 || Date.now();
     return timeoutFetch(BASE + '/challenge', { method: 'GET', cache: 'no-store' }, 12000)
       .then(function (r) {
         if (!r.ok) throw new Error('خدمة التحدي مردّتش (' + r.status + ')');
@@ -787,10 +787,10 @@ footer.note a { color: var(--accent-2); }
       .then(function (ch) {
         if (!ch || !ch.challenge) throw new Error('تحدي غير مفهوم من الخدمة');
         return solve(ch.challenge, ch.difficulty).then(function (nonce) {
-          return timeoutFetch(BASE + '/v1/scan/url', {
+          return timeoutFetch(BASE + path, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Aql-Proof': ch.challenge + '.' + nonce },
-            body: JSON.stringify({ url: url })
+            body: JSON.stringify(body)
           }, 30000);
         });
       })
@@ -803,7 +803,7 @@ footer.note a { color: var(--accent-2); }
             throw new Error(msg);
           }
           if (!j) throw new Error('رد غير مفهوم من المحرك');
-          j.ms = Date.now() - t0;
+          j.ms = Date.now() - start;
           return { ok: true, data: j };
         });
       })
@@ -812,7 +812,10 @@ footer.note a { color: var(--accent-2); }
       });
   }
 
-  root.PGAql = { scan: scan, solve: solve, BASE: BASE };
+  function scan(url) { return post('/v1/scan/url', { url: url }); }
+  function scanHash(hash) { return post('/v1/scan/hash', { hash: String(hash || '') }); }
+
+  root.PGAql = { scan: scan, scanHash: scanHash, post: post, solve: solve, BASE: BASE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- services.js ---- */
@@ -2411,13 +2414,28 @@ footer.note a { color: var(--accent-2); }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- hashcheck.js ---- */
-/* PhoneGuard — فحص بصمة الملف في قاعدة مفتوحة، من غير مفتاح ولا رفع
-   المصدر: Team Cymru Malware Hash Registry عن طريق DNS-over-HTTPS.
-   اللي بيخرج من الجهاز هو البصمة (أرقام الهاش) بس، مش الملف. */
+/* PhoneGuard — فحص بصمة الملف عند مصادر خارجية
+   ١) فيروس توتال عبر البروكسي (بمفتاح محفوظ على الـworker) — بيحسب المحركات اللي قالت خبيث.
+   ٢) Team Cymru Malware Hash Registry عن طريق DNS-over-HTTPS — من غير مفتاح.
+   القاعدة: كل مصدر بيقول حالته بنفسه. اللي ما ردّش أو ما اشتغلش بيتكتب صريح، ومفيش "سليم" لمجرد إن مصدر سكت. */
 (function (root) {
   'use strict';
 
   var DOH = 'https://dns.google/resolve';
+
+  var SRC_AR = {
+    virustotal: 'VirusTotal',
+    malwarebazaar_recent: 'MalwareBazaar (آخر القايمة)',
+    malwarebazaar: 'MalwareBazaar',
+    mhr: 'Malware Hash Registry',
+    openphish: 'OpenPhish'
+  };
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
 
   function mhr(hash) {
     var h = String(hash || '').toLowerCase().trim();
@@ -2451,32 +2469,121 @@ footer.note a { color: var(--accent-2); }
       });
   }
 
-  function boxHtml() {
-    return '<h3 style="font-size:.95rem;margin:16px 0 6px">فحص البصمة في قاعدة مفتوحة</h3>' +
-      '<div id="hashBox"><p class="hint"><span class="spin"></span> بيسأل Malware Hash Registry...</p></div>';
+  function vtText(vt) {
+    if (!vt) return { cls: 'warn', text: 'المصدر مش موجود في رد البروكسي' };
+    if (vt.ok === false) {
+      if (vt.configured === false) return { cls: 'warn', text: 'مش متفعّل على البروكسي (مفيش مفتاح) — المصدر ده ما اشتغلش' };
+      return { cls: 'warn', text: 'ما ردّش: ' + (vt.error || 'خطأ') };
+    }
+    var st = vt.stats || (vt.attributes && vt.attributes.last_analysis_stats) || {};
+    var mal = (typeof st.malicious === 'number') ? st.malicious : vt.malicious;
+    var sus = (typeof st.suspicious === 'number') ? st.suspicious : 0;
+    var tot = (typeof st.total === 'number') ? st.total
+      : (st.harmless !== undefined ? (st.malicious || 0) + (st.suspicious || 0) + (st.harmless || 0) + (st.undetected || 0) : null);
+    if (typeof mal === 'number') {
+      var pos = (vt.positives || vt.engines || []).slice(0, 5).join('، ');
+      return {
+        cls: mal > 0 ? 'ai' : 'real',
+        text: mal + ' محرك قال خبيث' + (tot ? ' من ' + tot : '') +
+          (sus ? ' + ' + sus + ' مشبوه' : '') + (pos ? ' — ' + pos : '')
+      };
+    }
+    if (vt.found === false) return { cls: 'warn', text: 'مالوش سجل عند فيروس توتال — محدش رفع البصمة دي قبل كده' };
+    return { cls: 'warn', text: 'رد من غير أرقام محركات' };
   }
 
-  function run(box, base) {
-    if (!box) return;
+  function renderSources(el, d) {
+    var sources = (d && d.sources) || {};
+    var rows = Object.keys(sources).map(function (k) {
+      var name = SRC_AR[k] || k;
+      var s = sources[k] || {};
+      if (k === 'virustotal') {
+        var t = vtText(s);
+        return '<tr class="' + (t.cls === 'ai' ? 'warn' : (t.cls === 'real' ? 'ok' : 'warn')) + '"><th>' + esc(name) +
+          '</th><td dir="auto">' + esc(t.text) + '</td></tr>';
+      }
+      if (s.ok === false) {
+        return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">ما ردّش: ' + esc(s.error || 'خطأ') + '</td></tr>';
+      }
+      var txt = '';
+      if (typeof s.hit === 'boolean') txt = s.hit ? 'البصمة موجودة' : 'مفيش تطابق (' + (s.entries || 0) + ' عنصر في القايمة)';
+      else txt = 'رد: ' + JSON.stringify(s).slice(0, 120);
+      return '<tr class="ok"><th>' + esc(name) + '</th><td dir="auto">' + esc(txt) + '</td></tr>';
+    }).join('');
+    return rows ? '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' + rows + '</table>'
+      : '<p class="hint">رد البروكسي مفيهوش مصادر.</p>';
+  }
+
+  function boxHtml() {
+    return '<h3 style="font-size:.95rem;margin:16px 0 6px">فحص البصمة عند مصادر خارجية</h3>' +
+      '<div id="hashBox">' +
+      '<div id="vtOut"><p class="hint"><span class="spin"></span> بيسأل فيروس توتال عبر البروكسي...</p></div>' +
+      '<div id="mhrOut" style="margin-top:10px"><p class="hint"><span class="spin"></span> بيسأل Malware Hash Registry...</p></div>' +
+      '</div>' +
+      '<p class="hint" style="margin-top:8px">اللي بيخرج من جهازك: البصمة (أرقام الهاش) بس. الملف نفسه ما بيتبعتش لأي مكان.</p>';
+  }
+
+  function runVt(el, base) {
+    if (!el) return;
+    if (!root.PGAql || !base || !base.sha256) {
+      el.innerHTML = '<p class="hint">مفيش بصمة SHA-256 للفحص.</p>';
+      return;
+    }
+    root.PGAql.scanHash(base.sha256).then(function (res) {
+      if (!res.ok) {
+        el.innerHTML = '<p class="hint">البروكسي ما ردّش (' + esc(res.error) + '). مفيش أي استنتاج من غياب الرد، والفحص المحلي فوق شغال عادي.</p>';
+        return;
+      }
+      var d = res.data || {};
+      var html = renderSources(el, d);
+      var vt = (d.sources || {}).virustotal || {};
+      if (vt.ok && vt.found) {
+        var bits = [];
+        if (vt.type) bits.push('النوع: ' + vt.type);
+        if (vt.names && vt.names.length) bits.push('أسماء شائعة: ' + vt.names.slice(0, 2).join('، '));
+        if (vt.firstSeen) bits.push('أول ظهور: ' + new Date(vt.firstSeen).toLocaleDateString('ar-EG'));
+        if (vt.lastAnalysisDate) bits.push('آخر تحليل: ' + new Date(vt.lastAnalysisDate).toLocaleDateString('ar-EG'));
+        if (bits.length) html += '<p class="hint" style="margin-top:6px">' + esc(bits.join(' · ')) + '</p>';
+        if (vt.permalink) html += '<p class="hint"><a href="' + esc(vt.permalink) + '" target="_blank" rel="noopener">تقرير فيروس توتال الكامل</a></p>';
+      }
+      var reasons = d.reasons || [];
+      if (reasons.length) {
+        html += '<ul class="findings">' + reasons.map(function (r) {
+          return '<li class="' + (r.weight >= 30 ? 'ai' : 'ai-maybe') + '"><b>' + esc(r.detail || r.id) + '</b>' +
+            '<span>وزن السبب: ' + esc(String(r.weight)) + ' من 100</span></li>';
+        }).join('') + '</ul>';
+      }
+      if (d.note) html += '<p class="hint" style="margin-top:8px">' + esc(d.note) + '</p>';
+      el.innerHTML = html;
+    });
+  }
+
+  function runMhr(el, base) {
+    if (!el) return;
     var h = base && (base.md5 || base.sha1);
     mhr(h).then(function (res) {
-      var head = '<ul class="findings">';
       if (!res.ok) {
-        box.innerHTML = '<p class="hint">ما قدرناش نسأل القاعدة (' + res.error + '). ' +
-          'الفحص المحلي اللي فوق شغال عادي، ومفيش أي استنتاج من غياب الرد.</p>';
+        el.innerHTML = '<p class="hint">ما قدرناش نسأل القاعدة (' + esc(res.error) + '). مفيش استنتاج من غياب الرد.</p>';
         return;
       }
       if (res.known) {
         var when = res.lastSeen ? res.lastSeen.toLocaleDateString('ar-EG') : 'تاريخ غير متاح';
         var rate = (res.rate === null) ? 'نسبة الكشف مش متاحة' : ('كشفها ' + res.rate + ' من 100 محرك في آخر فحص مسجل');
-        box.innerHTML = head + '<li class="ai"><b>البصمة دي معروفة كخبيثة</b>' +
-          '<span>' + rate + ' — آخر مشاهدة ' + when + '.</span></li></ul>' +
-          '<p class="hint">المصدر: Team Cymru Malware Hash Registry. البصمة بتتسجل لما ناس ترفع الملف لمحلليهم، فالنتيجة دي دليل قوي مش تخمين.</p>';
+        el.innerHTML = '<ul class="findings"><li class="ai"><b>Malware Hash Registry: البصمة معروفة كخبيثة</b>' +
+          '<span>' + rate + ' — آخر مشاهدة ' + when + '.</span></li></ul>';
       } else {
-        box.innerHTML = '<p class="hint">البصمة مش موجودة في القاعدة. ده <b>مش</b> معناه إن الملف سليم: ' +
+        el.innerHTML = '<p class="hint">Malware Hash Registry: البصمة مش موجودة في القاعدة. ده <b>مش</b> معناه إن الملف سليم: ' +
           'القاعدة بتسجل ملفات شافها محللين قبل كده، والملفات الجديدة أو الخاصة مش موجودة فيها أصلًا.</p>';
       }
     });
+  }
+
+  function run(box, base) {
+    if (!box) return;
+    box.innerHTML = '<div id="vtOut"><p class="hint"><span class="spin"></span> بيسأل فيروس توتال عبر البروكسي...</p></div>' +
+      '<div id="mhrOut" style="margin-top:10px"><p class="hint"><span class="spin"></span> بيسأل Malware Hash Registry...</p></div>';
+    runVt(document.getElementById('vtOut'), base);
+    runMhr(document.getElementById('mhrOut'), base);
   }
 
   root.PGHash = { mhr: mhr, boxHtml: boxHtml, run: run };
@@ -2712,9 +2819,12 @@ footer.note a { color: var(--accent-2); }
   function srcRow(name, s, okText) {
     if (!s) return '<tr><th>' + esc(name) + '</th><td dir="auto">مش موجود في الرد</td></tr>';
     if (s.ok === false) {
-      return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">ما ردّش: ' + esc(s.error || 'خطأ') + '</td></tr>';
+      var why = (s.configured === false) ? 'المصدر مش متفعّل على البروكسي (مفيش مفتاح)'
+        : (s.keyed === false ? 'اشتغل من غير مفتاح: ' + (s.error || 'نتيجة محدودة') : ('ما ردّش: ' + (s.error || 'خطأ')));
+      return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">' + esc(why) + '</td></tr>';
     }
-    return '<tr class="ok"><th>' + esc(name) + '</th><td dir="auto">' + esc(okText(s)) + '</td></tr>';
+    var extra = (s.keyed === false) ? ' (من غير مفتاح)' : '';
+    return '<tr class="ok"><th>' + esc(name) + '</th><td dir="auto">' + esc(okText(s) + extra) + '</td></tr>';
   }
 
   function engineHtml(d) {
@@ -2731,6 +2841,18 @@ footer.note a { color: var(--accent-2); }
     }
     html += '<h3 style="font-size:.95rem;margin:16px 0 6px">المصادر: مين ردّ ومين لأ</h3>';
     html += '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' +
+      srcRow('VirusTotal (بالمفتاح)', sources.virustotal, function (s) {
+        var st = s.stats || (s.attributes && s.attributes.last_analysis_stats) || {};
+        var mal = (typeof st.malicious === 'number') ? st.malicious : s.malicious;
+        var tot = (typeof st.total === 'number') ? st.total
+          : (st.harmless !== undefined ? (st.malicious || 0) + (st.suspicious || 0) + (st.harmless || 0) + (st.undetected || 0) : null);
+        if (typeof mal === 'number') {
+          return mal + ' محرك قال خبيث' + (tot ? ' من ' + tot : '') +
+            (s.positives && s.positives.length ? ' — ' + s.positives.slice(0, 4).join('، ') : '');
+        }
+        if (s.found === false) return 'مالوش سجل عند فيروس توتال (محدش رفع البصمة دي قبل كده)';
+        return 'رد من غير أرقام محركات';
+      }) +
       srcRow('OpenPhish (قائمة تصيّد)', sources.openphish, function (s) {
         return (s.entries || 0) + ' نطاق في القائمة — ' + (s.hit ? 'الرابط موجود فيها' : 'مفيش تطابق');
       }) +
