@@ -98,7 +98,9 @@ code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: .82rem; }
 pre.code {
   background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
   overflow-x: auto; direction: ltr; text-align: left; font-size: .8rem; margin: 10px 0 0;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
 }
+@media (max-width: 520px) { .code { font-size: .72rem; line-height: 1.6; } }
 .tag { display: inline-block; font-size: .74rem; padding: 2px 8px; border-radius: 99px;
   border: 1px solid var(--line); color: var(--muted); margin-inline-start: 6px; }
 .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line);
@@ -191,7 +193,7 @@ footer.note a { color: var(--accent-2); }
     <pre class="code" id="termuxCmd"></pre>
     <p class="hint" style="margin-top:8px">السطر ده بيتثبت الأداة مرة واحدة ويضيف أمر <b>guard</b> للشل. بعد كده في أي وقت تفتح تيرمكس اكتب <b>guard</b>، أو <b>guard quick</b> للفحص السريع، أو <b>guard vt</b> عشان يفحص بصمات ملفات الـAPK عند فيروس توتال.</p>
     <div class="row"><button class="ghost" id="copyCmd">انسخ الأمر</button></div>
-    <p class="hint" style="margin-top:10px">بتفحص: التطبيقات المثبتة من برا المتجر، التطبيقات اللي شغالة في الخلفية، ضغط الرام، صلاحيات التطبيقات الخطرة، الأجهزة الروت، الملفات المشبوهة في التنزيلات، وحجم البيانات.</p>
+    <p class="hint" style="margin-top:10px">بتفحص: التطبيقات المثبتة من برا المتجر ومصدر تثبيتها، صلاحيات التطبيقات الخطرة، خدمات إمكانية الوصول وقارئات الإشعارات، مديري الأجهزة، الرسم فوق التطبيقات، تطبيق الرسائل الافتراضي والكيبورد، التطبيقات المستثناة من قيود البطارية، الـVPN، التطبيقات اللي اتحدثت آخر أسبوع، مؤشرات الروت وحالة الإقلاع، ضغط الرام والحرارة، الملفات المشبوهة في التنزيلات، وبصمات ملفات الـAPK عند فيروس توتال (بـguard vt).</p>
   </section>
 
   <footer class="note">
