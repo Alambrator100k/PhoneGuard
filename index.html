@@ -202,20 +202,12 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
     <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها. النتيجة مؤشرات إحصائية بدرجة ثقة، مش حكم نهائي على الصورة.</p>
-    <p class="hint" style="margin-top:8px">فحص «مولّدة ولا لأ» بموديل بيشتغل جوه المتصفح <b>مش موجود هنا، وده مقصود</b>: جربنا ٥ موديلات مفتوحة على ١٦ صورة (٨ حقيقية و٨ مولّدة)، وأحسنهم سمّى ٤ صور حقيقية «مولّدة». اللي فوق مؤشرات من بيانات الصورة نفسها. تحت تقدر تاخد رأي موديل رؤية عبر محركنا (رأي، مش كاشف متخصص)، أو تشغّل كاشف متخصص بمفتاحك انت.</p>
+    <p class="hint" style="margin-top:8px">الكشف الحقيقي «مولّدة ولا لأ» بيحصل بمحركات متخصصة على سيرفرنا: Sightengine (موديل genai) وHugging Face (AI-image-detector)، وكل محرك بيرجع نتيجته لوحده والنسبة بتاعته. اللي فوق مؤشرات من بيانات الصورة نفسها، واللي تحت حكم المحركات — والاتنين مؤشرات للمراجعة مش حكم نهائي.</p>
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
     <div class="result" id="imgResult"></div>
-    <div class="row"><button class="ghost" id="imgAiBtn" hidden>رأي موديل رؤية بالذكاء الاصطناعي</button></div>
-    <p class="hint" style="margin-top:6px">رأي الموديل مؤشر للمراجعة مش حكم نهائي، وبيبعت نسخة مصغّرة من الصورة.</p>
+    <div class="row"><button class="ghost" id="imgAiBtn" hidden>افحص بمحركات الكشف</button></div>
+    <p class="hint" style="margin-top:6px">الصورة بتتصغّر لـ768px وبتتبعت لسيرفر التحليل، وبعدها لمحركات الكشف. النتيجة دليل للمراجعة مش حكم نهائي.</p>
     <div class="result" id="imgAiResult"></div>
-    <details class="keybox">
-      <summary>كاشف متخصص بمفتاحك: Sightengine (اختياري)</summary>
-      <p class="hint">Sightengine فيها باقة مجانية بتكفي الاستخدام الشخصي، والمفتاح بيتعمل من حسابك عندهم. المفتاح بيتخزن في متصفحك بس، وبيتبعت لـSightengine وحدها. مفيش مفتاح = الفحص المتخصص مش بيشتغل، وده بيتكتب صريح.</p>
-      <input type="text" id="sightUser" placeholder="api_user" autocomplete="off" spellcheck="false">
-      <input type="password" id="sightSecret" placeholder="api_secret" autocomplete="off">
-      <div class="row"><button class="ghost" id="sightSave">احفظ المفتاح</button><button class="ghost" id="sightClear">امسح المفتاح</button></div>
-      <div class="result" id="sightState"></div>
-    </details>
   </section>
 
   <section class="card">
@@ -245,7 +237,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.0/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.0/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.1/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.1/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -278,7 +270,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>guard --no-color</code><button class="ghost cpy" data-c="guard --no-color">نسخ</button><span>نفس الشكل من غير ألوان</span></div>
   </section>
   <footer class="note">
-    التحليل المحلي بيحصل جوه المتصفح. أي حاجة بتتحلل بالذكاء الاصطناعي لازم تشيل منها بياناتك الخاصة الأول (أرقام، أكواد، أسماء). لما تشغّل «تحليل بالذكاء الاصطناعي» بيتبعت نص الرسالة، أو نسخة مصغّرة من الصورة، لمحرك عقل (بروكسي Aql) عشان يرد — ومش بيتحفظ عندنا. مفيش رفع لأي مكان تاني إلا لو انت حطيت مفتاح Sightengine بنفسك.<br>
+    التحليل المحلي بيحصل جوه المتصفح. أي حاجة بتتحلل بالذكاء الاصطناعي لازم تشيل منها بياناتك الخاصة الأول (أرقام، أكواد، أسماء). وفحص الصورة بيبعت نسخة مصغّرة (768px) لسيرفر التحليل، وبعدها لمحركات الكشف (Sightengine وHugging Face). لما تشغّل «تحليل بالذكاء الاصطناعي» بيتبعت نص الرسالة، أو نسخة مصغّرة من الصورة، لمحرك عقل (بروكسي Aql) عشان يرد — ومش بيتحفظ عندنا. مفيش رفع لأي مكان تاني إلا لو انت حطيت مفتاح Sightengine بنفسك.<br>
     المشروع مفتوح المصدر: <a href="https://github.com/Alambrator100k/PhoneGuard">github.com/Alambrator100k/PhoneGuard</a>
   </footer>
 </div>
@@ -2839,118 +2831,58 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   root.PGMsgAI = { analyze: analyze, CHAIN: CHAIN };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* ---- aivision.js ---- */
-/* PhoneGuard — رأي موديل رؤية في الصورة (مولّدة بالذكاء الاصطناعي؟) عبر بروكسي عقل.
-   ده رأي موديل عام، مش كاشف متخصص، وبيغلط — وبيتعرض جانب التحليل المحلي مش بداله. */
+/* ---- imgscan.js ---- */
+/* PhoneGuard — كشف الصور المولّدة بمحركات حقيقية (Sightengine + Hugging Face) عبر بروكسي عقل.
+   الصورة بتتصغّر لـ768px JPEG قبل الإرسال. كل محرك بيرجع نتيجته لوحده،
+   والمحرك اللي بيفشل بيظهر «مش متاح» — مش صفر ومش «سليم». */
 (function (root) {
   'use strict';
 
-  var CHAIN = ['cf/@cf/mistralai/mistral-small-3.1-24b-instruct', 'gemini/gemini-3.5-flash-lite'];
-  var SYS = 'انت بتحلل صورة عشان تقول هل هي مولدة بالذكاء الاصطناعي ولا صورة حقيقية. ' +
-    'رجّع JSON فقط بالشكل: {"ai_likelihood":0-100,"description":"وصف قصير بالعامية المصرية",' +
-    '"signs":["علامة شوفتها في الصورة"]}. ai_likelihood = احتمال انها مولدة. ' +
-    'لو مش متأكد حط رقم في النص وقول في العلامات انك مش متأكد. متخمنش.';
+  var MAXSIDE = 768, QUALITY = 0.82;
 
-  function toJpeg(blob, maxSide) {
-    var max = maxSide || 768;
-    return (window.createImageBitmap ? createImageBitmap(blob) : new Promise(function (res, rej) {
+  function toJpegDataUrl(blob, maxSide) {
+    var max = maxSide || MAXSIDE;
+    var p = window.createImageBitmap ? createImageBitmap(blob) : new Promise(function (res, rej) {
       var im = new Image();
       im.onload = function () { res(im); };
       im.onerror = rej;
       im.src = URL.createObjectURL(blob);
-    })).then(function (img) {
+    });
+    return p.then(function (img) {
       var w = img.width, h = img.height;
       var k = Math.min(1, max / Math.max(w, h));
       var c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(w * k));
       c.height = Math.max(1, Math.round(h * k));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.82);
+      return { dataUrl: c.toDataURL('image/jpeg', QUALITY), w: c.width, h: c.height };
     });
   }
 
-  function parseJson(txt) {
-    var t = String(txt || '').trim(), i = t.indexOf('{'), j = t.lastIndexOf('}');
-    if (i < 0 || j <= i) return null;
-    try { return JSON.parse(t.slice(i, j + 1)); } catch (e) { return null; }
+  function b64(dataUrl) {
+    var i = dataUrl.indexOf(',');
+    return i < 0 ? '' : dataUrl.slice(i + 1);
   }
 
-  function opinion(blob) {
-    return toJpeg(blob, 768).then(function (dataUrl) {
-      var i = 0;
-      function attempt() {
-        if (i >= CHAIN.length) return { ok: false, error: 'موديلات الرؤية ما ردّتش دلوقتي. الفحص المحلي اللي فوق شغال عادي.' };
-        var model = CHAIN[i++];
-        return root.PGAql.post('/v1/chat/completions', {
-          model: model,
-          messages: [{
-            role: 'user',
-            content: [
-              { type: 'text', text: SYS },
-              { type: 'image_url', image_url: { url: dataUrl } }
-            ]
-          }],
-          max_tokens: 400, temperature: 0.2
-        }).then(function (r) {
-          if (!r.ok) return attempt();
-          var m = r.data && r.data.choices && r.data.choices[0] && r.data.choices[0].message;
-          var d = parseJson(m && m.content);
-          if (!d || typeof d.ai_likelihood === 'undefined') return attempt();
-          return {
-            ok: true, model: model, ms: r.data.ms,
-            ai: Number(d.ai_likelihood), description: d.description || '', signs: d.signs || []
-          };
-        }, attempt);
-      }
-      return attempt();
+  function scan(blob) {
+    return toJpegDataUrl(blob, MAXSIDE).then(function (small) {
+      return root.PGAql.post('/v1/scan/image', {
+        image_b64: b64(small.dataUrl),
+        content_type: 'image/jpeg'
+      }).then(function (r) {
+        if (!r.ok) return { ok: false, error: r.error };
+        var d = r.data || {};
+        if (!d.engines && typeof d.verdict === 'undefined') {
+          return { ok: false, error: 'رد غير مفهوم من محرك الكشف' };
+        }
+        return { ok: true, data: d, sent: { w: small.w, h: small.h }, ms: d.ms };
+      });
+    }, function (e) {
+      return { ok: false, error: (e && e.message) || 'تعذّر تجهيز الصورة للفحص' };
     });
   }
 
-  root.PGVision = { opinion: opinion, CHAIN: CHAIN };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ---- sight.js ---- */
-/* PhoneGuard — كاشف صور متخصص (Sightengine) بمفتاح المستخدم نفسه.
-   المفتاح بيتخزن في المتصفح بس. مفيش مفتاح = مفيش فحص، والحالة بتتكتب صريح. */
-(function (root) {
-  'use strict';
-
-  var STORE = 'pg_sightengine_v1';
-  var API = 'https://api.sightengine.com/1.0/check.json';
-
-  function load() {
-    try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; }
-  }
-  function save(v) {
-    try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { }
-  }
-  function clear() { try { localStorage.removeItem(STORE); } catch (e) { } }
-
-  function check(blob, key) {
-    var k = key || load();
-    if (!k || !k.user || !k.secret) {
-      return Promise.resolve({ ok: false, needKey: true, error: 'مفيش مفتاح Sightengine محفوظ — الفحص المتخصص مش اتعمل.' });
-    }
-    var fd = new FormData();
-    fd.append('models', 'genai');
-    fd.append('api_user', k.user);
-    fd.append('api_secret', k.secret);
-    fd.append('media', blob, 'image.jpg');
-    return fetch(API, { method: 'POST', body: fd })
-      .then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); })
-      .then(function (res) {
-        var j = null;
-        try { j = JSON.parse(res.text); } catch (e) { }
-        if (!j) return { ok: false, error: 'رد غير مفهوم من Sightengine (HTTP ' + res.status + ')' };
-        if (j.status === 'failure') return { ok: false, error: (j.error && j.error.message) || 'Sightengine رفض الطلب' };
-        var g = (j.type && j.type.ai_generated) ? j.type.ai_generated : null;
-        if (!g) return { ok: false, error: 'الرد مفيهوش نتيجة كشف ذكاء اصطناعي' };
-        return { ok: true, ai: Math.round((Number(g.score) || 0) * 100), raw: j };
-      })
-      .catch(function (e) { return { ok: false, error: (e && e.message) || 'تعذّر الوصول لـSightengine (ممكن المتصفح منع الطلب)' }; });
-  }
-
-  root.PGSight = { check: check, load: load, save: save, clear: clear };
+  root.PGImgScan = { scan: scan, MAXSIDE: MAXSIDE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- app.js ---- */
@@ -3294,47 +3226,39 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     });
   }
 
-  function runImgAI() {
+  function runImgScan() {
     var box = $('#imgAiResult');
     var btn = $('#imgAiBtn');
     if (!currentImageFile) { box.innerHTML = '<p class="hint">اختار صورة الأول.</p>'; return; }
     btn.disabled = true;
-    box.innerHTML = '<p class="hint"><span class="spin"></span> بيبعت نسخة مصغّرة من الصورة لموديل الرؤية...</p>';
-    PGVision.opinion(currentImageFile).then(function (r) {
+    box.innerHTML = '<p class="hint"><span class="spin"></span> بيتم الفحص… الصورة بتتصغّر وبتبعت لمحركات الكشف.</p>';
+    PGImgScan.scan(currentImageFile).then(function (r) {
       btn.disabled = false;
-      if (!r.ok) { box.innerHTML = '<p class="hint">' + esc(r.error) + '</p>'; return; }
-      var lv = r.ai >= 70 ? 'ai' : r.ai >= 40 ? 'ai-maybe' : 'real';
-      var h = verdictBox(lv, 'رأي الموديل: احتمال ' + r.ai + '% إنها مولّدة', r.ai);
-      if (r.description) h += '<p class="hint" style="margin-top:10px">' + esc(r.description) + '</p>';
-      if (r.signs && r.signs.length) {
-        h += '<ul class="findings">' + r.signs.map(function (x) {
-          return '<li class="ai-maybe"><b>' + esc(x) + '</b></li>';
-        }).join('') + '</ul>';
-      }
-      h += '<p class="hint" style="margin-top:10px">الموديل: ' + esc(r.model) + ' — ' + (r.ms / 1000).toFixed(1) +
-        ' ثانية. ده رأي موديل عام في صورة مصغّرة، وبيغلط في الصور الحقيقية. المؤشرات المحلية فوق أدق في حاجات زي بيانات الملف وبصمات الأدوات.</p>';
+      if (!r.ok) { box.innerHTML = '<p class="hint" style="color:var(--danger)">' + esc(r.error) + '</p>'; return; }
+      var d = r.data || {};
+      var v = String(d.verdict || '');
+      var sc = (typeof d.score_pct === 'number') ? d.score_pct : null;
+      var lv = /مولّدة/.test(v) ? (sc !== null && sc >= 70 ? 'ai' : 'ai-maybe')
+        : /حقيقية/.test(v) ? (sc !== null && sc <= 25 ? 'real' : 'ai-maybe')
+          : 'ai-maybe';
+      var h = verdictBox(lv, v || 'مش قادر أحكم', sc === null ? undefined : sc);
+      h += '<h3 style="font-size:.95rem;margin:14px 0 6px">كل محرك لوحده</h3><ul class="findings">';
+      h += (d.engines || []).map(function (e) {
+        var none = (e.score_pct === null || typeof e.score_pct === 'undefined');
+        var pct = none ? 'مش متاح' : (e.score_pct + '%');
+        var cls = none ? 'edit' : (/مولّدة/.test(String(e.verdict || '')) ? 'ai' : 'real');
+        var why = none ? ((e.error && e.error.message) || 'المحرك مردّش بنتيجة مفهومة') : String(e.verdict || '');
+        return '<li class="' + cls + '"><b>' + esc(e.name) + ': ' + esc(pct) + '</b><span>' + esc(why) + '</span></li>';
+      }).join('');
+      h += '</ul>';
+      if (d.consensus && d.consensus.reason) h += '<p class="hint" style="margin-top:10px">' + esc(d.consensus.reason) + '</p>';
+      if (d.note) h += '<p class="hint" style="margin-top:8px">' + esc(d.note) + '</p>';
+      var kb = d.bytes ? Math.round(d.bytes / 1024) : Math.round((r.sent ? 1 : 1) * 0);
+      h += '<p class="hint" style="margin-top:8px">محركات ردّت ' + (d.engines_responded || 0) + ' من ' + (d.engines_total || (d.engines || []).length) +
+        ' — الصورة اللي اتبعتت ' + (r.sent ? r.sent.w + '×' + r.sent.h : '') + ' (' + kb + ' كيلوبايت) — ' + (((d.ms || r.ms) || 0) / 1000).toFixed(1) + ' ثانية.</p>';
       box.innerHTML = h;
-      lastReport.imageAI = r;
-    });
-  }
-
-  function sightState(msg, cls) {
-    var box = $('#sightState');
-    var k = PGSight.load();
-    var h = k && k.user ? '<p class="hint">مفتاح محفوظ لحساب: <b>' + esc(k.user) + '</b></p>' : '<p class="hint">مفيش مفتاح محفوظ.</p>';
-    if (msg) h += '<p class="hint" style="color:var(--' + (cls || 'muted') + ')">' + esc(msg) + '</p>';
-    box.innerHTML = h;
-  }
-
-  function runSight() {
-    var k = { user: $('#sightUser').value.trim(), secret: $('#sightSecret').value.trim() };
-    if (!k.user || !k.secret) { sightState('اكتب api_user و api_secret الاتنين.', 'warn'); return; }
-    if (!currentImageFile) { sightState('اختار صورة الأول عشان المفتاح يتجرب عليها.', 'warn'); return; }
-    sightState('بيتأكد من المفتاح بطلب حقيقي...');
-    PGSight.check(currentImageFile, k).then(function (r) {
-      if (!r.ok) { sightState('المفتاح ما اشتغلش: ' + r.error, 'danger'); return; }
-      PGSight.save(k);
-      sightState('المفتاح شغال. نتيجة الصورة الحالية: احتمال ' + r.ai + '% إنها مولّدة (Sightengine).', 'ok');
+      lastReport.imageAI = { verdict: v, score: sc, engines: d.engines || [], engines_responded: d.engines_responded, engines_total: d.engines_total };
+      remember('صورة (محركات)', currentImageFile.name, lv, v || 'مش قادر أحكم', sc === null ? '' : sc, '#imgAiResult');
     });
   }
 
@@ -3580,10 +3504,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     $('#urlBtn').onclick = runUrl;
     $('#msgBtn').onclick = runMsg;
     $('#msgAiBtn').onclick = runMsgAI;
-    $('#imgAiBtn').onclick = runImgAI;
-    $('#sightSave').onclick = runSight;
-    $('#sightClear').onclick = function () { PGSight.clear(); sightState('اتمسح من المتصفح.', 'ok'); };
-    sightState('');
+    $('#imgAiBtn').onclick = runImgScan;
     $('#msgInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runMsg();
     });
@@ -3602,7 +3523,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.0/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.1/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
