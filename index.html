@@ -218,7 +218,8 @@ details.keybox > * + * { margin-top: 8px; }
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 18h6v1.5H9V18z"/></svg> فحص الفون من جوه (Termux)</h2>
     <p class="hint">المتصفح مبيقدرش يشوف التطبيقات المثبتة ولا الرام ولا الملفات — النظام نفسه بيمنع ده. الأداة دي بتشتغل جوه أندرويد من Termux وبتقرا الحاجات دي فعليًا.</p>
     <pre class="code" id="termuxCmd"></pre>
-    <p class="hint" style="margin-top:8px">السطر ده بيتثبت الأداة مرة واحدة ويضيف أمر <b>guard</b> للشل. بعد كده في أي وقت تفتح تيرمكس اكتب <b>guard</b>، أو <b>guard quick</b> للفحص السريع، أو <b>guard vt</b> عشان يفحص بصمات ملفات الـAPK عند فيروس توتال، أو <b>guard update</b> يجيب أحدث نسخة ويتحقق من بصمتها قبل ما يستبدل الملف. وكمان تقدر تفحص أي حاجة على طول: <b>guard &lt;لينك أو مسار&gt;</b> يفحص رابط أو ملف أو مجلد، و<b>guard file</b> و<b>guard dir</b> و<b>guard url</b> للأمر المباشر. وفي v2.4 زاد: <b>guard wifi</b> يعرض الأجهزة اللي في شبكتك ويقول فيهم كمبيوتر ولا لأ، <b>guard ip</b> يفحص عنوانك العام وسمعته والمنافذ المفتوحة، و<b>guard msg "نص الرسالة"</b> يحلل رسالة مشبوهة بالذكاء الاصطناعي. النتيجة بتطلع جدولين بالألوان وسطرين شرح.</p>
+    <p class="hint" style="margin-top:8px">بعد التثبيت الأداة بتظبّط ألوان تيرمكس وتضيف ترحيب مرة واحدة عند فتح الترمنال (٣ ثيمات حركة: build / sweep / spin، تختارها بـ<b>guard theme</b>، وتوقفها بـ<b>guard theme off</b>) — وسطر واحد بس بيتضاف في <b>.bashrc</b> وتعليقه مكتوب فوقه عشان تشيله بسهولة.</p>
+    <p class="hint" style="margin-top:8px">السطر ده بيتثبت الأداة مرة واحدة ويضيف أمر <b>guard</b> للشل. بعد كده في أي وقت تفتح تيرمكس اكتب <b>guard</b>، أو <b>guard quick</b> للفحص السريع، أو <b>guard vt</b> عشان يفحص بصمات ملفات الـAPK عند فيروس توتال، أو <b>guard update</b> يجيب أحدث نسخة ويتحقق من بصمتها قبل ما يستبدل الملف. وكمان تقدر تفحص أي حاجة على طول: <b>guard &lt;لينك أو مسار&gt;</b> يفحص رابط أو ملف أو مجلد، و<b>guard file</b> و<b>guard dir</b> و<b>guard url</b> للأمر المباشر. وفي v2.5: <b>guard wifi</b> يعرض الأجهزة اللي في شبكتك ويقول فيهم كمبيوتر ولا لأ، <b>guard ip</b> يفحص عنوانك العام وسمعته والمنافذ المفتوحة، و<b>guard msg "نص الرسالة"</b> يحلل رسالة مشبوهة بالذكاء الاصطناعي. النتيجة بتطلع في الترمنال نفسه: هيدر، أقسام مرقّمة، جداول، وبلوك RESULT — عربي مقروء في تيرمكس، ومفيش ملف HTML خالص.</p>
     <div class="row"><button class="ghost" id="copyCmd">انسخ الأمر</button></div>
     <p class="hint" style="margin-top:10px">بتفحص: التطبيقات المثبتة من برا المتجر ومصدر تثبيتها، صلاحيات التطبيقات الخطرة، خدمات إمكانية الوصول وقارئات الإشعارات، مديري الأجهزة، الرسم فوق التطبيقات، تطبيق الرسائل الافتراضي والكيبورد، التطبيقات المستثناة من قيود البطارية، الـVPN، التطبيقات اللي اتحدثت آخر أسبوع، مؤشرات الروت وحالة الإقلاع، ضغط الرام والحرارة، الملفات المشبوهة في التنزيلات، وبصمات ملفات الـAPK عند فيروس توتال (بـguard vt).</p>
   </section>
@@ -3539,7 +3540,7 @@ details.keybox > * + * { margin-top: 8px; }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.4/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.5/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
