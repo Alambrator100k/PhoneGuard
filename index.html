@@ -3255,7 +3255,7 @@ footer.note a { color: var(--accent-2); }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.2/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.3/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
