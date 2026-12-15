@@ -143,6 +143,14 @@ details.keybox { margin-top: 16px; border: 1px solid var(--line); border-radius:
 details.keybox summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
 details.keybox > * + * { margin-top: 8px; }
 
+h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
+.cmd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cmd:last-child { border-bottom: 0; }
+.cmd code { direction: ltr; text-align: left; unicode-bidi: plaintext; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 9px; font-size: .82rem; flex: 1 1 100%; overflow-wrap: anywhere; }
+.cmd span { color: var(--muted); font-size: .8rem; flex: 1 1 auto; }
+.cmd button.cpy { padding: 5px 12px; font-size: .8rem; flex: 0 0 auto; }
+
 </style>
 </head>
 <body>
@@ -154,6 +162,52 @@ details.keybox > * + * { margin-top: 8px; }
       <p class="sub">فحص حقيقي بيشتغل على جهازك — مفيش ملف بيتبعت لأي سيرفر</p>
     </div>
   </header>
+
+
+  <section class="card" id="cmdsCard">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v2H4V4zm0 6h16v2H4v-2zm0 6h10v2H4v-2zm12 0h4v2h-4v-2z"/></svg> أوامر الأداة بالترتيب (بعد تثبيت تيرمكس)</h2>
+    <p class="hint">دي كل الأوامر اللي محتاجها، بنفس ترتيب الاستخدام. كل سطر فيه زر نسخ — الصقه في تيرمكس وشغّله.</p>
+
+    <h3 class="grp">١) تجهيز تيرمكس</h3>
+    <div class="cmd"><code>pkg update</code><button class="ghost cpy" data-c="pkg update">نسخ</button><span>يحدّث قائمة الحزم (ممكن ياخد دقيقة أول مرة)</span></div>
+    <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
+
+    <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.7/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.7/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard والترحيب من غير ما تقفل الترمنال</span></div>
+    <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
+
+    <h3 class="grp">٣) أول فحص</h3>
+    <div class="cmd"><code>guard</code><button class="ghost cpy" data-c="guard">نسخ</button><span>فحص كامل للجهاز: تطبيقات، صلاحيات، روت، ملفات مشبوهة</span></div>
+    <div class="cmd"><code>guard quick</code><button class="ghost cpy" data-c="guard quick">نسخ</button><span>نفس الفحص بشكل أسرع لما تكون مستعجل</span></div>
+    <div class="cmd"><code>guard vt-all</code><button class="ghost cpy" data-c="guard vt-all">نسخ</button><span>فحص التطبيقات المثبتة من برا المتجر كلها عند فيروس توتال (أبطأ)</span></div>
+    <div class="cmd"><code>guard vt</code><button class="ghost cpy" data-c="guard vt">نسخ</button><span>نفس الفحص + بصمات ملفات APK عند فيروس توتال</span></div>
+
+    <h3 class="grp">٤) الشبكة وعنوانك</h3>
+    <div class="cmd"><code>guard wifi</code><button class="ghost cpy" data-c="guard wifi">نسخ</button><span>الأجهزة اللي على شبكتك، وفيها كمبيوتر ولا لأ (تخمين بدليل)</span></div>
+    <div class="cmd"><code>guard wifi --deep</code><button class="ghost cpy" data-c="guard wifi --deep">نسخ</button><span>نفس الحاجة + بصمة نظام التشغيل (محتاج root وnmap)</span></div>
+    <div class="cmd"><code>guard ip</code><button class="ghost cpy" data-c="guard ip">نسخ</button><span>عنوانك العام وسمعته، المنافذ المفتوحة، DNS، بروكسي، VPN</span></div>
+
+    <h3 class="grp">٥) رسالة مشبوهة</h3>
+    <div class="cmd"><code>guard msg --from=whatsapp "الصق نص الرسالة هنا"</code><button class="ghost cpy" data-c='guard msg --from=whatsapp "الصق نص الرسالة هنا"'>نسخ</button><span>تحليل بالذكاء الاصطناعي: حكم + درجة + نوع المحاولة + تعمل إيه</span></div>
+
+    <h3 class="grp">٦) ملف أو مجلد أو رابط</h3>
+    <div class="cmd"><code>guard file ~/storage/downloads/app.apk</code><button class="ghost cpy" data-c="guard file ~/storage/downloads/app.apk">نسخ</button><span>فحص ملف واحد (بصمة + توقيع + محتوى)</span></div>
+    <div class="cmd"><code>guard dir ~/storage/downloads</code><button class="ghost cpy" data-c="guard dir ~/storage/downloads">نسخ</button><span>فحص مجلد كامل</span></div>
+    <div class="cmd"><code>guard url https://example.com/login</code><button class="ghost cpy" data-c="guard url https://example.com/login">نسخ</button><span>فحص رابط: تصيّد، عمر النطاق، مصادر خارجية</span></div>
+
+    <h3 class="grp">٧) شكل الترحيب</h3>
+    <div class="cmd"><code>guard theme</code><button class="ghost cpy" data-c="guard theme">نسخ</button><span>يعرض الثيمات المتاحة والحالي</span></div>
+    <div class="cmd"><code>guard theme sweep</code><button class="ghost cpy" data-c="guard theme sweep">نسخ</button><span>يختار ثيم الحركة (build / sweep / spin)</span></div>
+    <div class="cmd"><code>guard theme off</code><button class="ghost cpy" data-c="guard theme off">نسخ</button><span>يوقف الترحيب (السطر في .bashrc بيفضل موجود ومش بيعمل حاجة)</span></div>
+    <div class="cmd"><code>guard splash</code><button class="ghost cpy" data-c="guard splash">نسخ</button><span>معاينة الترحيب دلوقتي من غير ما تفتح ترمنال جديد</span></div>
+
+    <h3 class="grp">٨) التحديث والمساعدة</h3>
+    <div class="cmd"><code>guard update</code><button class="ghost cpy" data-c="guard update">نسخ</button><span>ينزّل أحدث إصدار ويتحقق من بصمته قبل ما يستبدل</span></div>
+    <div class="cmd"><code>guard rollback</code><button class="ghost cpy" data-c="guard rollback">نسخ</button><span>يرجّع النسخة اللي قبل آخر تحديث</span></div>
+    <div class="cmd"><code>guard --help</code><button class="ghost cpy" data-c="guard --help">نسخ</button><span>كل الأوامر والملاحظات في الترمنال</span></div>
+    <div class="cmd"><code>guard --no-color</code><button class="ghost cpy" data-c="guard --no-color">نسخ</button><span>نفس الشكل من غير ألوان</span></div>
+  </section>
 
   <section class="card" id="histCard" hidden>
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3zm1 4v6l5 3-1 1.7-6-3.6V7h2z"/></svg> آخر الفحوصات على جهازك</h2>
@@ -3537,10 +3591,19 @@ details.keybox > * + * { margin-top: 8px; }
     $('#urlInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runUrl();
     });
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.cpy') : null;
+      if (!b) return;
+      var txt = b.getAttribute('data-c') || '';
+      var done = function () { b.textContent = 'اتنسخ'; setTimeout(function () { b.textContent = 'نسخ'; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function () { b.textContent = 'حدد وانسخ'; });
+      } else { b.textContent = 'حدد وانسخ'; }
+    });
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.5/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.7/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
