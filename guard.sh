@@ -9,20 +9,30 @@
 #         guard quick                fast scan, skips the slow collectors
 #         guard vt                   also check APK hashes on VirusTotal
 #         guard vt-all               check every sideloaded app as well
+#         guard update               fetch the newest version and verify it against GitHub
+#         guard --version            print the version
 #         guard --no-open            do not open the report in the browser
 
 set -u
+
+VERSION="2.1"
+REPO="Alambrator100k/PhoneGuard"
+RAW="${PG_RAW_BASE:-https://raw.githubusercontent.com/$REPO/main}"
+API="${PG_API_BASE:-https://api.github.com/repos/$REPO/contents}"
 
 QUICK=0
 OPEN_REPORT=1
 VT_ON=0
 VT_ALL=0
+DO_UPDATE=0
 for a in "$@"; do
   case "$a" in
     --quick|quick) QUICK=1 ;;
     --no-open) OPEN_REPORT=0 ;;
     --vt|vt) VT_ON=1 ;;
     --vt-all|vt-all) VT_ON=1; VT_ALL=1 ;;
+    --version) printf 'PhoneGuard guard.sh %s\n' "$VERSION"; exit 0 ;;
+    update) DO_UPDATE=1 ;;
     -h|--help|help) sed -n '2,16p' "$0"; exit 0 ;;
   esac
 done
@@ -33,6 +43,62 @@ if [ -d /data/data ] && command -v pm >/dev/null 2>&1; then IS_ANDROID=1; fi
 NOW=$(date '+%Y-%m-%d %H:%M')
 STAMP=$(date '+%Y%m%d-%H%M')
 OUT="${HOME:-/tmp}/phoneguard-report-$STAMP.html"
+
+# ---------- self update --------------------------------------------------
+blob_sha() { # git blob sha1 of a file, the same value GitHub reports in its API
+  local f="$1" size
+  size=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
+  [ -z "$size" ] && return 1
+  { printf 'blob %s\0' "$size"; cat "$f"; } | sha1sum | awk '{print $1}'
+}
+
+do_update() {
+  local self tmp newsha newblob remote blob apisha newver
+  self="$0"
+  case "$self" in
+    */guard.sh) : ;;
+    *) printf 'update: cannot tell where this script lives (%s)\n' "$self"; return 1 ;;
+  esac
+  tmp="$(mktemp 2>/dev/null || echo /tmp/pg-update.$$)"
+  printf 'current version: %s\n' "$VERSION"
+  printf 'downloading: %s/guard.sh\n' "$RAW"
+  if ! curl -fsSL --max-time 30 -o "$tmp" "$RAW/guard.sh" 2>/dev/null; then
+    printf 'update: download failed. nothing changed.\n'; rm -f "$tmp"; return 1
+  fi
+  newsha=$(sha256sum "$tmp" 2>/dev/null | awk '{print $1}')
+  newblob=$(blob_sha "$tmp")
+  if [ -z "$newblob" ]; then printf 'update: could not hash the download. nothing changed.\n'; rm -f "$tmp"; return 1; fi
+  remote=$(curl -fsS --max-time 20 -H 'Accept: application/vnd.github+json' "$API/guard.sh" 2>/dev/null)
+  apisha=$(printf '%s' "$remote" | sed -n 's/.*"sha"[ ]*:[ ]*"\([0-9a-f]\{40\}\)".*/\1/p' | head -1)
+  if [ -z "$apisha" ]; then
+    printf 'update: could not read the checksum from GitHub (rate limit or offline). nothing changed.\n'
+    rm -f "$tmp"; return 1
+  fi
+  if [ "$apisha" != "$newblob" ]; then
+    printf 'update: checksum MISMATCH (github %s, downloaded %s). nothing changed.\n' "$apisha" "$newblob"
+    rm -f "$tmp"; return 1
+  fi
+  newver=$(sed -n 's/^VERSION="\([^"]*\)".*/\1/p' "$tmp" | head -1)
+  printf 'downloaded: %s bytes | sha256 %s\n' "$(wc -c < "$tmp" | tr -d ' ')" "$newsha"
+  printf 'checksum verified against GitHub: %s\n' "$apisha"
+  if [ "$newsha" = "$(sha256sum "$self" 2>/dev/null | awk '{print $1}')" ]; then
+    printf 'already up to date (version %s).\n' "${newver:-$VERSION}"
+    rm -f "$tmp"; return 0
+  fi
+  cp "$self" "$self.bak" 2>/dev/null
+  if mv "$tmp" "$self" 2>/dev/null && chmod +x "$self" 2>/dev/null; then
+    printf 'updated: %s -> %s\n' "$VERSION" "${newver:-?}"
+    printf 'previous copy kept at %s.bak\n' "$self"
+    return 0
+  fi
+  printf 'update: could not replace the file. nothing changed.\n'
+  rm -f "$tmp"; return 1
+}
+
+if [ "$DO_UPDATE" -eq 1 ]; then
+  do_update
+  exit $?
+fi
 
 # ---------- collectors -------------------------------------------------
 ROWS=""      # html table rows: label | value | state(ok/warn/bad)
@@ -55,7 +121,7 @@ card() { # title_ar detail_ar state
   CARDS="${CARDS}<div class=\"card $3\"><b>$(h "$1")</b><p>$(h "$2")</p></div>"
 }
 
-printf 'PhoneGuard scan - %s\n' "$NOW"
+printf 'PhoneGuard scan %s - %s\n' "$VERSION" "$NOW"
 printf 'A full Arabic report will be written to:\n  %s\n' "$OUT"
 
 # ---------- 1) device --------------------------------------------------
@@ -66,6 +132,7 @@ ANDROID=$(getprop ro.build.version.release 2>/dev/null || echo "-")
 SDK=$(getprop ro.build.version.sdk 2>/dev/null || echo "-")
 PATCH=$(getprop ro.build.version.security_patch 2>/dev/null || echo "-")
 info "model: $BRAND $MODEL | android: $ANDROID (API $SDK) | patch: $PATCH"
+row "نسخة الأداة" "$VERSION" ""
 row "الموديل" "$BRAND $MODEL" ""
 row "إصدار أندرويد" "$ANDROID (API $SDK)" ""
 row "آخر تحديث أمني" "$PATCH" ""
@@ -654,7 +721,7 @@ footer{color:var(--muted);font-size:.8rem;margin-top:26px;text-align:center}
 <table>$ROWS</table>
 <h2>التفاصيل والملاحظات</h2>
 $CARDS
-<footer>PhoneGuard — الفحص اتعمل على الجهاز نفسه، ومفيش أي بيانات خرجت منه.</footer>
+<footer>PhoneGuard — الفحص اتعمل على الجهاز نفسه، ومفيش أي بيانات خرجت منه.<br><span dir="ltr">guard.sh $VERSION</span></footer>
 </div>
 </body>
 </html>
