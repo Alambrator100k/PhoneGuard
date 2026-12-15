@@ -225,12 +225,12 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 18h6v1.5H9V18z"/></svg> فحص الفون من جوه (Termux)</h2>
-    <p class="hint">المتصفح مبيقدرش يشوف التطبيقات المثبتة ولا الرام ولا الملفات — النظام نفسه بيمنع ده. الأداة دي بتشتغل جوه أندرويد من Termux وبتقرا الحاجات دي فعليًا.</p>
+    <p class="hint">المتصفح مبيقدرش يشوف التطبيقات المثبتة ولا الرام ولا ملفات الجهاز — النظام نفسه بيمنع ده. الأداة دي بتشتغل جوه أندرويد من Termux وبتقرا الحاجات دي فعلًا، وكل النتيجة بتتطبع في الترمنال.</p>
     <pre class="code" id="termuxCmd"></pre>
-    <p class="hint" style="margin-top:8px">بعد التثبيت الأداة بتظبّط ألوان تيرمكس وتضيف ترحيب مرة واحدة عند فتح الترمنال (٣ ثيمات حركة: build / sweep / spin، تختارها بـ<b>guard theme</b>، وتوقفها بـ<b>guard theme off</b>) — وسطر واحد بس بيتضاف في <b>.bashrc</b> وتعليقه مكتوب فوقه عشان تشيله بسهولة.</p>
-    <p class="hint" style="margin-top:8px">السطر ده بيتثبت الأداة مرة واحدة ويضيف أمر <b>guard</b> للشل. بعد كده في أي وقت تفتح تيرمكس اكتب <b>guard</b>، أو <b>guard quick</b> للفحص السريع، أو <b>guard vt</b> عشان يفحص بصمات ملفات الـAPK عند فيروس توتال، أو <b>guard update</b> يجيب أحدث نسخة ويتحقق من بصمتها قبل ما يستبدل الملف. وكمان تقدر تفحص أي حاجة على طول: <b>guard &lt;لينك أو مسار&gt;</b> يفحص رابط أو ملف أو مجلد، و<b>guard file</b> و<b>guard dir</b> و<b>guard url</b> للأمر المباشر. وفي v2.5: <b>guard wifi</b> يعرض الأجهزة اللي في شبكتك ويقول فيهم كمبيوتر ولا لأ، <b>guard ip</b> يفحص عنوانك العام وسمعته والمنافذ المفتوحة، و<b>guard msg "نص الرسالة"</b> يحلل رسالة مشبوهة بالذكاء الاصطناعي. النتيجة بتطلع في الترمنال نفسه: هيدر، أقسام مرقّمة، جداول، وبلوك RESULT — عربي مقروء في تيرمكس، ومفيش ملف HTML خالص.</p>
     <div class="row"><button class="ghost" id="copyCmd">انسخ الأمر</button></div>
-    <p class="hint" style="margin-top:10px">بتفحص: التطبيقات المثبتة من برا المتجر ومصدر تثبيتها، صلاحيات التطبيقات الخطرة، خدمات إمكانية الوصول وقارئات الإشعارات، مديري الأجهزة، الرسم فوق التطبيقات، تطبيق الرسائل الافتراضي والكيبورد، التطبيقات المستثناة من قيود البطارية، الـVPN، التطبيقات اللي اتحدثت آخر أسبوع، مؤشرات الروت وحالة الإقلاع، ضغط الرام والحرارة، الملفات المشبوهة في التنزيلات، وبصمات ملفات الـAPK عند فيروس توتال (بـguard vt).</p>
+    <p class="hint" style="margin-top:10px">أمر واحد يثبت الأداة ويضيف أمر <b>guard</b> للشل. بعد كده تكتب <b>guard</b> في أي وقت.</p>
+    <p class="hint" style="margin-top:8px">بيطلع: بانر الأداة، أقسام مرقّمة بعناوين، جداول بإطار ومحاذاة واحدة، وبلوك <b>RESULT</b> في الآخر فيه الحكم والسبب والخطوة الجاية. العربي مقروء جوه تيرمكس (الأداة بتوصل الحروف وترتب السطر قبل الطباعة).</p>
+    <p class="hint" style="margin-top:8px">آخر فحص بيتحفظ تلقائيًا: <b>guard report</b> يعرضه تاني، و<b>guard history</b> يعرض آخر ٢٠ فحص.</p>
   </section>
 
   <section class="card" id="cmdsCard">
@@ -242,15 +242,15 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.8/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.8/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
-    <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard والترحيب من غير ما تقفل الترمنال</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.9/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.9/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
     <h3 class="grp">٣) أول فحص</h3>
     <div class="cmd"><code>guard</code><button class="ghost cpy" data-c="guard">نسخ</button><span>فحص كامل للجهاز: تطبيقات، صلاحيات، روت، ملفات مشبوهة</span></div>
     <div class="cmd"><code>guard quick</code><button class="ghost cpy" data-c="guard quick">نسخ</button><span>نفس الفحص بشكل أسرع لما تكون مستعجل</span></div>
-    <div class="cmd"><code>guard vt-all</code><button class="ghost cpy" data-c="guard vt-all">نسخ</button><span>فحص التطبيقات المثبتة من برا المتجر كلها عند فيروس توتال (أبطأ)</span></div>
     <div class="cmd"><code>guard vt</code><button class="ghost cpy" data-c="guard vt">نسخ</button><span>نفس الفحص + بصمات ملفات APK عند فيروس توتال</span></div>
+    <div class="cmd"><code>guard vt-all</code><button class="ghost cpy" data-c="guard vt-all">نسخ</button><span>يفحص كل التطبيقات المثبتة من برا المتجر عند فيروس توتال (أبطأ)</span></div>
 
     <h3 class="grp">٤) الشبكة وعنوانك</h3>
     <div class="cmd"><code>guard wifi</code><button class="ghost cpy" data-c="guard wifi">نسخ</button><span>الأجهزة اللي على شبكتك، وفيها كمبيوتر ولا لأ (تخمين بدليل)</span></div>
@@ -265,19 +265,15 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>guard dir ~/storage/downloads</code><button class="ghost cpy" data-c="guard dir ~/storage/downloads">نسخ</button><span>فحص مجلد كامل</span></div>
     <div class="cmd"><code>guard url https://example.com/login</code><button class="ghost cpy" data-c="guard url https://example.com/login">نسخ</button><span>فحص رابط: تصيّد، عمر النطاق، مصادر خارجية</span></div>
 
-    <h3 class="grp">٧) شكل الترحيب</h3>
-    <div class="cmd"><code>guard theme</code><button class="ghost cpy" data-c="guard theme">نسخ</button><span>يعرض الثيمات المتاحة والحالي</span></div>
-    <div class="cmd"><code>guard theme sweep</code><button class="ghost cpy" data-c="guard theme sweep">نسخ</button><span>يختار ثيم الحركة (build / sweep / spin)</span></div>
-    <div class="cmd"><code>guard theme off</code><button class="ghost cpy" data-c="guard theme off">نسخ</button><span>يوقف الترحيب (السطر في .bashrc بيفضل موجود ومش بيعمل حاجة)</span></div>
-    <div class="cmd"><code>guard splash</code><button class="ghost cpy" data-c="guard splash">نسخ</button><span>معاينة الترحيب دلوقتي من غير ما تفتح ترمنال جديد</span></div>
-
-    <h3 class="grp">٨) التحديث والمساعدة</h3>
+    <h3 class="grp">٧) النتايج والتحديث</h3>
+    <div class="cmd"><code>guard report</code><button class="ghost cpy" data-c="guard report">نسخ</button><span>يعرض آخر فحص تاني (بيتحفظ تلقائيًا)</span></div>
+    <div class="cmd"><code>guard report 3</code><button class="ghost cpy" data-c="guard report 3">نسخ</button><span>يفتح الفحص رقم ٣ من المحفوظين</span></div>
+    <div class="cmd"><code>guard history</code><button class="ghost cpy" data-c="guard history">نسخ</button><span>آخر ٢٠ فحص محفوظين بالتاريخ</span></div>
     <div class="cmd"><code>guard update</code><button class="ghost cpy" data-c="guard update">نسخ</button><span>ينزّل أحدث إصدار ويتحقق من بصمته قبل ما يستبدل</span></div>
     <div class="cmd"><code>guard rollback</code><button class="ghost cpy" data-c="guard rollback">نسخ</button><span>يرجّع النسخة اللي قبل آخر تحديث</span></div>
     <div class="cmd"><code>guard --help</code><button class="ghost cpy" data-c="guard --help">نسخ</button><span>كل الأوامر والملاحظات في الترمنال</span></div>
     <div class="cmd"><code>guard --no-color</code><button class="ghost cpy" data-c="guard --no-color">نسخ</button><span>نفس الشكل من غير ألوان</span></div>
   </section>
-
   <footer class="note">
     التحليل المحلي بيحصل جوه المتصفح. لما تشغّل «تحليل بالذكاء الاصطناعي» بيتبعت نص الرسالة، أو نسخة مصغّرة من الصورة، لمحرك عقل (بروكسي Aql) عشان يرد — ومش بيتحفظ عندنا. مفيش رفع لأي مكان تاني إلا لو انت حطيت مفتاح Sightengine بنفسك.<br>
     المشروع مفتوح المصدر: <a href="https://github.com/Alambrator100k/PhoneGuard">github.com/Alambrator100k/PhoneGuard</a>
@@ -3603,7 +3599,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.8/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.9/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
