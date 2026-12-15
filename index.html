@@ -187,6 +187,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     </select>
     <textarea id="msgInput" placeholder="مثال: مبروك، حسابك هيتقفل خلال 24 ساعة، فعّله من هنا: http://..." spellcheck="false"></textarea>
     <div class="row"><button id="msgBtn">افحص الرسالة</button><button class="ghost" id="msgAiBtn">تحليل بالذكاء الاصطناعي</button></div>
+    <p class="hint" style="margin-top:6px">التحليل بالذكاء الاصطناعي بيبعت نص الرسالة من جهازك: شيل أي بيانات خاصة (أرقام، أكواد، أسماء) قبل ما تشغّله. والنتيجة دليل يستاهل مراجعة، مش حكم نهائي.</p>
     <div class="result" id="msgResult"></div>
     <div class="result" id="msgAiResult"></div>
   </section>
@@ -205,6 +206,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
     <div class="result" id="imgResult"></div>
     <div class="row"><button class="ghost" id="imgAiBtn" hidden>رأي موديل رؤية بالذكاء الاصطناعي</button></div>
+    <p class="hint" style="margin-top:6px">رأي الموديل مؤشر للمراجعة مش حكم نهائي، وبيبعت نسخة مصغّرة من الصورة.</p>
     <div class="result" id="imgAiResult"></div>
     <details class="keybox">
       <summary>كاشف متخصص بمفتاحك: Sightengine (اختياري)</summary>
@@ -231,6 +233,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <p class="hint" style="margin-top:10px">أمر واحد يثبت الأداة ويضيف أمر <b>guard</b> للشل. بعد كده تكتب <b>guard</b> في أي وقت.</p>
     <p class="hint" style="margin-top:8px">بيطلع: بانر الأداة، أقسام مرقّمة بعناوين، جداول بإطار ومحاذاة واحدة، وبلوك <b>RESULT</b> في الآخر فيه الحكم والسبب والخطوة الجاية. العربي مقروء جوه تيرمكس (الأداة بتوصل الحروف وترتب السطر قبل الطباعة).</p>
     <p class="hint" style="margin-top:8px">آخر فحص بيتحفظ تلقائيًا: <b>guard report</b> يعرضه تاني، و<b>guard history</b> يعرض آخر ٢٠ فحص.</p>
+    <p class="hint" style="margin-top:8px"><b>حدود لازم تعرفها:</b> نوع الجهاز في فحص الشبكة تخمين من المنافذ والبصمة، ومفيش أجهزة ظاهرة مش معناه مفيش أجهزة. الفحص العميق للنظام (nmap -O) على لينكس/كالي، وعلى أندرويد من غير روت محدود. سمعتك على قوايم الحجب مش دليل إن جهازك مخترق ولا نفي. ورأي الموديل دليل للمراجعة مش حكم نهائي. افحص شبكتك أو شبكة مسموح لك بفحصها بس.</p>
   </section>
 
   <section class="card" id="cmdsCard">
@@ -242,7 +245,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.9/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.9/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.0/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.0/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -275,7 +278,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>guard --no-color</code><button class="ghost cpy" data-c="guard --no-color">نسخ</button><span>نفس الشكل من غير ألوان</span></div>
   </section>
   <footer class="note">
-    التحليل المحلي بيحصل جوه المتصفح. لما تشغّل «تحليل بالذكاء الاصطناعي» بيتبعت نص الرسالة، أو نسخة مصغّرة من الصورة، لمحرك عقل (بروكسي Aql) عشان يرد — ومش بيتحفظ عندنا. مفيش رفع لأي مكان تاني إلا لو انت حطيت مفتاح Sightengine بنفسك.<br>
+    التحليل المحلي بيحصل جوه المتصفح. أي حاجة بتتحلل بالذكاء الاصطناعي لازم تشيل منها بياناتك الخاصة الأول (أرقام، أكواد، أسماء). لما تشغّل «تحليل بالذكاء الاصطناعي» بيتبعت نص الرسالة، أو نسخة مصغّرة من الصورة، لمحرك عقل (بروكسي Aql) عشان يرد — ومش بيتحفظ عندنا. مفيش رفع لأي مكان تاني إلا لو انت حطيت مفتاح Sightengine بنفسك.<br>
     المشروع مفتوح المصدر: <a href="https://github.com/Alambrator100k/PhoneGuard">github.com/Alambrator100k/PhoneGuard</a>
   </footer>
 </div>
@@ -3599,7 +3602,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v2.9/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.0/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
