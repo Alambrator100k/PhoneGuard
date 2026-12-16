@@ -204,10 +204,10 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها. النتيجة مؤشرات إحصائية بدرجة ثقة، مش حكم نهائي على الصورة.</p>
     <p class="hint" style="margin-top:8px">الكشف الحقيقي «مولّدة ولا لأ» بيحصل بمحركات متخصصة على سيرفرنا: Sightengine (موديل genai) وHugging Face (AI-image-detector)، وكل محرك بيرجع نتيجته لوحده والنسبة بتاعته. اللي فوق مؤشرات من بيانات الصورة نفسها، واللي تحت حكم المحركات — والاتنين مؤشرات للمراجعة مش حكم نهائي.</p>
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
-    <div class="result" id="imgResult"></div>
     <div class="row"><button class="ghost" id="imgAiBtn" hidden>افحص بمحركات الكشف</button></div>
     <p class="hint" style="margin-top:6px">الصورة بتتصغّر لـ768px وبتتبعت لسيرفر التحليل، وبعدها لمحركات الكشف. النتيجة دليل للمراجعة مش حكم نهائي.</p>
     <div class="result" id="imgAiResult"></div>
+    <div class="result" id="imgResult"></div>
   </section>
 
   <section class="card">
@@ -237,7 +237,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.1/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.1/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.2/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.2/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -3256,6 +3256,13 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       var kb = d.bytes ? Math.round(d.bytes / 1024) : Math.round((r.sent ? 1 : 1) * 0);
       h += '<p class="hint" style="margin-top:8px">محركات ردّت ' + (d.engines_responded || 0) + ' من ' + (d.engines_total || (d.engines || []).length) +
         ' — الصورة اللي اتبعتت ' + (r.sent ? r.sent.w + '×' + r.sent.h : '') + ' (' + kb + ' كيلوبايت) — ' + (((d.ms || r.ms) || 0) / 1000).toFixed(1) + ' ثانية.</p>';
+      var tagEl = document.querySelector('#imgResult .verdict .tag');
+      var tagM = tagEl ? String(tagEl.textContent).match(/([0-9]+)\s*\/\s*100/) : null;
+      var locScore = tagM ? parseInt(tagM[1], 10) : null;
+      if (locScore !== null && sc !== null && Math.abs(locScore - sc) >= 40) {
+        h += '<p class="hint" style="margin-top:8px;color:var(--warn)">المؤشرات المحلية (' + locScore + '/100) والمحركات (' + sc +
+          '%) مش متفقين. في سؤال «مولّدة ولا لأ» المحركات المتخصصة أدق، والمؤشرات المحلية بتفيد أكتر في بيانات الملف والتعديل.</p>';
+      }
       box.innerHTML = h;
       lastReport.imageAI = { verdict: v, score: sc, engines: d.engines || [], engines_responded: d.engines_responded, engines_total: d.engines_total };
       remember('صورة (محركات)', currentImageFile.name, lv, v || 'مش قادر أحكم', sc === null ? '' : sc, '#imgAiResult');
@@ -3523,7 +3530,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.1/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.2/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
