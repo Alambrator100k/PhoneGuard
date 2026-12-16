@@ -2699,9 +2699,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
         return '<tr class="' + (t.cls === 'ai' ? 'warn' : (t.cls === 'real' ? 'ok' : 'warn')) + '"><th>' + esc(name) +
           '</th><td dir="auto">' + esc(t.text) + '</td></tr>';
       }
-      if (s.ok === false) {
-        return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">ما ردّش: ' + esc(s.error || 'خطأ') + '</td></tr>';
-      }
+      if (s.ok === false) return '';
       var txt = '';
       if (typeof s.hit === 'boolean') txt = s.hit ? 'البصمة موجودة' : 'مفيش تطابق (' + (s.entries || 0) + ' عنصر في القايمة)';
       else txt = 'رد: ' + JSON.stringify(s).slice(0, 120);
@@ -2726,10 +2724,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       return;
     }
     root.PGAql.scanHash(base.sha256).then(function (res) {
-      if (!res.ok) {
-        el.innerHTML = '<p class="hint">البروكسي ما ردّش (' + esc(res.error) + '). مفيش أي استنتاج من غياب الرد.</p>';
-        return;
-      }
+      if (!res.ok) { el.innerHTML = ''; return; }
       var d = res.data || {};
       var html = renderSources(el, d);
       var vt = (d.sources || {}).virustotal || {};
@@ -3406,7 +3401,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   function runEngine(url) {
     var slot = $('#engineSlot');
     var vs = $('#verdictSlot');
-    if (vs) vs.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل VirusTotal وباقي المحركات...</p>';
+    if (vs) vs.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل المصادر...</p>';
     Promise.all([PGAql.vt(url), PGAql.scan(url)]).then(function (all) {
       var vtRes = all[0], engRes = all[1];
       var vt = vtRes && vtRes.ok ? vtRes.data : null;
@@ -3416,121 +3411,110 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
         vs.innerHTML = '<div class="verdict ' + v.level + '">' + esc(v.label) + '</div>' +
           '<p class="hint" style="margin-top:6px">' + esc(v.why) + '</p>';
       }
-      if (slot) slot.innerHTML = vtHtml(vt, vtRes) + othersHtml(eng, engRes);
+      if (slot) slot.innerHTML = sourcesTable(vt, vtRes, eng, engRes);
       lastReport.engines = { virustotal: vt, others: eng && eng.sources };
       if (window.PGHistory) { var full = $('#urlResult'); if (full) PGHistory.updateLast(full.innerHTML); }
       remember('رابط', url, v.level, v.label, '', '#urlResult');
     });
   }
 
-  var VT_LEVEL = { 'خبيث': 'danger', 'مشبوه': 'warn', 'نظيف': 'ok', 'قيد التحليل': 'maybe', 'مش قادر أحكم': 'maybe', 'مش متاح': 'maybe' };
+  var VT_LEVEL = { 'خبيث': 'danger', 'مشبوه': 'warn', 'نظيف': 'ok', 'قيد التحليل': 'maybe', 'مش قادر أحكم': 'maybe', 'مش متاح': 'maybe', 'مش معروف': 'maybe' };
+
+  function vtEngines(vt) {
+    var e = (vt && vt.engines) || {};
+    return {
+      flagged: (typeof e.flagged === 'number') ? e.flagged : null,
+      total: (typeof e.total === 'number') ? e.total : null
+    };
+  }
 
   function engineVerdict(vt, eng, vtRes, engRes) {
     var src = (eng && eng.sources) || {};
-    var others = [], danger = [], warn = [];
+    var answered = [], danger = [], warn = [];
+    var n = vtEngines(vt);
+    if (vt && n.flagged !== null) {
+      answered.push('VirusTotal');
+      if (n.flagged > 0) danger.push('VirusTotal كشفه ' + n.flagged + ' محرك من ' + n.total);
+    }
     if (src.openphish && src.openphish.ok) {
-      others.push('OpenPhish');
+      answered.push('OpenPhish');
       if (src.openphish.hit) danger.push('OpenPhish: الرابط في قائمة تصيّد منشورة');
     }
     if (src.urlscan && src.urlscan.ok) {
-      others.push('urlscan.io');
+      answered.push('urlscan.io');
       if ((src.urlscan.malicious || 0) > 0) danger.push('urlscan.io: ' + src.urlscan.malicious + ' فحص سابق مسجل كخبيث');
     }
     if (src.rdap && src.rdap.ok && typeof src.rdap.ageDays === 'number') {
-      others.push('RDAP');
-      if (src.rdap.ageDays < 60) warn.push('RDAP: النطاق عمره ' + src.rdap.ageDays + ' يوم بس');
-      else if (src.rdap.ageDays < 365) warn.push('RDAP: النطاق عمره أقل من سنة (' + src.rdap.ageDays + ' يوم)');
+      answered.push('RDAP');
+      if (src.rdap.ageDays < 60) warn.push('النطاق عمره ' + src.rdap.ageDays + ' يوم بس');
+      else if (src.rdap.ageDays < 365) warn.push('النطاق عمره أقل من سنة');
     }
-    var tail = others.length ? ('محركات تانية ردّت: ' + others.join('، ') + '.') : 'محركات تانية مردّتش.';
-    var vtxt = vt ? String(vt.verdict || '') : '';
-    var e = vt && vt.engines ? vt.engines : null;
-    var vtLine = e && typeof e.flagged === 'number'
-      ? ('VirusTotal: ' + e.flagged + ' محرك كشف من ' + (e.total || 0) + '.')
-      : '';
-    if (danger.length) return { level: 'danger', label: 'خطر — محرك فحص شايف الرابط خطر', why: danger.concat(warn).join(' · ') + ' ' + vtLine + ' ' + tail };
-    if (vt && vtxt === 'خبيث') return { level: 'danger', label: 'خطر — VirusTotal شايفه خبيث', why: vtLine + ' ' + tail };
-    if (vt && vtxt === 'مشبوه') return { level: 'warn', label: 'مشبوه — VirusTotal شايفه مشبوه', why: vtLine + ' ' + (warn.length ? warn.join(' · ') + '. ' : '') + tail };
-    if (warn.length) return { level: 'warn', label: 'مشبوه — خد بالك', why: warn.join(' · ') + '. ' + vtLine + ' ' + tail };
-    if (vt && vtxt === 'نظيف') return { level: 'ok', label: 'المحركات اللي ردّت ملقيتش حاجة', why: vtLine + ' ' + tail + ' الغياب مش شهادة أمان.' };
-    var whyNot = vt ? (vt.note || ('VirusTotal: ' + (vtxt || 'مردّش'))) : ((vtRes && vtRes.error) || 'VirusTotal مردّش');
-    if (vt && vtxt === 'قيد التحليل') return { level: 'maybe', label: 'الرابط اتبعت للتحليل', why: whyNot + ' جرّب تاني بعد دقيقة.' };
-    return { level: 'maybe', label: 'مفيش حكم دلوقتي', why: whyNot + '. ' + tail };
-  }
-
-  function vtHtml(vt, vtRes) {
-    var h = '<h3 style="font-size:.95rem;margin:16px 0 6px">VirusTotal</h3>';
-    if (!vt) {
-      var msg = (vtRes && vtRes.error) ? vtRes.error : 'مردّش';
-      h += '<p class="hint">VirusTotal مش متاح دلوقتي: ' + esc(msg) + '</p>';
-      return h;
-    }
-    var e = vt.engines || {};
-    var lv = VT_LEVEL[String(vt.verdict || '')] || 'maybe';
-    h += '<div class="verdict ' + lv + '">' + esc(vt.verdict || 'مش قادر أحكم') + '</div>';
-    if (typeof e.flagged === 'number' && typeof e.total === 'number' && e.total) {
-      h += '<p class="hint" style="margin-top:6px">' + e.flagged + ' محرك كشف من ' + e.total +
-        (typeof e.malicious === 'number' ? ' — ' + e.malicious + ' خبيث' : '') +
-        (typeof e.suspicious === 'number' && e.suspicious ? ' · ' + e.suspicious + ' مشبوه' : '') +
-        (typeof e.harmless === 'number' ? ' · ' + e.harmless + ' سليم' : '') +
-        (typeof e.undetected === 'number' ? ' · ' + e.undetected + ' مكشفوش' : '') + '</p>';
-    }
-    var det = vt.detections || [];
-    if (det.length) {
-      h += '<ul class="findings">' + det.slice(0, 12).map(function (x) {
-        return '<li class="ai"><b>' + esc(x.engine || '') + ': ' + esc(x.result || '') + '</b>' +
-          '<span>' + esc(x.category || '') + '</span></li>';
-      }).join('') + '</ul>' + (det.length > 12 ? '<p class="hint">و' + (det.length - 12) + ' محرك تاني كشفه.</p>' : '');
-    }
-    var meta = [];
-    if (vt.last_analysis_date) meta.push('آخر تحليل: ' + new Date(vt.last_analysis_date).toLocaleString('ar-EG'));
-    if (vt.final_url && vt.final_url !== vt.url) meta.push('بيوصل لـ: ' + vt.final_url);
-    if (vt.cached) meta.push('من كاش البروكسي');
-    if (meta.length) h += '<p class="hint" style="margin-top:6px">' + esc(meta.join(' · ')) + '</p>';
-    if (vt.quota && typeof vt.quota.daily_used === 'number') {
-      h += '<p class="hint" style="margin-top:4px">حد VirusTotal: ' + vt.quota.per_minute + ' طلب في الدقيقة و' +
-        vt.quota.daily_limit + ' في اليوم — اتستهلك ' + vt.quota.daily_used + ' النهاردة.</p>';
-    }
-    if (vt.note) h += '<p class="hint" style="margin-top:4px">' + esc(vt.note) + '</p>';
-    if (vt.vt_link) h += '<p class="hint" style="margin-top:6px"><a href="' + esc(vt.vt_link) +
-      '" target="_blank" rel="noopener">تقرير VirusTotal الكامل</a></p>';
-    return h;
+    var vtTxt = vt ? String(vt.verdict || '') : '';
+    var tail = answered.length ? ('مصادر ردّت: ' + answered.join('، ') + '.') : 'مفيش مصدر ردّ.';
+    if (danger.length) return { level: 'danger', label: 'خطر', why: danger.join(' · ') + '. ' + tail };
+    if (vtTxt === 'خبيث') return { level: 'danger', label: 'خطر', why: 'VirusTotal شايفه خبيث. ' + tail };
+    if (vtTxt === 'مشبوه') return { level: 'warn', label: 'مشبوه', why: 'VirusTotal شايفه مشبوه. ' + tail };
+    if (warn.length) return { level: 'warn', label: 'مشبوه', why: warn.join(' · ') + '. ' + tail };
+    if (vtTxt === 'نظيف') return { level: 'ok', label: 'مفيش دليل خطر', why: 'VirusTotal ' + n.flagged + ' من ' + n.total + '. ' + tail };
+    if (vtTxt === 'قيد التحليل') return { level: 'maybe', label: 'مش معروف — قيد التحليل', why: 'الرابط اتبعت لتحليل VirusTotal، والنتيجة بتظهر بعد دقيقة تقريبًا. ' + tail };
+    if (answered.length) return { level: 'ok', label: 'مفيش دليل خطر', why: tail };
+    return { level: 'maybe', label: 'مش معروف', why: 'مفيش مصدر ردّ على الرابط ده دلوقتي.' };
   }
 
   function srcRow(name, s, okText) {
-    if (!s) return '<tr><th>' + esc(name) + '</th><td dir="auto">مش موجود في الرد</td></tr>';
+    if (!s) return '<tr><th>' + esc(name) + '</th><td dir="auto">مفيش رد</td></tr>';
     if (s.ok === false) {
-      var why = (s.configured === false) ? 'المحرك مش متفعّل على البروكسي'
-        : (s.keyed === false ? 'اشتغل من غير مفتاح: ' + (s.error || 'نتيجة محدودة') : ('ما ردّش: ' + (s.error || 'خطأ')));
-      return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">' + esc(why) + '</td></tr>';
+      return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">ما ردّش: ' + esc(s.error || 'خطأ') + '</td></tr>';
     }
     var extra = (s.keyed === false) ? ' (من غير مفتاح)' : '';
     return '<tr class="ok"><th>' + esc(name) + '</th><td dir="auto">' + esc(okText(s) + extra) + '</td></tr>';
   }
 
-  function othersHtml(eng, engRes) {
-    if (!eng) {
-      return '<h3 style="font-size:.95rem;margin:16px 0 6px">محركات تانية</h3>' +
-        '<p class="hint">مردّتش: ' + esc((engRes && engRes.error) || 'مفيش رد') + '</p>';
+  function sourcesTable(vt, vtRes, eng, engRes) {
+    var src = (eng && eng.sources) || {};
+    var vtRow;
+    if (!vt) {
+      vtRow = '<tr class="warn"><th>VirusTotal</th><td dir="auto">ما ردّش: ' + esc((vtRes && vtRes.error) || 'مفيش رد') + '</td></tr>';
+    } else {
+      var n = vtEngines(vt);
+      var v = String(vt.verdict || '');
+      var t;
+      if (v === 'قيد التحليل') t = 'قيد التحليل — الرابط اتبعت، جرّب بعد دقيقة';
+      else if (n.flagged !== null) {
+        t = n.flagged + ' محرك كشفه من ' + n.total;
+        if (vt.last_analysis_date) t += ' — آخر تحليل ' + new Date(vt.last_analysis_date).toLocaleDateString('ar-EG');
+      } else t = v || 'رد من غير أرقام';
+      var cls = (v === 'خبيث' || v === 'مشبوه') ? 'warn' : 'ok';
+      vtRow = '<tr class="' + cls + '"><th>VirusTotal</th><td dir="auto">' + esc(t) + '</td></tr>';
     }
-    var sources = eng.sources || {};
-    return '<h3 style="font-size:.95rem;margin:16px 0 6px">محركات تانية</h3>' +
-      '<table><tr><th>المحرك</th><td>النتيجة</td></tr>' +
-      srcRow('OpenPhish (قائمة تصيّد)', sources.openphish, function (s) {
-        return (s.entries || 0) + ' نطاق في القائمة — ' + (s.hit ? 'الرابط موجود فيها' : 'مفيش تطابق');
-      }) +
-      srcRow('urlscan.io', sources.urlscan, function (s) {
-        var n = (s.scanned || s.scansReturned || 0);
-        if (!n) return 'مفيش فحوصات مسجلة للنطاق';
-        var bad = (s.malicious || 0);
-        return 'أحدث ' + n + ' فحص — ' + (bad ? (bad + ' خبيثة') : 'مفيش خبيثة في اللي رجع') +
-          (s.lastScan ? ' — آخر فحص ' + new Date(s.lastScan).toLocaleString('ar-EG') : '');
-      }) +
-      srcRow('RDAP (تسجيل النطاق)', sources.rdap, function (s) {
-        return (s.domain || '') + ' — مسجل من ' + (s.registered ? new Date(s.registered).toLocaleDateString('ar-EG') : '؟') +
-          (typeof s.ageDays === 'number' ? ' — عمره ' + s.ageDays + ' يوم' : '');
-      }) +
-      '</table>' +
-      '<p class="hint" style="margin-top:8px">مفيش أي درجة محلية في الكارت — الحكم من ردود المحركات بس، والغياب مش شهادة أمان.</p>';
+    var rows;
+    if (!eng) {
+      rows = vtRow +
+        '<tr class="warn"><th>OpenPhish</th><td dir="auto">ما ردّش: ' + esc((engRes && engRes.error) || 'مفيش رد') + '</td></tr>' +
+        '<tr class="warn"><th>urlscan.io</th><td dir="auto">ما ردّش</td></tr>' +
+        '<tr class="warn"><th>RDAP (عمر النطاق)</th><td dir="auto">ما ردّش</td></tr>';
+    } else {
+      rows = vtRow +
+        srcRow('OpenPhish', src.openphish, function (s) {
+          return (s.hit ? 'تطابق — الرابط في قائمة تصيّد' : 'مفيش تطابق') +
+            (typeof s.entries === 'number' ? ' (' + s.entries + ' نطاق في القائمة)' : '');
+        }) +
+        srcRow('urlscan.io', src.urlscan, function (s) {
+          var n2 = (s.scanned || s.scansReturned || 0);
+          if (!n2) return 'مفيش فحوصات مسجلة للنطاق';
+          var bad = (s.malicious || 0);
+          return (bad ? (bad + ' خبيثة من آخر ' + n2 + ' فحص') : ('مفيش خبيثة في آخر ' + n2 + ' فحص')) +
+            (s.lastScan ? ' — آخر فحص ' + new Date(s.lastScan).toLocaleDateString('ar-EG') : '');
+        }) +
+        srcRow('RDAP (عمر النطاق)', src.rdap, function (s) {
+          var age = (typeof s.ageDays === 'number') ? (s.ageDays + ' يوم') : 'العمر مش متاح';
+          return (s.domain ? s.domain + ' — ' : '') + age +
+            (s.registered ? ' (مسجل ' + new Date(s.registered).toLocaleDateString('ar-EG') + ')' : '');
+        });
+    }
+    return '<h3 style="font-size:.95rem;margin:16px 0 6px">المصادر: مين رد ومين لأ</h3>' +
+      '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' + rows + '</table>' +
+      '<p class="hint" style="margin-top:8px">النتيجة من المصادر المذكورة فوق، وكل مصدر بيقول لو مش متاح. مفيش أي درجة محلية هنا.</p>';
   }
 
   /* ================= الخدمات الخارجية ================= */
@@ -3736,7 +3720,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       return PGBytes.analyzeFile(bytes, file.name).then(function (base) {
         var p = base.isApk ? PGApk.analyzeApk(bytes, base) : Promise.resolve(null);
         return p.then(function (apk) {
-          var html = '<div id="fileVt"><p class="hint"><span class="spin"></span> بيسأل VirusTotal بالبصمة...</p></div>' +
+          var html = '<div id="fileVerdict"><p class="hint"><span class="spin"></span> بيسأل المصادر...</p></div>' +
             '<dl class="kv">' +
             '<dt>الاسم</dt><dd>' + esc(file.name) + '</dd>' +
             '<dt>الحجم</dt><dd>' + esc(base.size.toLocaleString('en')) + ' بايت</dd>' +
@@ -3759,7 +3743,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
           }
           html += '<details><summary>الروابط والأدوات اللي جوه الملف (' + base.strings.urls.length + ' رابط)</summary><pre class="code">' +
             esc(base.strings.urls.slice(0, 40).join('\n') || 'مفيش') + '</pre></details>';
-          html += PGHash.boxHtml();
+          html += '<div id="fileSources"></div>';
           html += servicesHtml(PGServices.forFile(base.sha256, file.name).concat(base.isApk ? PGServices.forApk(base.sha256) : []), 'فحص خارجي على خدمات معروفة (بتفتح في تاب جديد)');
           html += '<div class="row"><button class="ghost" id="dlFile">تنزيل التقرير</button></div>';
           box.innerHTML = html;
@@ -3768,11 +3752,14 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
           var bb = $('#dlFile');
           if (bb) bb.onclick = function () { download('phoneguard-file.json', lastReport.file); };
 
-          PGAql.vtFile(base.sha256).then(function (res) {
-            var vtEl = $('#fileVt');
-            var v = vtFileVerdict(res);
-            if (vtEl) vtEl.innerHTML = vtFileHtml(res);
-            lastReport.virustotal = (res && res.ok) ? res.data : null;
+          Promise.all([PGAql.vtFile(base.sha256), PGHash.mhr(base.md5 || base.sha1)]).then(function (rr) {
+            var vtRes = rr[0], mhrRes = rr[1];
+            var v = vtFileVerdict(vtRes);
+            var vb = $('#fileVerdict');
+            if (vb) vb.innerHTML = '<div class="verdict ' + v.level + '">' + esc(v.label) + '</div>';
+            var st = $('#fileSources');
+            if (st) st.innerHTML = fileSourcesTable(vtRes, mhrRes);
+            lastReport.virustotal = (vtRes && vtRes.ok) ? vtRes.data : null;
             remember('ملف', file.name, v.level, v.label, '', '#fileResult');
             if (window.PGHistory) { var full = $('#fileResult'); if (full) PGHistory.updateLast(full.innerHTML); }
           });
@@ -3784,56 +3771,48 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   }
 
   function vtFileVerdict(res) {
-    if (!res || !res.ok) return { level: 'maybe', label: 'VirusTotal مردّش' };
+    if (!res || !res.ok) return { level: 'maybe', label: 'مش معروف' };
     var d = res.data || {};
     var v = String(d.verdict || '');
-    if (v === 'خبيث') return { level: 'danger', label: 'خطر — VirusTotal شايف الملف خبيث' };
-    if (v === 'مشبوه') return { level: 'warn', label: 'مشبوه — VirusTotal شايف الملف مشبوه' };
-    if (v === 'نظيف') return { level: 'ok', label: 'المحركات ملقيتش حاجة' };
-    if (v === 'مش معروف' || v === 'unknown') return { level: 'maybe', label: 'الملف مش متفحص قبل كده' };
-    return { level: 'maybe', label: 'VirusTotal: ' + (v || 'مفيش حكم') };
+    if (v === 'خبيث') return { level: 'danger', label: 'خطر' };
+    if (v === 'مشبوه') return { level: 'warn', label: 'مشبوه' };
+    if (v === 'نظيف') return { level: 'ok', label: 'مفيش دليل خطر' };
+    return { level: 'maybe', label: 'مش معروف' };
   }
 
-  function vtFileHtml(res) {
-    var h = '<h3 style="font-size:.95rem;margin:0 0 6px">VirusTotal (بالبصمة)</h3>';
-    if (!res || !res.ok) {
-      h += '<p class="hint">VirusTotal مش متاح دلوقتي: ' + esc((res && res.error) || 'مفيش رد') + '</p>';
-      return h;
+  function fileSourcesTable(vtRes, mhrRes) {
+    var rows = '';
+    var vd = (vtRes && vtRes.ok) ? (vtRes.data || {}) : null;
+    if (!vd) {
+      rows += '<tr class="warn"><th>VirusTotal (بالبصمة)</th><td dir="auto">ما ردّش: ' + esc((vtRes && vtRes.error) || 'مفيش رد') + '</td></tr>';
+    } else {
+      var v = String(vd.verdict || '');
+      var e = vd.engines || {};
+      var t;
+      if (v === 'مش معروف' || v === 'unknown') t = 'البصمة مش معروفة — محدش رفع الملف ده قبل كده (الملف ما اترفعش من هنا)';
+      else if (typeof e.flagged === 'number' && e.total) {
+        t = e.flagged + ' محرك كشفه من ' + e.total;
+        if (vd.last_analysis_date) t += ' — آخر تحليل ' + new Date(vd.last_analysis_date).toLocaleDateString('ar-EG');
+        if (vd.names && vd.names.length) t += ' — أسماء: ' + vd.names.slice(0, 2).join('، ');
+      } else t = v || 'رد من غير أرقام';
+      var cls = (v === 'خبيث' || v === 'مشبوه') ? 'warn' : 'ok';
+      rows += '<tr class="' + cls + '"><th>VirusTotal (بالبصمة)</th><td dir="auto">' + esc(t) + '</td></tr>';
     }
-    var d = res.data || {};
-    var v = String(d.verdict || '');
-    var lv = (v === 'خبيث') ? 'danger' : (v === 'مشبوه') ? 'warn' : (v === 'نظيف') ? 'ok' : 'maybe';
-    h += '<div class="verdict ' + lv + '">' + esc(v || 'مفيش حكم') + '</div>';
-    if (v === 'مش معروف' || v === 'unknown') {
-      h += '<p class="hint" style="margin-top:6px">الملف ده مش موجود في VirusTotal — محدش رفع البصمة دي قبل كده. الملف نفسه ما اترفعش من هنا، والبصمة لوحدها مش دليل على إنه نضيف.</p>';
-      if (d.vt_link) h += '<p class="hint"><a href="' + esc(d.vt_link) + '" target="_blank" rel="noopener">صفحة البصمة على VirusTotal</a></p>';
-      return h;
+    var m = mhrRes;
+    if (!m) {
+      rows += '<tr class="warn"><th>Malware Hash Registry</th><td dir="auto">مفيش رد</td></tr>';
+    } else if (!m.ok) {
+      rows += '<tr class="warn"><th>Malware Hash Registry</th><td dir="auto">ما ردّش: ' + esc(m.error || 'خطأ') + '</td></tr>';
+    } else if (m.known) {
+      rows += '<tr class="warn"><th>Malware Hash Registry</th><td dir="auto">البصمة معروفة كخبيثة — ' +
+        (m.rate === null ? 'نسبة الكشف مش متاحة' : ('كشفها ' + m.rate + ' من 100 محرك')) +
+        (m.lastSeen ? ' — آخر مشاهدة ' + new Date(m.lastSeen).toLocaleDateString('ar-EG') : '') + '</td></tr>';
+    } else {
+      rows += '<tr class="ok"><th>Malware Hash Registry</th><td dir="auto">البصمة مش موجودة في القاعدة (ده مش دليل إن الملف نضيف)</td></tr>';
     }
-    var e = d.engines || {};
-    if (typeof e.flagged === 'number' && typeof e.total === 'number' && e.total) {
-      h += '<p class="hint" style="margin-top:6px">' + e.flagged + ' محرك كشف من ' + e.total +
-        (typeof e.malicious === 'number' ? ' — ' + e.malicious + ' خبيث' : '') +
-        (typeof e.suspicious === 'number' && e.suspicious ? ' · ' + e.suspicious + ' مشبوه' : '') +
-        (typeof e.harmless === 'number' ? ' · ' + e.harmless + ' سليم' : '') +
-        (typeof e.undetected === 'number' ? ' · ' + e.undetected + ' مكشفوش' : '') + '</p>';
-    }
-    var det = d.detections || [];
-    if (det.length) {
-      h += '<ul class="findings">' + det.slice(0, 12).map(function (x) {
-        return '<li class="ai"><b>' + esc(x.engine || '') + ': ' + esc(x.result || '') + '</b><span>' + esc(x.category || '') + '</span></li>';
-      }).join('') + '</ul>' + (det.length > 12 ? '<p class="hint">و' + (det.length - 12) + ' محرك تاني كشفه.</p>' : '');
-    }
-    var meta = [];
-    if (d.last_analysis_date) meta.push('آخر تحليل: ' + new Date(d.last_analysis_date).toLocaleString('ar-EG'));
-    if (d.names && d.names.length) meta.push('أسماء معروفة: ' + d.names.slice(0, 4).join('، '));
-    if (d.cached) meta.push('من كاش البروكسي');
-    if (meta.length) h += '<p class="hint" style="margin-top:6px">' + esc(meta.join(' · ')) + '</p>';
-    if (d.quota && typeof d.quota.daily_used === 'number') {
-      h += '<p class="hint" style="margin-top:4px">حد VirusTotal: ' + d.quota.per_minute + ' طلب في الدقيقة و' + d.quota.daily_limit + ' في اليوم — اتستهلك ' + d.quota.daily_used + ' النهاردة.</p>';
-    }
-    if (d.note) h += '<p class="hint" style="margin-top:4px">' + esc(d.note) + '</p>';
-    if (d.vt_link) h += '<p class="hint" style="margin-top:6px"><a href="' + esc(d.vt_link) + '" target="_blank" rel="noopener">تقرير VirusTotal الكامل</a></p>';
-    return h;
+    return '<h3 style="font-size:.95rem;margin:16px 0 6px">المصادر: مين رد ومين لأ</h3>' +
+      '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' + rows + '</table>' +
+      '<p class="hint" style="margin-top:8px">النتيجة من المصادر المذكورة فوق، وكل مصدر بيقول لو مش متاح. مفيش أي درجة محلية هنا.</p>';
   }
 
   function wireDrop(dropSel, inputSel, handler) {
