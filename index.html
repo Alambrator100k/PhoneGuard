@@ -1014,8 +1014,9 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   function scanHash(hash) { return post('/v1/scan/hash', { hash: String(hash || '') }); }
   function vt(url) { return post('/v1/scan/virustotal', { url: url }); }
   function vtFile(hash) { return post('/v1/scan/virustotal/file', { hash: String(hash || '') }); }
+  function domain(url) { return post('/v1/lookup/domain', { url: url }); }
 
-  root.PGAql = { scan: scan, scanHash: scanHash, vt: vt, vtFile: vtFile, post: post, solve: solve, BASE: BASE };
+  root.PGAql = { scan: scan, scanHash: scanHash, vt: vt, vtFile: vtFile, domain: domain, post: post, solve: solve, BASE: BASE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- services.js ---- */
@@ -3373,6 +3374,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       '<dt>الاسم كامل</dt><dd>' + esc(r.meta.host || '') + '</dd>' +
       '<dt>البروتوكول</dt><dd>' + esc(r.meta.scheme || '') + '</dd></dl>' +
       '<div id="engineSlot"></div>' +
+      '<div id="domainSlot"><p class="hint"><span class="spin"></span> بيجيب بيانات الموقع...</p></div>' +
       servicesHtml(PGServices.forUrl(url, r.meta.host, r.meta.registrable), 'فحص خارجي على خدمات معروفة (بتفتح في تاب جديد)') +
       safeBrowsingBox(url) +
       '<div class="row"><button class="ghost" id="rdapBtn">تفاصيل تسجيل النطاق (RDAP)</button>' +
@@ -3381,6 +3383,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     $('#dlUrl').onclick = function () { download('phoneguard-link.json', lastReport.url); };
     wireSafeBrowsing(url);
     runEngine(url);
+    runDomain(url);
     $('#rdapBtn').onclick = function () {
       var b = $('#rdapBox');
       b.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل سجل النطاقات...</p>';
@@ -3459,6 +3462,86 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (vtTxt === 'قيد التحليل') return { level: 'maybe', label: 'مش معروف — قيد التحليل', why: 'الرابط اتبعت لتحليل VirusTotal، والنتيجة بتظهر بعد دقيقة تقريبًا. ' + tail };
     if (answered.length) return { level: 'ok', label: 'مفيش دليل خطر', why: tail };
     return { level: 'maybe', label: 'مش معروف', why: 'مفيش مصدر ردّ على الرابط ده دلوقتي.' };
+  }
+
+  function na(v) { return (v === null || v === undefined || v === '') ? 'مش متاح' : String(v); }
+
+  function runDomain(url) {
+    var slot = $('#domainSlot');
+    PGAql.domain(url).then(function (res) {
+      if (!slot) return;
+      if (!res || !res.ok) {
+        slot.innerHTML = '<h3 style="font-size:.95rem;margin:16px 0 6px">بيانات الموقع</h3>' +
+          '<p class="hint">بيانات الموقع مش متاحة دلوقتي.</p>';
+        return;
+      }
+      slot.innerHTML = domainHtml(res.data || {});
+      lastReport.domain = res.data;
+    });
+  }
+
+  function ageBlock(a) {
+    a = a || {};
+    return '<dl class="kv" style="margin-top:8px">' +
+      '<dt>عمر النطاق</dt><dd>' + esc(na(a.domain_text)) + '</dd>' +
+      '<dt>عمر الاستضافة (بلوك الـIP)</dt><dd>' + esc(na(a.hosting_text)) + '</dd>' +
+      '<dt>الشهادة فاضلها</dt><dd>' + esc(na(a.cert_text)) + '</dd>' +
+      '</dl>';
+  }
+
+  function domainHtml(d) {
+    var dns = d.dns || {};
+    var who = d.whois || {};
+    var http = d.http || {};
+    var cert = d.cert || {};
+    var place = [na(d.country), na(d.city)].filter(function (x) { return x !== 'مش متاح'; }).join(' — ');
+    var head = '<h3 style="font-size:.95rem;margin:16px 0 6px">بيانات الموقع</h3>' +
+      '<div class="verdict maybe" style="font-size:.9rem">' + esc(na(d.ip)) +
+      (d.ipv6 ? ' · ' + esc(d.ipv6) : '') + '</div>' +
+      ageBlock(d.age) +
+      '<p class="hint" style="margin-top:6px">الاستضافة: ' + esc(na(d.hosting || d.isp || d.org)) +
+      ' · الدولة/المدينة: ' + esc(place || 'مش متاح') +
+      (d.asn ? ' · ASN: ' + esc(String(d.asn)) : '') + '</p>';
+    function row(k, v) { return '<tr><th>' + esc(k) + '</th><td dir="auto">' + esc(na(v)) + '</td></tr>'; }
+    function list(a) { return (a && a.length) ? a.join('، ') : 'مش متاح'; }
+    var t1 = '<table><tr><th>DNS</th><td>القيمة</td></tr>' +
+      row('A', list(dns.a)) + row('AAAA', list(dns.aaaa)) +
+      row('MX', list(dns.mx)) + row('NS', list(dns.ns)) +
+      row('سجلات TXT', (typeof dns.txt_count === 'number' ? dns.txt_count + ' سجل' : 'مش متاح')) +
+      '</table>';
+    var t2 = '<table><tr><th>تسجيل النطاق</th><td>القيمة</td></tr>' +
+      row('المسجّل', who.registrar) +
+      row('تاريخ الإنشاء', who.created ? new Date(who.created).toLocaleDateString('ar-EG') : '') +
+      row('تاريخ الانتهاء', who.expires ? new Date(who.expires).toLocaleDateString('ar-EG') : '') +
+      row('آخر تحديث', who.updated ? new Date(who.updated).toLocaleDateString('ar-EG') : '') +
+      '</table>';
+    var stTxt = '';
+    if (http.status !== undefined && http.status !== null) {
+      stTxt = (http.status === 429 || http.status === 403)
+        ? ('الموقع رفض الطلب الآلي (' + http.status + ')')
+        : ('HTTP ' + http.status);
+    }
+    var t3 = '<table><tr><th>السيرفر والاتصال</th><td>القيمة</td></tr>' +
+      row('حالة الرد', stTxt) +
+      row('السيرفر', http.server) +
+      row('نسخة TLS', http.tls_version) +
+      row('عدد التحويلات', (typeof http.redirects === 'number') ? String(http.redirects) : '') +
+      row('آخر عنوان', http.final_url ? String(http.final_url).slice(0, 90) : '') +
+      '</table>';
+    var t4 = '<p class="hint" style="margin:12px 0 4px">آخر شهادة مسجّلة للدومين في سجلات الشفافية، مش بالضرورة اللي المتصفح شافها.</p>' +
+      '<table><tr><th>شهادة SSL</th><td>القيمة</td></tr>' +
+      row('الجهة المُصدِرة', cert.issuer) +
+      row('صادرة لـ', cert.subject) +
+      row('صالح من', cert.valid_from ? new Date(cert.valid_from).toLocaleDateString('ar-EG') : '') +
+      row('صالح لحد', cert.valid_to ? new Date(cert.valid_to).toLocaleDateString('ar-EG') : '') +
+      '</table>';
+    var srcs = (d.sources || []).map(function (s) {
+      return '<tr class="' + (s.ok ? 'ok' : 'warn') + '"><th>' + esc(s.name || '') + '</th><td dir="auto">' +
+        (s.ok ? ('رد' + (typeof s.ms === 'number' ? ' في ' + s.ms + ' مللي' : '')) : ('ما ردّش' + (s.note ? ': ' + esc(s.note) : ''))) + '</td></tr>';
+    }).join('');
+    var t5 = srcs ? '<table><tr><th>مصدر البيانات</th><td>النتيجة</td></tr>' + srcs + '</table>' : '';
+    return head + t1 + t2 + t3 + t4 + t5 +
+      '<p class="hint" style="margin-top:8px">دي بيانات مسجّلة عن الموقع من مصادر خارجية، مش حكم على أمانه. أي حقل مش متاح بيظهر «مش متاح».</p>';
   }
 
   function srcRow(name, s, okText) {
