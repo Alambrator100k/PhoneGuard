@@ -166,9 +166,9 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
 @keyframes botBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
 @keyframes botPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bot-eye, .bot-dot, .bot-led, .bot.think .expr-think { animation: none; } }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
-.chip-ask { background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-weight: 600; font-size: .85rem; padding: 7px 12px; border-radius: 999px; }
-.chip-ask:hover { border-color: var(--accent); color: var(--accent); }
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; padding: 2px 0 0; transition: opacity .18s ease; }
+.sug { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 600; font-size: .76rem; padding: 4px 9px; border-radius: 999px; cursor: pointer; line-height: 1.5; }
+.sug:hover { border-color: var(--accent); color: var(--accent); }
 .chat { display: flex; flex-direction: column; align-items: stretch; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); max-height: 420px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: auto; }
 .msg { display: block; flex: 0 0 auto; width: 100%; height: max-content; margin: 0 0 10px; }
 .msg:last-child { margin-bottom: 0; }
@@ -296,7 +296,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.6/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.6/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -371,14 +371,14 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
         <circle class="bot-led" cx="78" cy="94" r="3"/>
       </svg>
     </div>
-    <div class="chips">
-      <button class="chip-ask" data-q="اشرحلي فحص الصورة في الموقع وإيه الفرق بين المؤشرات المحلية ومحركات الكشف">اشرحلي فحص الصورة</button>
-      <button class="chip-ask" data-q="حسابي على واتساب اتسرق، أعمل إيه خطوة بخطوة؟">حسابي اتسرق</button>
-      <button class="chip-ask" data-q="وصلتني رسالة فيها لينك مشبوه، أتأكد منها إزاي؟">رسالة مشبوهة</button>
-      <button class="chip-ask" data-q="إيه أوامر أداة تيرمكس وبتعمل إيه؟">أوامر تيرمكس</button>
-    </div>
     <div class="chat" id="assistLog" aria-live="polite">
       <div class="msg bot"><div class="bubble"><p>أهلاً. اسألني عن أي جزء في الموقع، أو احكيلي المشكلة اللي عندك وأنا أمشي معاك خطوة بخطوة.</p></div></div>
+      <div class="suggest" id="assistSuggest">
+        <button class="sug" type="button" data-q="اشرحلي فحص الصورة في الموقع وإيه الفرق بين المؤشرات المحلية ومحركات الكشف">اشرحلي فحص الصورة</button>
+        <button class="sug" type="button" data-q="حسابي على واتساب اتسرق، أعمل إيه خطوة بخطوة؟">حسابي اتسرق</button>
+        <button class="sug" type="button" data-q="وصلتني رسالة فيها لينك مشبوه، أتأكد منها إزاي؟">رسالة مشبوهة</button>
+        <button class="sug" type="button" data-q="إيه أوامر أداة تيرمكس وبتعمل إيه؟">أوامر تيرمكس</button>
+      </div>
     </div>
     <div class="pending" id="assistPending" hidden></div>
     <div class="row chatrow">
@@ -3030,7 +3030,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.6/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
     '- فحص رسالة: أنماط نصية محلية (طلب كود أو OTP، جائزة، استعجال، روابط، جهات اتصال) + تحليل بالذكاء الاصطناعي بيرجّع حكم ودرجة وأسباب وخطوات.',
@@ -3196,7 +3196,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     var fileInput = document.getElementById('assistFile');
     var attachBtn = document.getElementById('assistAttach');
     var face = document.getElementById('botFace');
-    var chips = card.querySelectorAll('.chip-ask');
+    var suggest = document.getElementById('assistSuggest');
     var busy = false;
     var pending = null;   /* { dataUrl, name } */
 
@@ -3245,6 +3245,11 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       busy = true;
       btn.disabled = true;
       input.value = '';
+      if (suggest && suggest.parentNode) {
+        suggest.style.opacity = '0';
+        var sg = suggest; suggest = null;
+        setTimeout(function () { if (sg.parentNode) sg.parentNode.removeChild(sg); }, 180);
+      }
       setMood('think');
       bubble('me', q ? esc(q).replace(/\n/g, '<br>') : '<p>شوف الصورة دي وساعدني</p>', image ? image.dataUrl : null);
       var t = typing();
@@ -3273,8 +3278,12 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value, pending); pending = null; clearThumb(); }
     });
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].onclick = function (e) { send(e.currentTarget.getAttribute('data-q')); };
+    if (suggest) {
+      suggest.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('.sug') : null;
+        if (!b) return;
+        send(b.getAttribute('data-q'));
+      });
     }
 
     function clearThumb() {
@@ -3856,7 +3865,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.6/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
