@@ -203,9 +203,9 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
     <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها. النتيجة مؤشرات إحصائية بدرجة ثقة، مش حكم نهائي على الصورة.</p>
     <p class="hint" style="margin-top:8px">الكشف الحقيقي «مولّدة ولا لأ» بيحصل بمحركات متخصصة على سيرفرنا: Sightengine (موديل genai) وHugging Face (AI-image-detector)، وكل محرك بيرجع نتيجته لوحده والنسبة بتاعته. اللي فوق مؤشرات من بيانات الصورة نفسها، واللي تحت حكم المحركات — والاتنين مؤشرات للمراجعة مش حكم نهائي.</p>
+    <p class="hint" style="margin-top:8px;margin-bottom:8px">الصورة بتتصغّر لـ768px وبتتبعت لسيرفر التحليل، وبعدها لمحركات الكشف. النتيجة دليل للمراجعة مش حكم نهائي.</p>
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
     <div class="row"><button class="ghost" id="imgAiBtn" hidden>افحص بمحركات الكشف</button></div>
-    <p class="hint" style="margin-top:6px">الصورة بتتصغّر لـ768px وبتتبعت لسيرفر التحليل، وبعدها لمحركات الكشف. النتيجة دليل للمراجعة مش حكم نهائي.</p>
     <div class="result" id="imgAiResult"></div>
     <div class="result" id="imgResult"></div>
   </section>
@@ -237,7 +237,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.2/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.2/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.3/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.3/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -3226,13 +3226,17 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     });
   }
 
+  var scanBusy = false;
   function runImgScan() {
     var box = $('#imgAiResult');
     var btn = $('#imgAiBtn');
     if (!currentImageFile) { box.innerHTML = '<p class="hint">اختار صورة الأول.</p>'; return; }
+    if (scanBusy) return;
+    scanBusy = true;
     btn.disabled = true;
     box.innerHTML = '<p class="hint"><span class="spin"></span> بيتم الفحص… الصورة بتتصغّر وبتبعت لمحركات الكشف.</p>';
     PGImgScan.scan(currentImageFile).then(function (r) {
+      scanBusy = false;
       btn.disabled = false;
       if (!r.ok) { box.innerHTML = '<p class="hint" style="color:var(--danger)">' + esc(r.error) + '</p>'; return; }
       var d = r.data || {};
@@ -3296,6 +3300,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     var row = document.createElement('div'); row.className = 'row'; row.appendChild(btn);
     box.appendChild(row);
     remember('رسالة', txt.trim().slice(0, 90), r.level, r.label, r.score, '#msgResult');
+    runMsgAI();   /* خطوة واحدة: نفس الضغطة بتعمل الفحص المحلي والتحليل بالـAI */
   }
 
   /* ================= الصور ================= */
@@ -3368,6 +3373,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
         }
         box.innerHTML = html;
         remember('صورة', file.name, v.level, v.label, sc.score, '#imgResult');
+        runImgScan();   /* خطوة واحدة: اختيار الصورة بيعمل الفحص المحلي وفحص المحركات */
 
         var nm = noiseMap(small.data, small.canvas.width, small.canvas.height);
         nm.className = 'vis';
@@ -3530,7 +3536,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (window.PGHistory) PGHistory.wire();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.2/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.3/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
