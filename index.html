@@ -296,7 +296,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -1012,8 +1012,10 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
 
   function scan(url) { return post('/v1/scan/url', { url: url }); }
   function scanHash(hash) { return post('/v1/scan/hash', { hash: String(hash || '') }); }
+  function vt(url) { return post('/v1/scan/virustotal', { url: url }); }
+  function vtFile(hash) { return post('/v1/scan/virustotal/file', { hash: String(hash || '') }); }
 
-  root.PGAql = { scan: scan, scanHash: scanHash, post: post, solve: solve, BASE: BASE };
+  root.PGAql = { scan: scan, scanHash: scanHash, vt: vt, vtFile: vtFile, post: post, solve: solve, BASE: BASE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- services.js ---- */
@@ -1036,8 +1038,6 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   function forUrl(fullUrl, host, reg) {
     var d = reg || host;
     return [
-      { name: 'VirusTotal', url: 'https://www.virustotal.com/gui/url/' + b64url(fullUrl),
-        what: 'أكبر تجميعة محركات فحص. بيديك كام محرك شايف الرابط خطر واسم العائلة.', mode: 'link' },
       { name: 'URLVoid', url: 'https://www.urlvoid.com/scan/' + enc(d) + '/',
         what: 'سمعة النطاق عند عشرات القوائم السوداء، وكام يوم عمره.', mode: 'link' },
       { name: 'urlquery', url: 'https://urlquery.net/search?q=' + enc(fullUrl),
@@ -1059,8 +1059,6 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   function forFile(sha256, name) {
     var h = sha256 || '';
     return [
-      { name: 'VirusTotal', url: 'https://www.virustotal.com/gui/file/' + h,
-        what: 'نتيجة فحص الملف ده بالبصمة عند عشرات المحركات (لو حد رفعه قبل كده).', mode: 'link' },
       { name: 'MalwareBazaar', url: 'https://bazaar.abuse.ch/sample/' + h + '/',
         what: 'أرشيف عينات البرمجيات الخبيثة — لو البصمة مسجلة هتلاقي العائلة والتفاصيل.', mode: 'link' },
       { name: 'MetaDefender Cloud', url: 'https://metadefender.opswat.com/results/file/' + h,
@@ -2692,7 +2690,8 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
 
   function renderSources(el, d) {
     var sources = (d && d.sources) || {};
-    var rows = Object.keys(sources).map(function (k) {
+    var SKIP = { malwarebazaar: 1, malwarebazaar_recent: 1 };
+    var rows = Object.keys(sources).filter(function (k) { return !SKIP[k]; }).map(function (k) {
       var name = SRC_AR[k] || k;
       var s = sources[k] || {};
       if (k === 'virustotal') {
@@ -2708,8 +2707,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       else txt = 'رد: ' + JSON.stringify(s).slice(0, 120);
       return '<tr class="ok"><th>' + esc(name) + '</th><td dir="auto">' + esc(txt) + '</td></tr>';
     }).join('');
-    return rows ? '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' + rows + '</table>'
-      : '<p class="hint">رد البروكسي مفيهوش مصادر.</p>';
+    return rows ? ('<table><tr><th>المصدر</th><td>النتيجة</td></tr>' + rows + '</table>') : '';
   }
 
   function boxHtml() {
@@ -2729,7 +2727,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     }
     root.PGAql.scanHash(base.sha256).then(function (res) {
       if (!res.ok) {
-        el.innerHTML = '<p class="hint">البروكسي ما ردّش (' + esc(res.error) + '). مفيش أي استنتاج من غياب الرد، والفحص المحلي فوق شغال عادي.</p>';
+        el.innerHTML = '<p class="hint">البروكسي ما ردّش (' + esc(res.error) + '). مفيش أي استنتاج من غياب الرد.</p>';
         return;
       }
       var d = res.data || {};
@@ -2746,10 +2744,9 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       }
       var reasons = d.reasons || [];
       if (reasons.length) {
-        html += '<ul class="findings">' + reasons.map(function (r) {
-          return '<li class="' + (r.weight >= 30 ? 'ai' : 'ai-maybe') + '"><b>' + esc(r.detail || r.id) + '</b>' +
-            '<span>وزن السبب: ' + esc(String(r.weight)) + ' من 100</span></li>';
-        }).join('') + '</ul>';
+        html += '<p class="hint" style="margin-top:6px">' + esc(reasons.map(function (r) {
+          return r.detail || r.id || '';
+        }).filter(function (x) { return x; }).join(' · ')) + '</p>';
       }
       if (d.note) html += '<p class="hint" style="margin-top:8px">' + esc(d.note) + '</p>';
       el.innerHTML = html;
@@ -3030,7 +3027,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
     '- فحص رسالة: أنماط نصية محلية (طلب كود أو OTP، جائزة، استعجال، روابط، جهات اتصال) + تحليل بالذكاء الاصطناعي بيرجّع حكم ودرجة وأسباب وخطوات.',
@@ -3373,81 +3370,136 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (!input) { box.innerHTML = '<p class="hint">اكتب رابط الأول.</p>'; return; }
     var r = PGUrl.analyze(input);
     if (!r.ok) { box.innerHTML = '<p class="hint">' + esc(r.error) + '</p>'; return; }
-    lastReport.url = r;
+    var url = r.meta.url || input;
+    lastReport.url = { url: url, meta: r.meta };
     box.innerHTML =
-      '<div id="verdictSlot">' + verdictBox(r.level, 'التحليل المحلي: ' + r.label, r.score) + '</div>' +
-      '<div id="engineSlot"><p class="hint"><span class="spin"></span> بيسأل المحرك الخارجي (OpenPhish + urlscan + RDAP)...</p></div>' +
+      '<div id="verdictSlot"><p class="hint"><span class="spin"></span> بيسأل محركات الفحص...</p></div>' +
       '<dl class="kv"><dt>النطاق</dt><dd>' + esc(r.meta.registrable || '') + '</dd>' +
       '<dt>الاسم كامل</dt><dd>' + esc(r.meta.host || '') + '</dd>' +
       '<dt>البروتوكول</dt><dd>' + esc(r.meta.scheme || '') + '</dd></dl>' +
-      findingsHtml(r.findings, 'ai-maybe') +
-      servicesHtml(PGServices.forUrl(r.meta.url || raw, r.meta.host, r.meta.registrable), 'فحص خارجي على خدمات معروفة') +
-      safeBrowsingBox(r.meta.url || raw) +
-      '<div class="row"><button class="ghost" id="rdapBtn">فحص عمر النطاق (RDAP)</button>' +
-      '<button class="ghost" id="feedBtn">فحص ضد قائمة التصيّد الحيّة</button>' +
+      '<div id="engineSlot"></div>' +
+      servicesHtml(PGServices.forUrl(url, r.meta.host, r.meta.registrable), 'فحص خارجي على خدمات معروفة (بتفتح في تاب جديد)') +
+      safeBrowsingBox(url) +
+      '<div class="row"><button class="ghost" id="rdapBtn">تفاصيل تسجيل النطاق (RDAP)</button>' +
       '<button class="ghost" id="dlUrl">تنزيل التقرير</button></div>' +
-      '<div id="rdapBox"></div><div id="feedBox"></div>';
-    $('#dlUrl').onclick = function () { download('phoneguard-link.json', r); };
-    wireSafeBrowsing(r.meta.url || raw);
-    runEngine(r, r.meta.url || raw);
+      '<div id="rdapBox"></div>';
+    $('#dlUrl').onclick = function () { download('phoneguard-link.json', lastReport.url); };
+    wireSafeBrowsing(url);
+    runEngine(url);
     $('#rdapBtn').onclick = function () {
       var b = $('#rdapBox');
       b.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل سجل النطاقات...</p>';
       PGUrl.rdapLookup(r.meta.host).then(function (x) {
         if (!x.ok) {
-          b.innerHTML = '<p class="hint">تعذّر الفحص: ' + esc(x.error) + ' (الموقع شغال عادي من غير الخدمة دي)</p>';
+          b.innerHTML = '<p class="hint">تعذّر الفحص: ' + esc(x.error) + ' (السجل مردّش دلوقتي، جرّب تاني).</p>';
           return;
-        }
-        var risk = '';
-        if (x.ageDays !== null) {
-          if (x.ageDays < 60) risk = '<li class="ai"><b>نطاق جديد جدًا (' + x.ageDays + ' يوم)</b><span>النطاقات اللي عمرها شهور قليلة هي الأكثر استخدامًا في حملات التصيّد.</span></li>';
-          else if (x.ageDays < 365) risk = '<li class="ai-maybe"><b>نطاق عمره أقل من سنة (' + x.ageDays + ' يوم)</b><span>يستاهل حذر زيادة.</span></li>';
-          else risk = '<li class="real"><b>نطاق قديم (' + Math.round(x.ageDays / 365) + ' سنة)</b><span>النطاقات القديمة أقل خطرًا بشكل عام.</span></li>';
         }
         b.innerHTML = '<dl class="kv"><dt>تاريخ التسجيل</dt><dd>' + esc(x.created || 'مش متاح') + '</dd>' +
           '<dt>المسجّل</dt><dd>' + esc(x.registrar || 'مش متاح') + '</dd>' +
-          '<dt>العمر</dt><dd>' + (x.ageDays === null ? 'مش متاح' : x.ageDays + ' يوم') + '</dd></dl>' +
-          (risk ? '<ul class="findings">' + risk + '</ul>' : '');
+          '<dt>العمر</dt><dd>' + (x.ageDays === null ? 'مش متاح' : x.ageDays + ' يوم') + '</dd></dl>';
         lastReport.rdap = x;
       });
     };
-    $('#feedBtn').onclick = function () {
-      var b = $('#feedBox');
-      b.innerHTML = '<p class="hint"><span class="spin"></span> بينزّل قائمة التصيّد المنشورة...</p>';
-      PGUrl.loadFeed().then(function (res) {
-        if (!res.ok) {
-          b.innerHTML = '<p class="hint">تعذّر تحميل القائمة (' + esc(res.error) + '). الفحص المحلي اللي فوق شغال عادي.</p>';
-          return;
-        }
-        var hit = PGUrl.feedCheck(r.meta.host);
-        var when = new Date(res.at).toLocaleString('ar-EG');
-        var head = '<p class="hint">القائمة فيها ' + res.count + ' نطاق، آخر تحميل ' + esc(when) +
-          (res.cached ? ' (نسخة محفوظة على جهازك)' : '') + '.</p>';
-        if (hit) {
-          b.innerHTML = head + '<ul class="findings"><li class="ai"><b>النطاق موجود في قائمة تصيّد منشورة</b>' +
-            '<span>' + esc(hit.host) + (hit.exact ? '' : ' (نفس النطاق الرئيسي)') +
-            ' — ده مش تخمين، ده نطاق اتسجل فعليًا في قائمة تصيّد عامة.</span></li></ul>';
-        } else {
-          b.innerHTML = head + '<ul class="findings"><li class="real"><b>النطاق مش في القائمة الحالية</b>' +
-            '<span>القوائم بتتحدث كل دقايق، وغيابه منها مش شهادة أمان — الفحص المحلي اللي فوق هو الأساس.</span></li></ul>';
-        }
-        lastReport.feed = { count: res.count, at: res.at, hit: hit };
-      });
-    };
-    remember('رابط', r.meta.url || raw, r.level, r.label, r.score, '#urlResult');
   }
 
+  /* ================= المحركات الخارجية ================= */
+  function runEngine(url) {
+    var slot = $('#engineSlot');
+    var vs = $('#verdictSlot');
+    if (vs) vs.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل VirusTotal وباقي المحركات...</p>';
+    Promise.all([PGAql.vt(url), PGAql.scan(url)]).then(function (all) {
+      var vtRes = all[0], engRes = all[1];
+      var vt = vtRes && vtRes.ok ? vtRes.data : null;
+      var eng = engRes && engRes.ok ? engRes.data : null;
+      var v = engineVerdict(vt, eng, vtRes, engRes);
+      if (vs) {
+        vs.innerHTML = '<div class="verdict ' + v.level + '">' + esc(v.label) + '</div>' +
+          '<p class="hint" style="margin-top:6px">' + esc(v.why) + '</p>';
+      }
+      if (slot) slot.innerHTML = vtHtml(vt, vtRes) + othersHtml(eng, engRes);
+      lastReport.engines = { virustotal: vt, others: eng && eng.sources };
+      if (window.PGHistory) { var full = $('#urlResult'); if (full) PGHistory.updateLast(full.innerHTML); }
+      remember('رابط', url, v.level, v.label, '', '#urlResult');
+    });
+  }
 
+  var VT_LEVEL = { 'خبيث': 'danger', 'مشبوه': 'warn', 'نظيف': 'ok', 'قيد التحليل': 'maybe', 'مش قادر أحكم': 'maybe', 'مش متاح': 'maybe' };
 
+  function engineVerdict(vt, eng, vtRes, engRes) {
+    var src = (eng && eng.sources) || {};
+    var others = [], danger = [], warn = [];
+    if (src.openphish && src.openphish.ok) {
+      others.push('OpenPhish');
+      if (src.openphish.hit) danger.push('OpenPhish: الرابط في قائمة تصيّد منشورة');
+    }
+    if (src.urlscan && src.urlscan.ok) {
+      others.push('urlscan.io');
+      if ((src.urlscan.malicious || 0) > 0) danger.push('urlscan.io: ' + src.urlscan.malicious + ' فحص سابق مسجل كخبيث');
+    }
+    if (src.rdap && src.rdap.ok && typeof src.rdap.ageDays === 'number') {
+      others.push('RDAP');
+      if (src.rdap.ageDays < 60) warn.push('RDAP: النطاق عمره ' + src.rdap.ageDays + ' يوم بس');
+      else if (src.rdap.ageDays < 365) warn.push('RDAP: النطاق عمره أقل من سنة (' + src.rdap.ageDays + ' يوم)');
+    }
+    var tail = others.length ? ('محركات تانية ردّت: ' + others.join('، ') + '.') : 'محركات تانية مردّتش.';
+    var vtxt = vt ? String(vt.verdict || '') : '';
+    var e = vt && vt.engines ? vt.engines : null;
+    var vtLine = e && typeof e.flagged === 'number'
+      ? ('VirusTotal: ' + e.flagged + ' محرك كشف من ' + (e.total || 0) + '.')
+      : '';
+    if (danger.length) return { level: 'danger', label: 'خطر — محرك فحص شايف الرابط خطر', why: danger.concat(warn).join(' · ') + ' ' + vtLine + ' ' + tail };
+    if (vt && vtxt === 'خبيث') return { level: 'danger', label: 'خطر — VirusTotal شايفه خبيث', why: vtLine + ' ' + tail };
+    if (vt && vtxt === 'مشبوه') return { level: 'warn', label: 'مشبوه — VirusTotal شايفه مشبوه', why: vtLine + ' ' + (warn.length ? warn.join(' · ') + '. ' : '') + tail };
+    if (warn.length) return { level: 'warn', label: 'مشبوه — خد بالك', why: warn.join(' · ') + '. ' + vtLine + ' ' + tail };
+    if (vt && vtxt === 'نظيف') return { level: 'ok', label: 'المحركات اللي ردّت ملقيتش حاجة', why: vtLine + ' ' + tail + ' الغياب مش شهادة أمان.' };
+    var whyNot = vt ? (vt.note || ('VirusTotal: ' + (vtxt || 'مردّش'))) : ((vtRes && vtRes.error) || 'VirusTotal مردّش');
+    if (vt && vtxt === 'قيد التحليل') return { level: 'maybe', label: 'الرابط اتبعت للتحليل', why: whyNot + ' جرّب تاني بعد دقيقة.' };
+    return { level: 'maybe', label: 'مفيش حكم دلوقتي', why: whyNot + '. ' + tail };
+  }
 
-  /* ================= دمج المحرك الخارجي ================= */
-  var ENGINE_LEVEL = { low_risk: 'ok', suspicious: 'warn', medium_risk: 'warn', high_risk: 'danger', malicious: 'danger' };
-  var ENGINE_AR = { low_risk: 'مفيش دليل خطر', suspicious: 'مشبوه', medium_risk: 'مشبوه', high_risk: 'خطر', malicious: 'خطر' };
+  function vtHtml(vt, vtRes) {
+    var h = '<h3 style="font-size:.95rem;margin:16px 0 6px">VirusTotal</h3>';
+    if (!vt) {
+      var msg = (vtRes && vtRes.error) ? vtRes.error : 'مردّش';
+      h += '<p class="hint">VirusTotal مش متاح دلوقتي: ' + esc(msg) + '</p>';
+      return h;
+    }
+    var e = vt.engines || {};
+    var lv = VT_LEVEL[String(vt.verdict || '')] || 'maybe';
+    h += '<div class="verdict ' + lv + '">' + esc(vt.verdict || 'مش قادر أحكم') + '</div>';
+    if (typeof e.flagged === 'number' && typeof e.total === 'number' && e.total) {
+      h += '<p class="hint" style="margin-top:6px">' + e.flagged + ' محرك كشف من ' + e.total +
+        (typeof e.malicious === 'number' ? ' — ' + e.malicious + ' خبيث' : '') +
+        (typeof e.suspicious === 'number' && e.suspicious ? ' · ' + e.suspicious + ' مشبوه' : '') +
+        (typeof e.harmless === 'number' ? ' · ' + e.harmless + ' سليم' : '') +
+        (typeof e.undetected === 'number' ? ' · ' + e.undetected + ' مكشفوش' : '') + '</p>';
+    }
+    var det = vt.detections || [];
+    if (det.length) {
+      h += '<ul class="findings">' + det.slice(0, 12).map(function (x) {
+        return '<li class="ai"><b>' + esc(x.engine || '') + ': ' + esc(x.result || '') + '</b>' +
+          '<span>' + esc(x.category || '') + '</span></li>';
+      }).join('') + '</ul>' + (det.length > 12 ? '<p class="hint">و' + (det.length - 12) + ' محرك تاني كشفه.</p>' : '');
+    }
+    var meta = [];
+    if (vt.last_analysis_date) meta.push('آخر تحليل: ' + new Date(vt.last_analysis_date).toLocaleString('ar-EG'));
+    if (vt.final_url && vt.final_url !== vt.url) meta.push('بيوصل لـ: ' + vt.final_url);
+    if (vt.cached) meta.push('من كاش البروكسي');
+    if (meta.length) h += '<p class="hint" style="margin-top:6px">' + esc(meta.join(' · ')) + '</p>';
+    if (vt.quota && typeof vt.quota.daily_used === 'number') {
+      h += '<p class="hint" style="margin-top:4px">حد VirusTotal: ' + vt.quota.per_minute + ' طلب في الدقيقة و' +
+        vt.quota.daily_limit + ' في اليوم — اتستهلك ' + vt.quota.daily_used + ' النهاردة.</p>';
+    }
+    if (vt.note) h += '<p class="hint" style="margin-top:4px">' + esc(vt.note) + '</p>';
+    if (vt.vt_link) h += '<p class="hint" style="margin-top:6px"><a href="' + esc(vt.vt_link) +
+      '" target="_blank" rel="noopener">تقرير VirusTotal الكامل</a></p>';
+    return h;
+  }
 
   function srcRow(name, s, okText) {
     if (!s) return '<tr><th>' + esc(name) + '</th><td dir="auto">مش موجود في الرد</td></tr>';
     if (s.ok === false) {
-      var why = (s.configured === false) ? 'المصدر مش متفعّل على البروكسي (مفيش مفتاح)'
+      var why = (s.configured === false) ? 'المحرك مش متفعّل على البروكسي'
         : (s.keyed === false ? 'اشتغل من غير مفتاح: ' + (s.error || 'نتيجة محدودة') : ('ما ردّش: ' + (s.error || 'خطأ')));
       return '<tr class="warn"><th>' + esc(name) + '</th><td dir="auto">' + esc(why) + '</td></tr>';
     }
@@ -3455,110 +3507,30 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     return '<tr class="ok"><th>' + esc(name) + '</th><td dir="auto">' + esc(okText(s) + extra) + '</td></tr>';
   }
 
-  function engineHtml(d) {
-    var reasons = (d.reasons || []);
-    var sources = d.sources || {};
-    var html = '<h3 style="font-size:.95rem;margin:16px 0 6px">أسباب الحكم من المحرك</h3>';
-    if (reasons.length) {
-      html += '<ul class="findings">' + reasons.map(function (r) {
-        return '<li class="' + (r.weight >= 30 ? 'ai' : 'ai-maybe') + '"><b>' + esc(r.detail || r.id) + '</b>' +
-          '<span>وزن السبب: ' + esc(String(r.weight)) + ' من 100</span></li>';
-      }).join('') + '</ul>';
-    } else {
-      html += '<p class="hint">المحرك مالوش أسباب مسجلة للرابط ده.</p>';
+  function othersHtml(eng, engRes) {
+    if (!eng) {
+      return '<h3 style="font-size:.95rem;margin:16px 0 6px">محركات تانية</h3>' +
+        '<p class="hint">مردّتش: ' + esc((engRes && engRes.error) || 'مفيش رد') + '</p>';
     }
-    html += '<h3 style="font-size:.95rem;margin:16px 0 6px">المصادر: مين ردّ ومين لأ</h3>';
-    html += '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' +
-      srcRow('VirusTotal (بالمفتاح)', sources.virustotal, function (s) {
-        var st = s.stats || (s.attributes && s.attributes.last_analysis_stats) || {};
-        var mal = (typeof st.malicious === 'number') ? st.malicious : s.malicious;
-        var tot = (typeof st.total === 'number') ? st.total
-          : (st.harmless !== undefined ? (st.malicious || 0) + (st.suspicious || 0) + (st.harmless || 0) + (st.undetected || 0) : null);
-        if (typeof mal === 'number') {
-          return mal + ' محرك قال خبيث' + (tot ? ' من ' + tot : '') +
-            (s.positives && s.positives.length ? ' — ' + s.positives.slice(0, 4).join('، ') : '');
-        }
-        if (s.found === false) return 'مالوش سجل عند فيروس توتال (محدش رفع البصمة دي قبل كده)';
-        return 'رد من غير أرقام محركات';
-      }) +
+    var sources = eng.sources || {};
+    return '<h3 style="font-size:.95rem;margin:16px 0 6px">محركات تانية</h3>' +
+      '<table><tr><th>المحرك</th><td>النتيجة</td></tr>' +
       srcRow('OpenPhish (قائمة تصيّد)', sources.openphish, function (s) {
         return (s.entries || 0) + ' نطاق في القائمة — ' + (s.hit ? 'الرابط موجود فيها' : 'مفيش تطابق');
       }) +
       srcRow('urlscan.io', sources.urlscan, function (s) {
-        var n = (s.scansReturned || 0);
-        if (!n) return 'مفيش فحوصات مسجلة للدومين في urlscan';
-        var tot = s.totalMatches;
-        var totTxt = (typeof tot === 'number' && tot > 0)
-          ? (' من أصل ' + tot.toLocaleString('en') + (s.totalMatchesCapped ? '+ (سقف urlscan)' : '')) : '';
+        var n = (s.scanned || s.scansReturned || 0);
+        if (!n) return 'مفيش فحوصات مسجلة للنطاق';
         var bad = (s.malicious || 0);
-        var badTxt = bad ? (bad + ' خبيثة من اللي رجع') : 'مفيش خبيثة في اللي رجع';
-        var when = s.newestScan ? (' — آخر فحص ' + new Date(s.newestScan).toLocaleString('ar-EG')) : '';
-        return 'أحدث ' + n + ' فحص' + totTxt + ' — ' + badTxt + when;
+        return 'أحدث ' + n + ' فحص — ' + (bad ? (bad + ' خبيثة') : 'مفيش خبيثة في اللي رجع') +
+          (s.lastScan ? ' — آخر فحص ' + new Date(s.lastScan).toLocaleString('ar-EG') : '');
       }) +
-      srcRow('RDAP (عمر النطاق)', sources.rdap, function (s) {
+      srcRow('RDAP (تسجيل النطاق)', sources.rdap, function (s) {
         return (s.domain || '') + ' — مسجل من ' + (s.registered ? new Date(s.registered).toLocaleDateString('ar-EG') : '؟') +
           (typeof s.ageDays === 'number' ? ' — عمره ' + s.ageDays + ' يوم' : '');
       }) +
-      '</table>';
-    if (d.note) html += '<p class="hint" style="margin-top:8px">' + esc(d.note) + '</p>';
-    return html;
-  }
-
-  function brandSelfReason(local, eng) {
-    var reasons = (eng && eng.reasons) || [];
-    if (!reasons.length) return false;
-    var allBrand = reasons.every(function (r) { return /brand|typo|impersonat/i.test(r.id || ''); });
-    if (!allBrand) return false;
-    var reg = (local.meta && local.meta.registrable) || '';
-    var host = (local.meta && local.meta.host) || '';
-    var brands = (window.PGUrl && window.PGUrl.BRANDS) || [];
-    return brands.some(function (b) { return b[1] === reg || b[1] === host; });
-  }
-
-  function combinedVerdict(local, eng) {
-    var order = { ok: 0, warn: 1, danger: 2 };
-    var selfFalse = (eng && (eng.verdict === 'suspicious' || eng.verdict === 'danger'))
-      ? brandSelfReason(local, eng) : false;
-    var lv = local.level, el = eng ? (selfFalse ? 'ok' : (ENGINE_LEVEL[eng.verdict] || 'warn')) : 'ok';
-    var worst = order[lv] >= order[el] ? lv : el;
-    var who = [];
-    if (eng && selfFalse) {
-      who.push('المحرك الخارجي: ' + (ENGINE_AR[eng.verdict] || eng.verdict) + ' (' + (eng.score || 0) + '/100) — ' +
-        'لكن الإنذار كان «تقليد علامة» على نطاق هو نفسه النطاق الرسمي للعلامة، فاتشال من الحكم');
-    } else if (eng) {
-      who.push('المحرك الخارجي: ' + (ENGINE_AR[eng.verdict] || eng.verdict) + ' (' + (eng.score || 0) + '/100)');
-    }
-    who.push('التحليل المحلي: ' + local.label + ' (' + local.score + '/100)');
-    var label;
-    if (worst === 'danger') label = 'خطر — فيه دليل واضح';
-    else if (worst === 'warn') label = 'مشبوه — محتاج تدقيق';
-    else label = 'مفيش دليل خطر في اللي اتراجع (مش شهادة أمان)';
-    return '<div class="verdict ' + worst + '">' + esc(label) + '</div>' +
-      '<p class="hint" style="margin-top:6px">' + esc(who.join(' · ')) + '</p>';
-  }
-
-  function runEngine(local, url) {
-    var slot = $('#engineSlot');
-    if (!slot) return;
-    PGAql.scan(url).then(function (res) {
-      if (!res.ok) {
-        slot.innerHTML = '<p class="hint">المحرك الخارجي ما ردّش (' + esc(res.error) + '). ' +
-          'التحليل المحلي تحت شغال عادي، ولينكات الخدمات تحت متاحة.</p>';
-        return;
-      }
-      var d = res.data;
-      slot.innerHTML = engineHtml(d);
-      var v = $('#verdictSlot');
-      if (v) {
-        try { v.innerHTML = combinedVerdict(local, d); }
-        catch (e) { v.innerHTML = verdictBox(local.level, 'التحليل المحلي: ' + local.label, local.score); }
-      }
-      if (window.PGHistory) {
-        var full = $('#urlResult');
-        if (full) PGHistory.updateLast(full.innerHTML);
-      }
-      lastReport.engine = d;
-    });
+      '</table>' +
+      '<p class="hint" style="margin-top:8px">مفيش أي درجة محلية في الكارت — الحكم من ردود المحركات بس، والغياب مش شهادة أمان.</p>';
   }
 
   /* ================= الخدمات الخارجية ================= */
@@ -3764,15 +3736,8 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       return PGBytes.analyzeFile(bytes, file.name).then(function (base) {
         var p = base.isApk ? PGApk.analyzeApk(bytes, base) : Promise.resolve(null);
         return p.then(function (apk) {
-          var deep = null;
-          try {
-            var zip = null;
-            if (base.isZip && window.PGApk && PGApk.readZip) {
-              try { zip = PGApk.readZip(bytes); } catch (e1) { zip = null; }
-            }
-            deep = PGBytes.deepCheck(bytes, base, zip);
-          } catch (e2) { deep = null; }
-          var html = '<dl class="kv">' +
+          var html = '<div id="fileVt"><p class="hint"><span class="spin"></span> بيسأل VirusTotal بالبصمة...</p></div>' +
+            '<dl class="kv">' +
             '<dt>الاسم</dt><dd>' + esc(file.name) + '</dd>' +
             '<dt>الحجم</dt><dd>' + esc(base.size.toLocaleString('en')) + ' بايت</dd>' +
             '<dt>النوع الحقيقي</dt><dd>' + esc(base.typeDesc) + '</dd>' +
@@ -3781,49 +3746,94 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
             '<dt>MD5</dt><dd>' + esc(base.md5 || '') + '</dd>' +
             '<dt>الإنتروبيا</dt><dd>' + base.entropy.toFixed(2) + ' / 8</dd>' +
             '</dl>';
-          if (deep && deep.findings.length) {
-            html += '<h3 style="font-size:.95rem;margin:16px 0 6px">فحص محتوى الملف</h3>';
-            html += findingsHtml(deep.findings.map(function (f) {
-              return { title: f.title, detail: f.detail, verdict: f.weight >= 20 ? 'ai' : 'ai-maybe' };
-            }), 'ai-maybe');
-          }
           if (apk && apk.manifest) {
             var m = apk.manifest;
-            html += '<h3 style="font-size:.95rem;margin:16px 0 0">تحليل APK</h3><dl class="kv">' +
+            html += '<h3 style="font-size:.95rem;margin:16px 0 0">بيانات الـAPK</h3><dl class="kv">' +
               '<dt>اسم الحزمة</dt><dd>' + esc(m.package || '؟') + '</dd>' +
               '<dt>الإصدار</dt><dd>' + esc(m.versionName || '؟') + ' (' + esc(m.versionCode || '؟') + ')</dd>' +
               '<dt>أقل إصدار</dt><dd>' + esc(m.minSdk || '؟') + ' / المستهدف ' + esc(m.targetSdk || '؟') + '</dd>' +
-              '<dt>التوقيع</dt><dd>' + (apk.signing.v2 ? 'v2/v3 ' : '') + (apk.signing.v1 ? 'v1' : '') + (apk.signing.v1 || apk.signing.v2 ? '' : 'مفيش توقيع!') + '</dd>' +
+              '<dt>التوقيع</dt><dd>' + (apk.signing.v2 ? 'v2/v3 ' : '') + (apk.signing.v1 ? 'v1' : '') + (apk.signing.v1 || apk.signing.v2 ? '' : 'مفيش توقيع') + '</dd>' +
               '<dt>المكوّنات</dt><dd>أنشطة ' + m.components.activities + '، خدمات ' + m.components.services + '، مستقبلات ' + m.components.receivers + '</dd>' +
               '<dt>الصلاحيات</dt><dd>' + (m.permissions.length ? esc(m.permissions.map(function (x) { return x.replace('android.permission.', ''); }).join('، ')) : 'مفيش') + '</dd>' +
               '</dl>';
-            html += findingsHtml(apk.score.findings, 'ai-maybe');
-            html += '<p class="hint">درجة الخطر: ' + apk.score.score + '/100 — دي قراءة ساكنة للكود والصلاحيات، مش تشغيل للتطبيق.</p>';
           }
           html += '<details><summary>الروابط والأدوات اللي جوه الملف (' + base.strings.urls.length + ' رابط)</summary><pre class="code">' +
             esc(base.strings.urls.slice(0, 40).join('\n') || 'مفيش') + '</pre></details>';
-          if (base.strings.hits.length) {
-            html += '<ul class="findings">' + base.strings.hits.slice(0, 12).map(function (h) {
-              return '<li class="ai-maybe"><b>' + esc(h.token) + '</b><span>' + esc(h.why) + '</span></li>';
-            }).join('') + '</ul>';
-          }
           html += PGHash.boxHtml();
-          html += servicesHtml(PGServices.forFile(base.sha256, file.name).concat(base.isApk ? PGServices.forApk(base.sha256) : []), 'فحص خارجي بالبصمة');
-          html += '<div class="row"><a href="https://www.virustotal.com/gui/file/' + encodeURIComponent(base.sha256 || '') +
-            '" target="_blank" rel="noopener"><button class="ghost">افحص البصمة على VirusTotal</button></a>' +
-            '<button class="ghost" id="dlFile">تنزيل التقرير</button></div>';
+          html += servicesHtml(PGServices.forFile(base.sha256, file.name).concat(base.isApk ? PGServices.forApk(base.sha256) : []), 'فحص خارجي على خدمات معروفة (بتفتح في تاب جديد)');
+          html += '<div class="row"><button class="ghost" id="dlFile">تنزيل التقرير</button></div>';
           box.innerHTML = html;
           PGHash.run($('#hashBox'), base);
-          var hlevel = (apk && apk.score && apk.score.score >= 40) ? 'warn' : (base.isApk ? 'warn' : 'ok');
-          remember('ملف', file.name, hlevel, base.isApk ? 'APK — قراءة ساكنة' : 'ملف', null, '#fileResult');
           lastReport.file = { base: base, apk: apk };
-          var b = $('#dlFile');
-          if (b) b.onclick = function () { download('phoneguard-file.json', lastReport.file); };
+          var bb = $('#dlFile');
+          if (bb) bb.onclick = function () { download('phoneguard-file.json', lastReport.file); };
+
+          PGAql.vtFile(base.sha256).then(function (res) {
+            var vtEl = $('#fileVt');
+            var v = vtFileVerdict(res);
+            if (vtEl) vtEl.innerHTML = vtFileHtml(res);
+            lastReport.virustotal = (res && res.ok) ? res.data : null;
+            remember('ملف', file.name, v.level, v.label, '', '#fileResult');
+            if (window.PGHistory) { var full = $('#fileResult'); if (full) PGHistory.updateLast(full.innerHTML); }
+          });
         });
       });
     }).catch(function (e) {
       box.innerHTML = '<p class="hint">تعذّر تحليل الملف: ' + esc(e && e.message) + '</p>';
     });
+  }
+
+  function vtFileVerdict(res) {
+    if (!res || !res.ok) return { level: 'maybe', label: 'VirusTotal مردّش' };
+    var d = res.data || {};
+    var v = String(d.verdict || '');
+    if (v === 'خبيث') return { level: 'danger', label: 'خطر — VirusTotal شايف الملف خبيث' };
+    if (v === 'مشبوه') return { level: 'warn', label: 'مشبوه — VirusTotal شايف الملف مشبوه' };
+    if (v === 'نظيف') return { level: 'ok', label: 'المحركات ملقيتش حاجة' };
+    if (v === 'مش معروف' || v === 'unknown') return { level: 'maybe', label: 'الملف مش متفحص قبل كده' };
+    return { level: 'maybe', label: 'VirusTotal: ' + (v || 'مفيش حكم') };
+  }
+
+  function vtFileHtml(res) {
+    var h = '<h3 style="font-size:.95rem;margin:0 0 6px">VirusTotal (بالبصمة)</h3>';
+    if (!res || !res.ok) {
+      h += '<p class="hint">VirusTotal مش متاح دلوقتي: ' + esc((res && res.error) || 'مفيش رد') + '</p>';
+      return h;
+    }
+    var d = res.data || {};
+    var v = String(d.verdict || '');
+    var lv = (v === 'خبيث') ? 'danger' : (v === 'مشبوه') ? 'warn' : (v === 'نظيف') ? 'ok' : 'maybe';
+    h += '<div class="verdict ' + lv + '">' + esc(v || 'مفيش حكم') + '</div>';
+    if (v === 'مش معروف' || v === 'unknown') {
+      h += '<p class="hint" style="margin-top:6px">الملف ده مش موجود في VirusTotal — محدش رفع البصمة دي قبل كده. الملف نفسه ما اترفعش من هنا، والبصمة لوحدها مش دليل على إنه نضيف.</p>';
+      if (d.vt_link) h += '<p class="hint"><a href="' + esc(d.vt_link) + '" target="_blank" rel="noopener">صفحة البصمة على VirusTotal</a></p>';
+      return h;
+    }
+    var e = d.engines || {};
+    if (typeof e.flagged === 'number' && typeof e.total === 'number' && e.total) {
+      h += '<p class="hint" style="margin-top:6px">' + e.flagged + ' محرك كشف من ' + e.total +
+        (typeof e.malicious === 'number' ? ' — ' + e.malicious + ' خبيث' : '') +
+        (typeof e.suspicious === 'number' && e.suspicious ? ' · ' + e.suspicious + ' مشبوه' : '') +
+        (typeof e.harmless === 'number' ? ' · ' + e.harmless + ' سليم' : '') +
+        (typeof e.undetected === 'number' ? ' · ' + e.undetected + ' مكشفوش' : '') + '</p>';
+    }
+    var det = d.detections || [];
+    if (det.length) {
+      h += '<ul class="findings">' + det.slice(0, 12).map(function (x) {
+        return '<li class="ai"><b>' + esc(x.engine || '') + ': ' + esc(x.result || '') + '</b><span>' + esc(x.category || '') + '</span></li>';
+      }).join('') + '</ul>' + (det.length > 12 ? '<p class="hint">و' + (det.length - 12) + ' محرك تاني كشفه.</p>' : '');
+    }
+    var meta = [];
+    if (d.last_analysis_date) meta.push('آخر تحليل: ' + new Date(d.last_analysis_date).toLocaleString('ar-EG'));
+    if (d.names && d.names.length) meta.push('أسماء معروفة: ' + d.names.slice(0, 4).join('، '));
+    if (d.cached) meta.push('من كاش البروكسي');
+    if (meta.length) h += '<p class="hint" style="margin-top:6px">' + esc(meta.join(' · ')) + '</p>';
+    if (d.quota && typeof d.quota.daily_used === 'number') {
+      h += '<p class="hint" style="margin-top:4px">حد VirusTotal: ' + d.quota.per_minute + ' طلب في الدقيقة و' + d.quota.daily_limit + ' في اليوم — اتستهلك ' + d.quota.daily_used + ' النهاردة.</p>';
+    }
+    if (d.note) h += '<p class="hint" style="margin-top:4px">' + esc(d.note) + '</p>';
+    if (d.vt_link) h += '<p class="hint" style="margin-top:6px"><a href="' + esc(d.vt_link) + '" target="_blank" rel="noopener">تقرير VirusTotal الكامل</a></p>';
+    return h;
   }
 
   function wireDrop(dropSel, inputSel, handler) {
@@ -3865,7 +3875,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.7/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
