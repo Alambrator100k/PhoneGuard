@@ -2018,8 +2018,11 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       a = (a + oa) | 0; b = (b + ob) | 0; c = (c + oc) | 0; d = (d + od) | 0;
     }
     return [a, b, c, d].map(function (n) {
-      var s = (n >>> 0).toString(16);
-      while (s.length < 8) s = '0' + s;
+      var s = '';
+      for (var k = 0; k < 4; k++) {
+        var byte = (n >>> (k * 8)) & 0xff;
+        s += (byte < 16 ? '0' : '') + byte.toString(16);
+      }
       return s;
     }).join('');
   }
