@@ -75,6 +75,11 @@ button[disabled] { opacity: .55; cursor: default; }
 .verdict.danger { border-color: var(--danger); color: var(--danger); }
 .verdict.warn { border-color: var(--warn); color: var(--warn); }
 .verdict.ok { border-color: var(--ok); color: var(--ok); }
+table tr.ok th, table tr.warn th, table tr.maybe th, table tr.neutral th { border-right: 3px solid transparent; padding-right: 8px; }
+table tr.ok th { border-right-color: var(--ok); color: var(--ok); }
+table tr.warn th { border-right-color: var(--warn); color: var(--warn); }
+table tr.maybe th { border-right-color: var(--warn); color: var(--warn); opacity: .8; }
+table tr.neutral th { border-right-color: var(--line); opacity: .75; }
 .verdict.maybe { border-color: var(--warn); color: var(--warn); }
 .verdict.real { border-color: var(--ok); color: var(--ok); }
 .verdict.ai { border-color: var(--danger); color: var(--danger); }
@@ -3885,9 +3890,10 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       total = (typeof e.total === 'number') ? e.total : null;
     }
     var why = (flagged !== null && total) ? ('المحركات: ' + flagged + ' من ' + total + ' كشفوه.') : '';
-    if (/خبيث|malicious/i.test(vtVerdict)) return { level: 'danger', label: 'خطر', why: why };
-    if (/مشبوه|suspicious/i.test(vtVerdict)) return { level: 'warn', label: 'مشبوه', why: why };
-    if (/نظيف|clean|harmless/i.test(vtVerdict)) return { level: 'ok', label: 'مفيش دليل خطر', why: why };
+    var all = String(d.verdict || '') + ' ' + vtVerdict;
+    if (/خبيث|malicious/i.test(all)) return { level: 'danger', label: 'خطر', why: why };
+    if (/مشبوه|suspicious/i.test(all)) return { level: 'warn', label: 'مشبوه', why: why };
+    if (/نظيف|clean|harmless/i.test(all)) return { level: 'ok', label: 'مفيش دليل خطر', why: why };
     if (flagged !== null && flagged >= 3) return { level: 'danger', label: 'خطر', why: why };
     if (flagged !== null && flagged > 0) return { level: 'warn', label: 'مشبوه', why: why };
     if (flagged === 0) return { level: 'ok', label: 'مفيش دليل خطر', why: why };
@@ -3903,13 +3909,24 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     'malwarebazaar': 'MalwareBazaar'
   };
 
+  function srcRowClass(v) {
+    if (/خبيث|malicious/i.test(v)) return 'warn';
+    if (/مشبوه|suspicious/i.test(v)) return 'maybe';
+    if (/نظيف|clean|harmless/i.test(v)) return 'ok';
+    return 'neutral';
+  }
+
   function fileSourcesFrom(d) {
     var rows = (d.sources || []).map(function (s) {
-      var cls = s.ok === false ? 'warn' : (/خبيث|malicious/i.test(String(s.verdict || '')) ? 'warn' : 'ok');
+      var cls = s.ok === false ? 'neutral' : srcRowClass(String(s.verdict || ''));
       var txt;
       if (s.ok === false) txt = 'ما ردّش' + (s.note ? ': ' + s.note : '');
       else {
         txt = String(s.detail || s.verdict || 'رد');
+        var vv = String(s.verdict || '');
+        var hasAr = /[\u0600-\u06FF]/.test(txt);
+        if (vv && !hasAr) txt = vv + (txt ? ' (' + txt + ')' : '');
+        else if (vv && txt.indexOf(vv) < 0) txt += ' — ' + vv;
         if (s.note) txt += ' — ' + s.note;
         if (typeof s.ms === 'number') txt += ' (' + s.ms + ' مللي)';
       }
