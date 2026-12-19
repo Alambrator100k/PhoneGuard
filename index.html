@@ -3926,9 +3926,14 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       if (s.ok === false) txt = 'ما ردّش' + (s.note ? ': ' + s.note : '');
       else {
         txt = String(s.detail || s.verdict || 'رد');
+        txt = txt.replace(/منطقة\s*Red/i, 'منطقة حمراء')
+                 .replace(/منطقة\s*Green/i, 'منطقة خضراء')
+                 .replace(/\bMalware\b/g, 'برمجية خبيثة')
+                 .replace(/\bClean\b/g, 'نظيف')
+                 .replace(/\bSuspicious\b/g, 'مشبوه');
         var vv = String(s.verdict || '');
         var hasAr = /[\u0600-\u06FF]/.test(txt);
-        if (vv && !hasAr) txt = vv + (txt ? ' (' + txt + ')' : '');
+        if (vv && !hasAr) txt = vv;
         else if (vv && txt.indexOf(vv) < 0) txt += ' — ' + vv;
         if (s.note) txt += ' — ' + s.note;
         if (typeof s.ms === 'number') txt += ' (' + s.ms + ' مللي)';
