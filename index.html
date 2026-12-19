@@ -216,6 +216,28 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
 .pending-txt { font-size: .82rem; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .bot.think .expr-think, .bot.happy { animation: none; } }
 
+/* فحص الموقع */
+table tr.bad th { border-right: 3px solid var(--danger); color: var(--danger); padding-right: 8px; }
+td .fix { display: block; margin-top: 4px; font-size: .8rem; color: var(--muted); line-height: 1.6; }
+label.own { display: flex; align-items: flex-start; gap: 8px; font-size: .85rem; color: var(--muted); margin: 10px 0 2px; line-height: 1.6; }
+label.own input { margin-top: 3px; accent-color: var(--accent); }
+.tag { display: inline-block; font-size: .72rem; color: var(--ok); border: 1px solid var(--line); border-radius: 8px; padding: 1px 6px; margin-right: 6px; }
+#siteResult table th, #siteResult table td { overflow-wrap: anywhere; word-break: break-word; }
+
+/* فحص الموقع */
+.fnd { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; background: var(--card); }
+.fnd-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .9rem; color: var(--ink); }
+.sev { font-size: .7rem; border: 1px solid currentColor; border-radius: 8px; padding: 1px 7px; white-space: nowrap; }
+.sev.bad { color: var(--danger); } .sev.warn { color: var(--warn); }
+.sev.maybe { color: var(--warn); opacity: .85; } .sev.neutral { color: var(--muted); }
+.fnd-w { margin: 7px 0 0; font-size: .85rem; color: var(--ink); line-height: 1.75; }
+.fnd-i { margin: 6px 0 0; font-size: .82rem; color: var(--muted); line-height: 1.75; }
+.fnd-i span { color: var(--ink); }
+.fx { margin: 9px 0 0; }
+.fx span { display: block; font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+.fx code { display: block; direction: ltr; text-align: left; font-size: .74rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+.ref { display: inline-block; margin-top: 8px; font-size: .78rem; color: var(--accent-2); }
+
 </style>
 </head>
 <body>
@@ -263,6 +285,17 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="result" id="urlResult"></div>
   </section>
 
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm-1 14-3.5-3.5L9 11l2 2 4.5-4.5L17 10l-6 6z"/></svg> فحص موقع: ثغرات وإعدادات أمان</h2>
+    <p class="hint">يفحص موقع أو دومين من برّه: هيدرز الحماية (CSP وHSTS وغيرهما)، الشهادة وTLS، التحويلات، المسارات المكشوفة مثل <b>/.git/config</b> و<b>/.env</b>، الكوكيز وCORS، DNS وSPF وDMARC وDKIM وDNSSEC، البورتات المفتوحة، وبصمة التقنية — وكل ملاحظة جنبها إزاي تتصلح.</p>
+    <p class="hint" style="margin-top:8px"><b>اقرأ ده قبل ما تشغّل:</b> فحص موقع مش بتاعك من غير إذن مكتوب مخالف للقانون. الفحص بيبعت طلبات حقيقية للموقع، وبيتسجل في اللوج بتاعه. افحص موقعك أو موقع مسموح لك بيه بس.</p>
+    <textarea id="siteInput" placeholder="https://example.com" spellcheck="false"></textarea>
+    <label class="own"><input type="checkbox" id="siteOwn"> أؤكد إني مالك الموقع ده أو عندي إذن بفحصه</label>
+    <div class="row"><button id="siteBtn">افحص الموقع</button></div>
+    <div class="result" id="siteResult"></div>
+  </section>
+
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
     <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها. النتيجة مؤشرات إحصائية بدرجة ثقة، مش حكم نهائي على الصورة.</p>
@@ -301,7 +334,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.9/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.9/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -324,7 +357,15 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     <div class="cmd"><code>guard dir ~/storage/downloads</code><button class="ghost cpy" data-c="guard dir ~/storage/downloads">نسخ</button><span>فحص مجلد كامل</span></div>
     <div class="cmd"><code>guard url https://example.com/login</code><button class="ghost cpy" data-c="guard url https://example.com/login">نسخ</button><span>فحص رابط: تصيّد، عمر النطاق، مصادر خارجية</span></div>
 
-    <h3 class="grp">٧) النتايج والتحديث</h3>
+    <h3 class="grp">٧) موقع بتاعك (فحص ثغرات وإعدادات)</h3>
+    <div class="cmd"><code>guard site https://example.com --i-own</code><button class="ghost cpy" data-c="guard site https://example.com --i-own">نسخ</button><span>فحص كامل: هيدرز، شهادة، DNS، مسارات مكشوفة، بورتات، محتوى — ودرجة /100</span></div>
+    <div class="cmd"><code>guard headers https://example.com</code><button class="ghost cpy" data-c="guard headers https://example.com">نسخ</button><span>هيدرز الحماية وCORS والكوكيز</span></div>
+    <div class="cmd"><code>guard dns example.com</code><button class="ghost cpy" data-c="guard dns example.com">نسخ</button><span>DNS وSPF وDMARC وDKIM وDNSSEC وCAA</span></div>
+    <div class="cmd"><code>guard cert example.com</code><button class="ghost cpy" data-c="guard cert example.com">نسخ</button><span>الشهادة وتواريخها وإصدارات TLS المدعومة</span></div>
+    <div class="cmd"><code>guard ports example.com</code><button class="ghost cpy" data-c="guard ports example.com">نسخ</button><span>البورتات المفتوحة (nmap لو متثبت، وإلا فحص TCP مباشر)</span></div>
+    <p class="hint" style="margin-top:8px">الأمر ده بيبعت طلبات حقيقية للموقع. استخدمه على موقعك أو موقع عندك إذن بفحصه — فحص مواقع الناس من غير إذن مخالف للقانون.</p>
+
+    <h3 class="grp">٨) النتايج والتحديث</h3>
     <div class="cmd"><code>guard report</code><button class="ghost cpy" data-c="guard report">نسخ</button><span>يعرض آخر فحص تاني (بيتحفظ تلقائيًا)</span></div>
     <div class="cmd"><code>guard report 3</code><button class="ghost cpy" data-c="guard report 3">نسخ</button><span>يفتح الفحص رقم ٣ من المحفوظين</span></div>
     <div class="cmd"><code>guard history</code><button class="ghost cpy" data-c="guard history">نسخ</button><span>آخر ٢٠ فحص محفوظين بالتاريخ</span></div>
@@ -3009,6 +3050,1205 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
   root.PGImgScan = { scan: scan, MAXSIDE: MAXSIDE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ---- siteaudit.js ---- */
+/* PhoneGuard — فحص موقع: ثغرات وإعدادات أمان.
+   كل قيمة هنا مقيسة بطلب حقيقي. اللي مش مقيس بيظهر «غير متاح»، ومفيش تخمين. */
+(function (root) {
+  'use strict';
+
+  var AQL = root.PGAql;
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function $(sel) { return document.querySelector(sel); }
+  function na(v) { return (v === null || v === undefined || v === '') ? 'غير متاح' : String(v); }
+  function cut(s, n) { s = String(s === null || s === undefined ? '' : s); return s.length > n ? s.slice(0, n) + '…' : s; }
+  function arDate(d) {
+    if (!d) return 'غير متاح';
+    var t = new Date(d);
+    if (isNaN(t.getTime())) return 'غير متاح';
+    return t.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  /* ---------- طلبات بوقت محدود ---------- */
+  function fetchT(url, opts, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 12000);
+    var o = Object.assign({}, opts || {});
+    if (ctl) o.signal = ctl.signal;
+    return fetch(url, o).then(function (r) { clearTimeout(t); return r; },
+      function (e) { clearTimeout(t); throw e; });
+  }
+  function timed(fn) {
+    var t0 = Date.now();
+    return Promise.resolve().then(fn).then(function (v) {
+      return { ok: true, data: v, ms: Date.now() - t0 };
+    }, function (e) {
+      return { ok: false, error: (e && e.message) ? e.message : 'ما ردّش', ms: Date.now() - t0 };
+    });
+  }
+
+  /* ---------- DNS عبر DoH ---------- */
+  function doh(name, type) {
+    var u = 'https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(name) + '&type=' + type;
+    return fetchT(u, { headers: { accept: 'application/dns-json' }, cache: 'no-store' }, 9000)
+      .then(function (r) { if (!r.ok) throw new Error('DoH ' + r.status); return r.json(); })
+      .then(function (j) {
+        var ans = (j && j.Answer) || [];
+        return {
+          status: j ? j.Status : null,
+          ad: !!(j && j.AD),
+          records: ans.map(function (a) {
+            var d = String(a.data === undefined || a.data === null ? '' : a.data);
+            if (d.length > 1 && d.charAt(0) === '"' && d.charAt(d.length - 1) === '"') d = d.slice(1, -1);
+            return d;
+          })
+        };
+      });
+  }
+  function recs(r) { return (r && r.ok && r.data && r.data.records) || []; }
+
+  /* ---------- هيدرز من وسيط خارجي (خطة بديلة لو سيرفرنا وقع) ---------- */
+  function headerText(host) {
+    var u = 'https://api.hackertarget.com/httpheaders/?q=' + encodeURIComponent(host);
+    return fetchT(u, { cache: 'no-store' }, 20000).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (t) {
+      if (t.indexOf(':') < 0) throw new Error(cut(t, 60));
+      return t;
+    });
+  }
+  function parseHeaderText(text) {
+    var blocks = String(text).split(/\r?\n\r?\n/).filter(function (b) { return /^HTTP\//.test(b.trim()); });
+    var block = blocks.length ? blocks[blocks.length - 1] : String(text);
+    var lines = block.split(/\r?\n/);
+    var status = null;
+    var m = /^HTTP\/[\d.]+\s+(\d{3})/.exec(lines[0] || '');
+    if (m) status = Number(m[1]);
+    var headers = {};
+    for (var i = 1; i < lines.length; i++) {
+      var line = lines[i];
+      if (!line || line.indexOf(':') < 0) continue;
+      var k = line.slice(0, line.indexOf(':')).trim().toLowerCase();
+      var v = line.slice(line.indexOf(':') + 1).trim();
+      if (!k) continue;
+      headers[k] = headers[k] ? (headers[k] + ', ' + v) : v;
+    }
+    return { status: status, headers: headers };
+  }
+
+  /* ---------- جمع البيانات ---------- */
+  function audit(target) {
+    var t0 = Date.now();
+    var host = target.host;
+    var q = {};
+    q.srv = timed(function () {
+      return AQL.post('/v1/audit/site', { url: target.url }).then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'ما ردّش');
+        return r.data;
+      });
+    });
+    q.dom = timed(function () {
+      return AQL.domain(target.url).then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'ما ردّش');
+        return r.data;
+      });
+    });
+    q.rep = timed(function () {
+      return AQL.scan(target.url).then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'ما ردّش');
+        return r.data;
+      });
+    });
+    ['A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'CAA', 'DS'].forEach(function (ty) {
+      q[ty] = timed(function () { return doh(host, ty); });
+    });
+    q.dmarc = timed(function () { return doh('_dmarc.' + host, 'TXT'); });
+    q.dkim = Promise.all(['default', 'google', 'selector1', 's1', 'k1'].map(function (sel) {
+      return timed(function () { return doh(sel + '._domainkey.' + host, 'TXT'); });
+    })).then(function (list) {
+      var out = {};
+      ['default', 'google', 'selector1', 's1', 'k1'].forEach(function (sel, i) { out[sel] = list[i]; });
+      return { ok: true, data: out };
+    });
+    q.crt = timed(function () {
+      return fetchT('https://crt.sh/?q=' + encodeURIComponent(host) + '&output=json&exclude=expired', { cache: 'no-store' }, 16000)
+        .then(function (r) { if (!r.ok) throw new Error('crt.sh ' + r.status); return r.text(); })
+        .then(function (t) {
+          var arr = JSON.parse(t);
+          if (!Array.isArray(arr)) throw new Error('رد غير مفهوم');
+          var names = {}, newest = null;
+          arr.forEach(function (c) {
+            var nb = Date.parse(c.not_after || '');
+            if (!newest || nb > Date.parse(newest.not_after || '')) newest = c;
+            String(c.name_value || '').split('\n').forEach(function (n) { if (n) names[n.trim()] = 1; });
+          });
+          var list = Object.keys(names);
+          return { count: list.length, names: list, newest: newest };
+        });
+    });
+
+    var order = ['srv', 'dom', 'rep', 'A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'CAA', 'DS', 'dmarc', 'dkim', 'crt'];
+    return Promise.all(order.map(function (k) { return q[k]; })).then(function (vals) {
+      var p = {};
+      order.forEach(function (k, i) { p[k] = vals[i]; });
+      var ip = recs(p.A).filter(function (x) { return /^\d+\.\d+\.\d+\.\d+$/.test(x); })[0] || (p.dom.ok && p.dom.data && p.dom.data.ip) || null;
+      p.ip = ip;
+      var idb = ip ? timed(function () {
+        return fetchT('https://internetdb.shodan.io/' + encodeURIComponent(ip), { cache: 'no-store' }, 14000)
+          .then(function (r) {
+            if (r.status === 404) return { ports: [], vulns: [], tags: [], known: false };
+            if (!r.ok) throw new Error('Shodan ' + r.status);
+            return r.json();
+          });
+      }) : Promise.resolve({ ok: false, error: 'مفيش عنوان IP' });
+      return idb.then(function (r) {
+        p.idb = r;
+        var srv = p.srv.ok ? p.srv.data : null;
+        if (srv && srv.headers && Object.keys(srv.headers).length) {
+          p.headers = srv.headers; p.headerFrom = 'server';
+          return null;
+        }
+        return timed(function () { return headerText(target.url); }).then(function (h) {
+          if (h.ok) {
+            var parsed = parseHeaderText(h.data);
+            p.headers = parsed.headers; p.htStatus = parsed.status; p.headerFrom = 'hackertarget';
+          } else {
+            p.headers = null; p.headerFrom = 'none'; p.htError = h.error;
+          }
+          return null;
+        });
+      }).then(function () {
+        return build(target, p, Date.now() - t0);
+      });
+    });
+  }
+
+  /* ---------- نموذج الملاحظات ---------- */
+  var SEV = {
+    critical: { w: 45, label: 'حرجة', cls: 'bad' },
+    high: { w: 25, label: 'عالية', cls: 'bad' },
+    medium: { w: 12, label: 'متوسطة', cls: 'warn' },
+    low: { w: 5, label: 'منخفضة', cls: 'maybe' },
+    info: { w: 0, label: 'معلومة', cls: 'neutral' }
+  };
+  var MDN = 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/';
+  var OWASP = 'https://cheatsheetseries.owasp.org/cheatsheets/';
+
+  function F(list, sev, title, what, impact, fix, ref) {
+    list.push({ sev: sev, title: title, what: what, impact: impact, fix: fix || '', ref: ref || null });
+  }
+  function OK(list, title, what) { list.push({ sev: 'ok', title: title, what: what }); }
+  function NA(list, title, why) { list.push({ sev: 'na', title: title, what: why }); }
+
+  function parseCsp(v) {
+    var out = {};
+    String(v || '').split(';').forEach(function (d) {
+      d = d.trim();
+      if (!d) return;
+      var p = d.split(/\s+/);
+      out[p[0].toLowerCase()] = p.slice(1);
+    });
+    return out;
+  }
+
+  /* ---------- أ) هيدرز الأمان ---------- */
+  function secHeaders(p) {
+    var h = p.headers || {};
+    var list = [];
+    var csp = h['content-security-policy'] || '';
+    var xfo = h['x-frame-options'] || '';
+    var hsts = h['strict-transport-security'] || '';
+    var cspMap = parseCsp(csp);
+
+    if (!csp) {
+      F(list, 'high', 'مفيش Content-Security-Policy',
+        'السيرفر مش بيبعت سياسة تحدد منين الصفحة تقدر تحمّل سكربت وصورة وإطار.',
+        'أي كود محقون (XSS) أو سكربت جاي من موقع تاني بيشتغل عند الزائر بصلاحيات صفحتك — يقرا الكوكيز ويبعت بيانات المستخدم لمكان تاني.',
+        "Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+        { t: 'MDN — CSP', u: MDN + 'Content-Security-Policy' });
+    } else {
+      var dirs = Object.keys(cspMap);
+      var script = cspMap['script-src'] || cspMap['default-src'] || [];
+      var def = cspMap['default-src'] || [];
+      if (script.indexOf("'unsafe-inline'") >= 0) {
+        F(list, 'high', "CSP فيها 'unsafe-inline' في السكربت",
+          'السياسة موجودة بس بتسمح بسكربت مكتوب جوه الصفحة نفسها.',
+          "ده بيلغي أهم فايدة في CSP: أي حقن HTML يقدر يحط <script> ويشتغل.",
+          "شيل 'unsafe-inline' واستخدم nonce أو hash: script-src 'self' 'nonce-<عشوائي-لكل-صفحة>'",
+          { t: 'OWASP — CSP', u: OWASP + 'Content_Security_Policy_Cheat_Sheet' });
+      }
+      if (script.indexOf("'unsafe-eval'") >= 0) {
+        F(list, 'medium', "CSP فيها 'unsafe-eval'",
+          'بتسمح بدوال بتنفيذ نص ككود زي eval() وnew Function().',
+          'لو حصل حقن، المهاجم يقدر ينفذ كود من نص — وده بيسهّل الهجوم.',
+          "شيل 'unsafe-eval'، ولو محتاجها لمكتبة قديمة حدّث المكتبة.",
+          { t: 'MDN — CSP script-src', u: MDN + 'Content-Security-Policy/script-src' });
+      }
+      if (def.indexOf('*') >= 0 || script.indexOf('*') >= 0) {
+        F(list, 'medium', 'CSP فيها * (أي مصدر)',
+          'السياسة بتسمح بتحميل الموارد من أي نطاق على النت.',
+          'ده بيخلي السياسة شكلية: سكربت من أي سيرفر مخترق يشتغل عندك.',
+          "بدل * حدد النطاقات اللي بتستخدمها فعلًا.",
+          { t: 'MDN — CSP', u: MDN + 'Content-Security-Policy' });
+      }
+      if (!cspMap['default-src']) {
+        F(list, 'medium', 'CSP من غير default-src',
+          'مفيش سياسة افتراضية بتحكم أي نوع مورد مش مذكور.',
+          'الموارد اللي مش محددة (زي font-src أو connect-src) بتبقى مفتوحة.',
+          "ضيف default-src 'self' كأساس، وبعدها استثني اللي محتاجه.",
+          { t: 'MDN — CSP', u: MDN + 'Content-Security-Policy' });
+      }
+      if (!cspMap['object-src'] && !cspMap['default-src']) {
+        F(list, 'low', 'CSP من غير object-src',
+          'مفيش منع لـ<object> و<embed> القديمة.',
+          'الملفات المضمنة القديمة بتفتح طرق تنفيذ كود قديمة.',
+          "object-src 'none'",
+          { t: 'OWASP — CSP', u: OWASP + 'Content_Security_Policy_Cheat_Sheet' });
+      }
+      if (dirs.length) OK(list, 'CSP موجودة', cut(csp, 90));
+    }
+
+    if (!hsts) {
+      F(list, 'high', 'مفيش HSTS',
+        'السيرفر مش بيجبر المتصفح يستخدم HTTPS في الزيارات الجاية.',
+        'أول زيارة بتبقى على http ممكن تتخطف (SSL stripping)، والمتصفح مش هيفتكر إن الموقع HTTPS.',
+        'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload',
+        { t: 'MDN — HSTS', u: MDN + 'Strict-Transport-Security' });
+    } else {
+      var mx = /max-age\s*=\s*(\d+)/i.exec(hsts);
+      var secs = mx ? Number(mx[1]) : 0;
+      if (secs < 15552000) {
+        F(list, 'medium', 'مدة HSTS قصيرة',
+          'المدة الحالية ' + Math.floor(secs / 86400) + ' يوم.',
+          'لو المدة قصيرة، الحماية بتخلص بسرعة والمتصفح بيرجع يسمح بـhttp.',
+          'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload',
+          { t: 'MDN — HSTS', u: MDN + 'Strict-Transport-Security' });
+      } else if (!/includeSubDomains/i.test(hsts)) {
+        F(list, 'low', 'HSTS من غير includeSubDomains',
+          'الحماية على النطاق ده بس، مش على النطاقات الفرعية.',
+          'نطاق فرعي على http بيفضل قابل للتخطف وبيستخدم نفس الكوكيز.',
+          'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload',
+          { t: 'MDN — HSTS', u: MDN + 'Strict-Transport-Security' });
+      } else if (!/preload/i.test(hsts)) {
+        F(list, 'info', 'HSTS من غير preload',
+          'الموقع مش في قائمة preload بتاعة المتصفحات.',
+          'أول زيارة من جهاز جديد لسه ممكن تتعرض لتخطف قبل ما HSTS يتسجل.',
+          'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload',
+          { t: 'HSTS Preload', u: 'https://hstspreload.org/' });
+      } else {
+        OK(list, 'HSTS مظبوط', cut(hsts, 70));
+      }
+    }
+
+    if (!xfo && !cspMap['frame-ancestors']) {
+      F(list, 'medium', 'الصفحة ممكن تتأطر في موقع تاني (clickjacking)',
+        'مفيش X-Frame-Options ولا frame-ancestors في CSP.',
+        'موقع تاني يحط صفحتك في إطار شفاف فوق أزراره، والزائر يضغط وهو فاكر إنه في موقعك.',
+        "X-Frame-Options: DENY  (أو)  Content-Security-Policy: frame-ancestors 'none'",
+        { t: 'OWASP — Clickjacking', u: OWASP + 'Clickjacking_Defense_Cheat_Sheet' });
+    } else if (xfo || cspMap['frame-ancestors']) {
+      OK(list, 'منع التأطير موجود', xfo || ('frame-ancestors ' + (cspMap['frame-ancestors'] || []).join(' ')));
+    }
+
+    if (!h['x-content-type-options']) {
+      F(list, 'low', 'مفيش X-Content-Type-Options: nosniff',
+        'المتصفح بيحدد نوع الملف بنفسه بدل ما يثق في Content-Type.',
+        'ملف مرفوع (صورة مثلًا) ممكن المتصفح يفسّره كسكربت في بعض الحالات.',
+        'X-Content-Type-Options: nosniff',
+        { t: 'MDN — nosniff', u: MDN + 'X-Content-Type-Options' });
+    } else OK(list, 'nosniff موجود', h['x-content-type-options']);
+
+    if (!h['referrer-policy']) {
+      F(list, 'low', 'مفيش Referrer-Policy',
+        'المتصفح بيبعت عنوان الصفحة كاملة في هيدر Referer للمواقع التانية.',
+        'لو العنوان فيه توكن أو معرّف، بيتسرب للموقع اللي جاي منه اللينك.',
+        'Referrer-Policy: strict-origin-when-cross-origin',
+        { t: 'MDN — Referrer-Policy', u: MDN + 'Referrer-Policy' });
+    } else OK(list, 'Referrer-Policy موجود', h['referrer-policy']);
+
+    if (!h['permissions-policy']) {
+      F(list, 'low', 'مفيش Permissions-Policy',
+        'مفيش تحكم في الصلاحيات الحساسة (كاميرا، مايك، موقع، إشعارات).',
+        'أي سكربت محقون أو إطار خارجي يقدر يطلب الصلاحيات دي.',
+        'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()',
+        { t: 'MDN — Permissions-Policy', u: MDN + 'Permissions-Policy' });
+    } else OK(list, 'Permissions-Policy موجود', h['permissions-policy']);
+
+    if (!h['cross-origin-opener-policy']) {
+      F(list, 'low', 'مفيش Cross-Origin-Opener-Policy (COOP)',
+        'الصفحة مش بتعزل نافذتها عن النوافذ اللي بيفتحها موقع تاني.',
+        'هجمات زي Spectre وتسريب عبر window.opener بتبقى أسهل.',
+        'Cross-Origin-Opener-Policy: same-origin',
+        { t: 'MDN — COOP', u: MDN + 'Cross-Origin-Opener-Policy' });
+    } else OK(list, 'COOP موجود', h['cross-origin-opener-policy']);
+
+    if (!h['cross-origin-embedder-policy']) {
+      F(list, 'info', 'مفيش Cross-Origin-Embedder-Policy (COEP)',
+        'مش شرط أساسي، بس بيقفل تحميل موارد من نطاقات تانية من غير إذن.',
+        'بدونه ميزات حساسة زي SharedArrayBuffer بتفضل مقفولة.',
+        'Cross-Origin-Embedder-Policy: require-corp',
+        { t: 'MDN — COEP', u: MDN + 'Cross-Origin-Embedder-Policy' });
+    }
+    if (!h['cross-origin-resource-policy']) {
+      F(list, 'info', 'مفيش Cross-Origin-Resource-Policy (CORP)',
+        'ملفاتك (صور/سكربتات) ممكن تتحمّل وتتضمّن من مواقع تانية.',
+        'ده بيسمح بهجمات زي XS-Leaks في بعض الحالات.',
+        'Cross-Origin-Resource-Policy: same-origin',
+        { t: 'MDN — CORP', u: MDN + 'Cross-Origin-Resource-Policy' });
+    }
+
+    var leaks = [];
+    if (h['server'] && /\d+\.\d+/.test(h['server'])) leaks.push('Server: ' + h['server']);
+    if (h['x-powered-by']) leaks.push('X-Powered-By: ' + h['x-powered-by']);
+    if (h['x-aspnet-version']) leaks.push('X-AspNet-Version: ' + h['x-aspnet-version']);
+    if (h['x-aspnetmvc-version']) leaks.push('X-AspNetMvc-Version: ' + h['x-aspnetmvc-version']);
+    if (leaks.length) {
+      F(list, 'low', 'السيرفر بيكشف نسخته',
+        'الرد فيه: ' + leaks.join(' · '),
+        'رقم النسخة بيدل المهاجم على ثغرة معروفة في نفس الإصدار بدل ما يخمّن.',
+        'شيل الهيدرز دي من إعدادات السيرفر (ServerTokens Prod / expose_php Off / removeServerHeader).',
+        { t: 'OWASP — Fingerprinting', u: OWASP + 'Fingerprint_Web_Server' });
+    } else if (h['server']) {
+      OK(list, 'السيرفر مش بيكشف نسخته', h['server']);
+    }
+
+    if (!p.headers) NA(list, 'هيدرز الحماية', 'مفيش رد من السيرفر ولا من الوسيط — البند مش مقاس');
+    return { id: 'headers', title: 'هيدرز الأمان', weight: 20, findings: list };
+  }
+
+  /* ---------- ب) TLS والشهادة ---------- */
+  function secTls(p, target) {
+    var list = [];
+    var dom = p.dom.ok ? p.dom.data : null;
+    var cert = (dom && dom.cert) || null;
+    var srv = p.srv.ok ? p.srv.data : null;
+    var tls = (srv && srv.tls) || null;
+
+    if (cert && cert.valid_to) {
+      var left = Math.round((Date.parse(cert.valid_to) - Date.now()) / 86400000);
+      if (isNaN(left)) {
+        NA(list, 'تاريخ انتهاء الشهادة', 'تاريخ غير مفهوم في الرد');
+      } else if (left < 0) {
+        F(list, 'critical', 'شهادة الموقع منتهية',
+          'الشهادة خلصت من ' + Math.abs(left) + ' يوم (' + arDate(cert.valid_to) + ').',
+          'المتصفح بيمنع الزائر أو بيحذّره تحذير أحمر، والبيانات مش مضمونة.',
+          'جدّد الشهادة على طول وفعّل التجديد التلقائي (Let\u2019s Encrypt أو شهادة مزوّد الاستضافة).',
+          { t: 'MDN — شهادات TLS', u: 'https://developer.mozilla.org/en-US/docs/Web/Security/Certificate_Transparency' });
+      } else if (left < 15) {
+        F(list, 'high', 'الشهادة قربت تنتهي',
+          'فاضل ' + left + ' يوم (' + arDate(cert.valid_to) + ').',
+          'لو ما اتجددتش في الوقت، الموقع بيقف للزوار بتحذير أمان.',
+          'جدّدها دلوقتي أو فعّل التجديد التلقائي.',
+          null);
+      } else if (left < 30) {
+        F(list, 'medium', 'الشهادة فاضل لها أقل من شهر',
+          'فاضل ' + left + ' يوم (' + arDate(cert.valid_to) + ').',
+          'التجديد اليدوي بينسى، والنتيجة وقفة للموقع.',
+          'فعّل التجديد التلقائي لو مش مفعّل.',
+          null);
+      } else {
+        OK(list, 'الشهادة سارية', 'فاضل ' + left + ' يوم (' + arDate(cert.valid_to) + ')');
+      }
+      if (cert.issuer) OK(list, 'جهة الإصدار', cut(cert.issuer, 90));
+    } else {
+      NA(list, 'الشهادة', 'بيانات الشهادة مش متاحة من المصادر اللي ردّت');
+    }
+
+    if (tls && tls.version) {
+      var vn = parseFloat(String(tls.version).replace(/[^\d.]/g, '')) || 0;
+      if (vn && vn < 1.2) {
+        F(list, 'critical', 'نسخة TLS قديمة',
+          'السيرفر بيقبل ' + tls.version + '.',
+          'TLS 1.0 و1.1 مكسورين، والاتصال ممكن يتفك تشفيره.',
+          'اقفل TLS 1.0 و1.1 من إعدادات السيرفر وخلي 1.2 و1.3 بس.',
+          { t: 'OWASP — TLS', u: OWASP + 'Transport_Layer_Security_Cheat_Sheet' });
+      } else OK(list, 'نسخة TLS', tls.version + (tls.cipher ? ' · ' + tls.cipher : ''));
+    } else {
+      NA(list, 'إصدارات TLS والشيفرة', 'محتاجة اتصال TLS خام — مش متاحة من المتصفح ولا من البروكسي. متاحة في أداة الترمكس: guard cert');
+    }
+
+    var c = p.crt.ok ? p.crt.data : null;
+    if (c && c.newest) {
+      var sans = String(c.newest.name_value || '').split('\n').filter(Boolean);
+      OK(list, 'الأسماء في الشهادة (SAN)', sans.length + ' اسم: ' + cut(sans.slice(0, 4).join('، '), 70));
+      OK(list, 'سجلات الشفافية (crt.sh)', c.count + ' اسم مسجّل — آخر شهادة تنتهي ' + arDate(c.newest.not_after));
+    } else {
+      NA(list, 'سجلات الشفافية (crt.sh)', 'crt.sh ما ردّش في الوقت المحدد');
+    }
+    return { id: 'tls', title: 'TLS والشهادة', weight: 12, findings: list };
+  }
+
+  /* ---------- ج) DNS والبريد ---------- */
+  function secDns(p, target) {
+    var list = [];
+    var A = recs(p.A), AAAA = recs(p.AAAA), CNAME = recs(p.CNAME), MX = recs(p.MX), NS = recs(p.NS);
+    var TXT = recs(p.TXT), CAA = recs(p.CAA), DS = recs(p.DS);
+    var host = target.host;
+    var mail = MX.filter(function (m) { return m && m !== '0 .' && m !== '0 . '; }).length > 0;
+
+    if (!A.length) {
+      F(list, 'high', 'مفيش سجل A',
+        'النطاق مش بيشاور على عنوان IPv4.',
+        'الموقع مش هيفتح من الشبكات اللي مش بتدعم IPv6، والزوار بيشوفوا خطأ.',
+        'ضيف سجل A عند مسجل النطاق يشاور على عنوان السيرفر.',
+        { t: 'MDN — DNS', u: 'https://developer.mozilla.org/en-US/docs/Glossary/DNS' });
+    } else {
+      OK(list, 'سجلات A', A.join('، '));
+    }
+    if (AAAA.length) OK(list, 'سجلات AAAA', cut(AAAA.join('، '), 60));
+    if (CNAME.length) OK(list, 'CNAME', cut(CNAME.join('، '), 60));
+    if (NS.length) OK(list, 'خوادم الأسماء (NS)', cut(NS.join('، '), 60));
+
+    var spfRecs = TXT.filter(function (t) { return /^v=spf1/i.test(t); });
+    if (spfRecs.length > 1) {
+      F(list, 'medium', 'أكتر من سجل SPF',
+        'فيه ' + spfRecs.length + ' سجل SPF على نفس النطاق.',
+        'وجود أكتر من واحد بيلغي بعضهم، ومزودي البريد بيرفضوا الرسائل أو ما بيصدقوهاش.',
+        'سيب سجل SPF واحد بس وضمّ الـincludes كلها جواه.',
+        { t: 'OWASP — SPF', u: 'https://dmarc.org/overview/' });
+    }
+    if (!spfRecs.length) {
+      if (mail) {
+        F(list, 'medium', 'مفيش سجل SPF',
+          'النطاق بيستخدم بريد (فيه MX) بس مفيش SPF.',
+          'أي حد يقدر يبعت بريد باسم نطاقك، والرسائل بتوصل بسهولة أكبر.',
+          'TXT @ "v=spf1 include:<مزود بريدك> -all"',
+          { t: 'OWASP — SPF', u: 'https://dmarc.org/overview/' });
+      } else {
+        OK(list, 'SPF', 'مفيش بريد على النطاق، فمش لازم');
+      }
+    } else {
+      var spf = spfRecs[0];
+      if (/[+]all/i.test(spf)) {
+        F(list, 'critical', 'SPF بيسمح بأي سيرفر يبعت باسمك',
+          'السجل فيه +all: ' + cut(spf, 80),
+          'ده معناه إن أي حد على النت مسموح له يبعت بريد باسم نطاقك — أسوأ إعداد ممكن.',
+          'TXT @ "v=spf1 include:<مزود بريدك> -all"',
+          null);
+      } else if (!/-all\s*$/i.test(spf)) {
+        F(list, 'low', 'SPF مش منتهي بـ-all',
+          'السجل: ' + cut(spf, 80),
+          'بدون -all، السيرفرات التانية بتبقى ~neutral وممكن بريدها يعدي.',
+          'TXT @ "v=spf1 include:<مزود بريدك> -all"',
+          null);
+      } else OK(list, 'SPF', cut(spf, 80));
+    }
+
+    var dm = recs(p.dmarc).filter(function (t) { return /^v=DMARC1/i.test(t); })[0] || '';
+    if (!dm) {
+      if (mail) {
+        F(list, 'medium', 'مفيش سجل DMARC',
+          'مفيش سياسة بتقول لمزودي البريد يعملوا إيه مع الرسائل المزوّرة باسم نطاقك.',
+          'التزوير (spoofing) بيمشي، والبريد باسمك بيوصل للزباين والعملاء.',
+          'TXT _dmarc "v=DMARC1; p=quarantine; rua=mailto:<بريدك>"',
+          { t: 'OWASP — DMARC', u: 'https://dmarc.org/overview/' });
+      } else OK(list, 'DMARC', 'مفيش بريد على النطاق');
+    } else {
+      var pol = (/p\s*=\s*(none|quarantine|reject)/i.exec(dm) || [])[1] || '';
+      if (/none/i.test(pol)) {
+        F(list, 'low', 'DMARC بـ p=none',
+          'السياسة: ' + cut(dm, 80),
+          'p=none معناها «بلّغني وما تعملش حاجة» — مفيش منع فعلي للتزوير.',
+          'TXT _dmarc "v=DMARC1; p=quarantine; rua=mailto:<بريدك>" وبعدها p=reject',
+          null);
+      } else OK(list, 'DMARC', cut(dm, 80));
+    }
+
+    var dkim = p.dkim && p.dkim.data ? p.dkim.data : {};
+    var found = Object.keys(dkim).filter(function (sel) {
+      var r = dkim[sel];
+      var t = recs(r).join(' ');
+      return /v=DKIM1/i.test(t) && /p=[A-Za-z0-9+\/]{20,}/.test(t);
+    });
+    if (found.length) OK(list, 'DKIM', 'موجود على: ' + found.join('، '));
+    else NA(list, 'DKIM', 'مفيش مفتاح على المحددات الشائعة (default, google, selector1, s1, k1) — ده مش دليل إنه مش موجود، المحدد ممكن اسمه حاجة تانية');
+
+    var ad = p.A.ok && p.A.data && p.A.data.ad;
+    if (DS.length) OK(list, 'DNSSEC', 'مفعّل — سجل DS موجود');
+    else if (ad) OK(list, 'DNSSEC', 'المستجيب بيقول الرد موقّع (AD)');
+    else {
+      F(list, 'low', 'DNSSEC مش مفعّل',
+        'مفيش سجل DS للنطاق.',
+        'حد على الشبكة (واي فاي عام) يقدر يزوّر رد DNS ويودّي زوارك على موقع تاني شكله شبهك.',
+        'فعّل DNSSEC من لوحة مسجل النطاق وضيف سجل DS عند المستضيف.',
+        { t: 'MDN — DNSSEC', u: 'https://developer.mozilla.org/en-US/docs/Glossary/DNSSEC' });
+    }
+
+    if (CAA.length) OK(list, 'CAA', cut(CAA.join(' · '), 80));
+    else {
+      F(list, 'info', 'مفيش سجل CAA',
+        'مفيش تحديد لمين مسموح له يصدر شهادة لنطاقك.',
+        'لو حد وصلك للـDNS، يقدر يصدر شهادة لنطاقك من أي جهة.',
+        'CAA @ 0 issue "letsencrypt.org"',
+        { t: 'MDN — CAA', u: MDN.replace('Headers/', '') + 'Glossary/CAA' });
+    }
+
+    NA(list, 'نقل المنطقة (zone transfer)', 'محتاج اتصال TCP على 53 — مش متاح من المتصفح. متاح في الترمكس: guard dns');
+
+    if (p.crt.ok && p.crt.data && p.crt.data.names) {
+      var names = p.crt.data.names;
+      var risky = names.filter(function (n) {
+        return /(^|\.)(dev|test|staging|stage|admin|backup|old|beta|demo)\./i.test(n);
+      });
+      if (risky.length) {
+        F(list, 'medium', 'نطاقات فرعية حساسة في سجلات الشفافية',
+          'ظهرت: ' + cut(risky.slice(0, 6).join('، '), 90),
+          'نطاقات dev/test/admin بتبقى نُسخ قديمة أو من غير حماية، وبتفتح باب للمهاجم.',
+          'اقفل النطاقات دي أو شيل شهاداتها، وأي نسخة تجريبية خليها ورا تسجيل دخول.',
+          { t: 'crt.sh', u: 'https://crt.sh/?q=' + encodeURIComponent(host) });
+      } else if (names.length) {
+        OK(list, 'النطاقات الفرعية', names.length + ' اسم مسجّل في سجلات الشفافية');
+      }
+    }
+    return { id: 'dns', title: 'DNS والبريد', weight: 13, findings: list };
+  }
+
+  /* ---------- د) التعرّض ---------- */
+  var PATH_INFO = {
+    '/.git/config': ['critical', 'مستودع git مكشوف', 'الملف ده فيه إعدادات المستودع، ومعه تاريخ المشروع كله يقدر يتسحب.'],
+    '/.env': ['critical', 'ملف مفاتيح .env مكشوف', 'ملف المفاتيح فيه كلمات سر ومفاتيح API — أي حد يقدر يقراها.'],
+    '/.svn/entries': ['high', 'ملفات SVN مكشوفة', 'نسخة التحكم في الكود مكشوفة، وممكن منها تتسحب الملفات القديمة.'],
+    '/backup.zip': ['critical', 'نسخة احتياطية مكشوفة', 'أرشيف فيه نسخة من الموقع أو قاعدة البيانات، وممكن يتنزّل.'],
+    '/db.sql': ['critical', 'نسخة قاعدة بيانات مكشوفة', 'ملف SQL فيه بيانات المستخدمين — أسوأ تسريب ممكن.'],
+    '/admin': ['medium', 'صفحة إدارة ظاهرة', 'لوحة تحكم مكشوفة على النت بتحتاج حماية قوية أو منع كامل.'],
+    '/phpinfo.php': ['high', 'phpinfo مكشوف', 'صفحة phpinfo بتكشف نسخة PHP والإعدادات والمسارات على السيرفر.'],
+    '/server-status': ['high', 'حالة السيرفر مكشوفة', 'صفحة Apache بتكشف الطلبات الجارية وعناوين IP للزوار.'],
+    '/wp-config.php.bak': ['critical', 'نسخة إعداد ووردبريس', 'الملف ده فيه بيانات قاعدة البيانات وكلمات السر.'],
+    '/crossdomain.xml': ['low', 'ملف crossdomain.xml', 'لو موجود وبيسمح بـ*، بيسمح لسوات فلاش/قديمة بالوصول لموقعك.'],
+    '/.well-known/security.txt': ['info', 'ملف security.txt', 'مكان مخصص يقول للباحثين في الثغرات يبلغوك إزاي.'],
+    '/robots.txt': ['info', 'robots.txt', 'بيوجّه محركات البحث، وممكن يكشف مسارات داخلية.'],
+    '/sitemap.xml': ['info', 'sitemap.xml', 'خريطة الموقع لمحركات البحث.']
+  };
+
+  function secExposure(p, target) {
+    var list = [];
+    var srv = p.srv.ok ? p.srv.data : null;
+    var probes = (srv && (srv.probes || srv.paths)) || null;
+    if (!probes || !probes.length) {
+      NA(list, 'المسارات الحساسة', 'محتاجة فحص من السيرفر — سيرفر الفحص ما رجّعش نتيجة مسارات');
+      return { id: 'exposure', title: 'التعرّض', weight: 20, findings: list };
+    }
+    probes.forEach(function (pr) {
+      var info = PATH_INFO[pr.path] || ['medium', pr.path, 'مسار حساس.'];
+      var st = Number(pr.status || 0);
+      var open = pr.exposed === true || st === 200 || st === 206;
+      if (open && info[0] === 'info') {
+        OK(list, info[1], 'موجود (' + st + ')');
+      } else if (open) {
+        F(list, info[0], info[1] + ' — ' + pr.path,
+          info[2] + (pr.snippet ? ' ظهر في الرد: ' + cut(String(pr.snippet).replace(/\s+/g, ' '), 60) : ''),
+          'أي حد على النت يقدر يفتح ' + pr.path + ' دلوقتي وياخد اللي جواه.',
+          'امنع المسار من السيرفر (deny all) وامسح الملف من اللي منشور، وغيّر كل مفتاح أو كلمة سر كانت جواه.',
+          { t: 'OWASP — ملفات مكشوفة', u: OWASP + 'File_Upload_Cheat_Sheet' });
+      } else if (st === 401 || st === 403) {
+        F(list, 'low', info[1] + ' موجود بس ممنوع',
+          pr.path + ' بيرجّع ' + st + ' — المسار موجود والوصول مرفوض.',
+          'أفضل من مفتوح، بس الرد نفسه بيقول للسيرفر إن الملف موجود. الأفضل 404.',
+          'خلي السيرفر يرجّع 404 للمسار بدل 403.',
+          null);
+      } else if (st === 404 || st === 410) {
+        if (info[0] === 'info') OK(list, info[1], 'مش موجود (' + st + ')');
+      } else if (st === 0) {
+        NA(list, info[1], 'مفيش رد على ' + pr.path);
+      } else if (st >= 500) {
+        F(list, 'low', info[1] + ' بيرجّع خطأ سيرفر',
+          pr.path + ' بيرجّع ' + st + '.',
+          'الخطأ نفسه ممكن يكشف مسارات أو نسخ على السيرفر.',
+          'راجع لوج السيرفر، وخلي صفحات الخطأ عامة من غير تفاصيل.',
+          null);
+      } else {
+        OK(list, info[1], 'HTTP ' + st);
+      }
+    });
+    var dirs = (srv && srv.dirs) || null;
+    if (dirs && dirs.length) {
+      var listed = dirs.filter(function (d) { return d && d.listing; });
+      if (listed.length) {
+        F(list, 'high', 'فهرس مجلدات مفتوح',
+          'المجلد ' + listed[0].path + ' بيعرض محتوياته.',
+          'أي حد يقدر يشوف كل ملفات المجلد وينزّلها، وده بيكشف ملفات مش المفروض تتنشر.',
+          'Options -Indexes (Apache) أو autoindex off (nginx).',
+          { t: 'OWASP — Directory listing', u: OWASP + 'File_Upload_Cheat_Sheet' });
+      } else {
+        OK(list, 'فهرس المجلدات', dirs.map(function (d) { return d.path + ' (' + d.status + ')'; }).join('، '));
+      }
+    }
+    if (srv && srv.directory_listing === true) {
+      F(list, 'high', 'فهرس مجلدات مفتوح (directory listing)',
+        'السيرفر بيعرض محتويات مجلد لما مفيش ملف index.',
+        'أي حد يقدر يشوف كل ملفات المجلد وينزّلها، وده بيكشف ملفات مش المفروض تتنشر.',
+        'Options -Indexes (Apache) أو autoindex off (nginx).',
+        { t: 'OWASP — Directory listing', u: OWASP + 'File_Upload_Cheat_Sheet' });
+    }
+    return { id: 'exposure', title: 'التعرّض', weight: 20, findings: list };
+  }
+
+  /* ---------- هـ) الإعداد ---------- */
+  function secConfig(p, target) {
+    var list = [];
+    var srv = p.srv.ok ? p.srv.data : null;
+    var h = p.headers || {};
+    var cors = (srv && srv.cors) || null;
+    var ao = cors ? (cors.allow_origin || cors.acao || null) : (h['access-control-allow-origin'] || null);
+    var acac = cors ? (cors.allow_credentials || cors.acam || null) : (h['access-control-allow-credentials'] || null);
+
+    if (ao === '*') {
+      if (String(acac).toLowerCase() === 'true') {
+        F(list, 'high', 'CORS مفتوح للكل مع الكوكيز',
+          'الرد فيه Access-Control-Allow-Origin: * مع Allow-Credentials: true.',
+          'ده بيسمح لأي موقع يقرا ردود موقعك بجلسة الزائر — أخطر شكل CORS.',
+          'حدد الأصل بالاسم: Access-Control-Allow-Origin: https://موقعك — وما تسمحش بـ* مع credentials.',
+          { t: 'OWASP — CORS', u: OWASP + 'Cross-Origin_Resource_Sharing' });
+      } else {
+        F(list, 'medium', 'CORS مفتوح للكل (*)',
+          'أي موقع يقدر يقرا ردود موقعك.',
+          'لو الرد فيه بيانات مستخدم أو بيانات داخلية، أي موقع يقدر يقراها بجلسة الزائر.',
+          'بدل * حدد أصول موقعك: Access-Control-Allow-Origin: https://موقعك',
+          { t: 'OWASP — CORS', u: OWASP + 'Cross-Origin_Resource_Sharing' });
+      }
+    } else if (ao) {
+      OK(list, 'CORS محدد', cut(ao, 60));
+    } else {
+      OK(list, 'CORS', 'مفيش Access-Control-Allow-Origin — مقفول');
+    }
+
+    var cookies = (srv && srv.cookies) || null;
+    if (cookies && cookies.length) {
+      cookies.forEach(function (c) {
+        var miss = [];
+        if (!c.secure) miss.push('Secure');
+        if (!c.http_only && !c.httpOnly) miss.push('HttpOnly');
+        if (!c.same_site && !c.sameSite) miss.push('SameSite');
+        if (miss.length) {
+          F(list, 'medium', 'كوكي ناقص حماية: ' + (c.name || 'بدون اسم'),
+            'الكوكي ده ناقص: ' + miss.join('، '),
+            'من غير HttpOnly أي سكربت محقون يقرا الكوكي وياخد الجلسة، ومن غير Secure بتيجي على http مكشوفة.',
+            'Set-Cookie: ' + (c.name || 'name') + '=...; Secure; HttpOnly; SameSite=Lax',
+            { t: 'OWASP — Cookies', u: OWASP + 'Session_Management_Cheat_Sheet' });
+        } else OK(list, 'كوكي ' + (c.name || ''), 'Secure + HttpOnly + SameSite');
+      });
+    } else if (srv) {
+      OK(list, 'الكوكيز', 'مفيش كوكي في الرد');
+    } else {
+      NA(list, 'الكوكيز', 'محتاجة فحص من السيرفر');
+    }
+
+    var mets = null, mstat = null;
+    if (srv && srv.methods) {
+      if (Array.isArray(srv.methods)) mets = srv.methods;
+      else {
+        mstat = srv.methods.status || null;
+        if (srv.methods.allow) mets = String(srv.methods.allow).split(/[,\s]+/).filter(Boolean);
+      }
+    }
+    if (mets && mets.length) {
+      var up = mets.map(function (m) { return String(m).toUpperCase(); });
+      var risky = up.filter(function (m) { return m === 'TRACE' || m === 'TRACK'; });
+      var writes = up.filter(function (m) { return m === 'PUT' || m === 'DELETE' || m === 'PATCH'; });
+      if (risky.length) {
+        F(list, 'medium', 'طريقة ' + risky.join(' و') + ' مسموحة',
+          'السيرفر بيقبل ' + risky.join('، ') + '.',
+          'TRACE بيعيد الطلب كامل، وبيتستخدم في هجمات XST وسرقة الكوكيز.',
+          'اقفل TRACE من إعدادات السيرفر (TraceEnable Off في Apache).',
+          { t: 'OWASP — HTTP methods', u: OWASP + 'HTTP_Headers_Cheat_Sheet' });
+      }
+      if (writes.length) {
+        F(list, 'low', 'طرق كتابة مسموحة: ' + writes.join('، '),
+          'السيرفر بيقبل ' + writes.join('، ') + ' على المسار ده.',
+          'لو مش محتاجة، بتوسّع سطح الهجوم (رفع ملفات أو تعديل محتوى).',
+          'اسمح بـGET/HEAD/OPTIONS بس على الصفحات العامة.',
+          null);
+      }
+      if (!risky.length && !writes.length) OK(list, 'طرق HTTP', up.join('، '));
+    } else if (mstat) {
+      OK(list, 'طرق HTTP', 'OPTIONS رجّع ' + mstat + ' — مفيش قائمة Allow، ومفيش طريقة خطيرة معلنة');
+    } else {
+      NA(list, 'طرق HTTP المسموحة', 'محتاجة فحص من السيرفر');
+    }
+
+    var hops = ((srv && srv.redirects) || []).filter(function (r) { return r && r.location; });
+    if (srv) {
+      if (hops.length > 3) {
+        F(list, 'low', 'سلسلة تحويلات طويلة',
+          hops.length + ' تحويلة قبل الوصول للصفحة.',
+          'كل تحويلة بتأخر الزائر، والسلاسل الطويلة بتلخبط الروابط القديمة والفهرسة.',
+          'اختصر التحويلات لخطوة واحدة 301.',
+          null);
+      } else OK(list, 'التحويلات', hops.length ? hops.length + ' تحويلة' : 'مفيش تحويلات');
+
+      var finalUrl = srv.final_url || '';
+      if (target.scheme === 'http') {
+        if (/^https:/i.test(finalUrl)) OK(list, 'http → https', 'بيتحول لـ' + cut(finalUrl, 50));
+        else {
+          F(list, 'critical', 'الموقع بيفضل على http',
+            'الطلب على http مش بيتحول لـhttps.',
+            'كل حرف بيمشي مكشوف على الشبكة: كلمات السر، الكوكيز، بيانات الفورم.',
+            'خلي السيرفر يرجّع 301 لكل طلب http لـhttps، وفعّل HSTS.',
+            { t: 'OWASP — HTTPS', u: OWASP + 'Transport_Layer_Security_Cheat_Sheet' });
+        }
+      } else {
+        OK(list, 'التشفير', 'HTTPS');
+      }
+      if (srv.http && typeof srv.http === 'object') {
+        if (srv.http.to_https === true) OK(list, 'http → https', 'بيتحول 301 لـ' + cut(String(srv.http.location || ''), 46));
+        else {
+          F(list, 'critical', 'الموقع بيفضل على http',
+            'طلب http بيرد ' + (srv.http.status || '?') + ' من غير تحويل لـhttps.',
+            'كل حرف بيمشي مكشوف على الشبكة: كلمات السر، الكوكيز، بيانات الفورم.',
+            'خلي السيرفر يرجّع 301 لكل طلب http لـhttps، وفعّل HSTS.',
+            { t: 'OWASP — HTTPS', u: OWASP + 'Transport_Layer_Security_Cheat_Sheet' });
+        }
+      }
+      if (srv.www && typeof srv.www === 'object') {
+        var w = srv.www;
+        if (w.location && /^https:/i.test(String(w.location))) {
+          OK(list, 'www وغير www', 'www بتحول لـ' + cut(String(w.location), 46));
+        } else if (w.resolves === false) {
+          NA(list, 'www وغير www', 'www مش بيحل أصلًا — اتأكد إن كل اللينكات على النسخة الصح');
+        } else if (w.status >= 500) {
+          F(list, 'medium', 'نسخة www بترد بخطأ (' + w.status + ')',
+            'www.' + target.host + ' بيرد ' + w.status + (w.status === 526 ? ' — شهادة غير مطابقة' : '') + '.',
+            'أي حد يكتب www قبل الدومين بيشوف صفحة خطأ بدل موقعك، والزائر بيفتكر الموقع واقع.',
+            'خلي www يحوّل 301 للدومين الأساسي، أو ضيف شهادة تغطي www.',
+            { t: 'MDN — 301', u: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/301' });
+        } else if (w.status) {
+          F(list, 'low', 'www ونسخة الدومين مش متوحّدين',
+            'www بيرد بحالة ' + w.status + ' بدل تحويل 301 لنسخة واحدة.',
+            'نفس المحتوى على عنوانين بيقسّم الفهرسة وبيخلي الكوكيز متفرقة.',
+            'اختار نسخة واحدة وحوّل التانية 301.',
+            { t: 'MDN — 301', u: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/301' });
+        }
+      } else {
+        NA(list, 'www وغير www', 'محتاج طلب إضافي من السيرفر');
+      }
+      if (srv.not_found) {
+        var leaksNf = srv.not_found.leaks || [];
+        if (leaksNf.length) {
+          F(list, 'medium', 'صفحة الخطأ بتسرّب معلومات',
+            'رد 404 فيه: ' + cut(leaksNf.join('، '), 70),
+            'المسارات وأسماء الملفات ونسخ المكتبات بتساعد المهاجم يحدد الثغرة المناسبة.',
+            'خلي صفحات الخطأ عامة، وسجّل التفاصيل في اللوج مش في الرد.',
+            { t: 'OWASP — Error handling', u: OWASP + 'Error_Handling_Cheat_Sheet' });
+        } else {
+          OK(list, 'صفحة الخطأ', 'رد ' + (srv.not_found.status || 404) + ' من غير تسريب (' + (srv.not_found.body_bytes || 0) + ' بايت)');
+        }
+      }
+      if (srv.open_redirect) {
+        if (srv.open_redirect.offsite) {
+          F(list, 'high', 'احتمال open redirect',
+            'طلب بباراميتر تحويل رجّع Location برّه الدومين: ' + cut(String(srv.open_redirect.location || ''), 70),
+            'المستخدم بيشوف لينك موقعك الحقيقي وبينتهي على موقع المهاجم — مثالي للتصيّد وسرقة الجلسة.',
+            'اقبل مسارات داخلية بس في باراميتر التحويل، وارفض أي عنوان برّه نطاقك.',
+            { t: 'OWASP — Open redirect', u: OWASP + 'Unvalidated_Redirects_and_Forwards_Cheat_Sheet' });
+        } else {
+          OK(list, 'open redirect', 'الباراميترات ما حوّلتش برّه الدومين');
+        }
+      }
+      if (srv.error_page) {
+        var ep = srv.error_page;
+        if (ep.leaks === true || (ep.snippet && /(stack|Exception|Warning:|Fatal error|at [a-z]+\.php)/i.test(String(ep.snippet)))) {
+          F(list, 'medium', 'صفحة الخطأ بتسرّب معلومات',
+            'رد الخطأ فيه تفاصيل داخلية: ' + cut(String(ep.snippet || '').replace(/\s+/g, ' '), 70),
+            'المسارات وأسماء الملفات ونسخ المكتبات بتساعد المهاجم يحدد الثغرة المناسبة.',
+            'خلي صفحات الخطأ عامة، وسجّل التفاصيل في اللوج مش في الرد.',
+            { t: 'OWASP — Error handling', u: OWASP + 'Error_Handling_Cheat_Sheet' });
+        } else {
+          OK(list, 'صفحة الخطأ', 'مش بتسرّب تفاصيل داخلية');
+        }
+      } else {
+        NA(list, 'صفحة الخطأ', 'محتاجة طلب مسار غير موجود من السيرفر');
+      }
+    } else {
+      NA(list, 'التحويلات وwww وصفحة الخطأ', 'محتاجة فحص من السيرفر');
+    }
+
+    var cc = (srv && srv.cache && srv.cache['cache-control']) || h['cache-control'];
+    if (cc) OK(list, 'هيدرز الكاش', cut(cc, 60) + (srv && srv.cache && srv.cache.etag ? ' · ETag' : ''));
+    else if (p.headers) {
+      F(list, 'info', 'مفيش Cache-Control',
+        'الرد مش بيحدد مدة الكاش.',
+        'المتصفح بيخمّن، وممكن يعرض نسخة قديمة من الصفحة.',
+        'Cache-Control: public, max-age=600',
+        { t: 'MDN — Cache-Control', u: MDN + 'Cache-Control' });
+    }
+    return { id: 'config', title: 'الإعداد', weight: 15, findings: list };
+  }
+
+  /* ---------- و) المحتوى ---------- */
+  var LIBS = [
+    { re: /jquery[-\/]?v?(\d+)\.(\d+)\.(\d+)/i, name: 'jQuery', bad: [3, 5, 0], sev: 'medium', cve: 'CVE-2020-11022 / CVE-2020-11023 (XSS)' },
+    { re: /bootstrap[-\/]?v?(\d+)\.(\d+)\.(\d+)/i, name: 'Bootstrap', bad: [3, 4, 1], sev: 'medium', cve: 'CVE-2019-8331 (XSS)' },
+    { re: /angular[.\-\/]?v?(\d+)\.(\d+)\.(\d+)/i, name: 'AngularJS', bad: [1, 8, 0], sev: 'medium', cve: 'CVE-2020-7676 (XSS)' },
+    { re: /lodash[-\/]?v?(\d+)\.(\d+)\.(\d+)/i, name: 'lodash', bad: [4, 17, 21], sev: 'medium', cve: 'CVE-2021-23337 (prototype pollution)' },
+    { re: /moment[-\/]?v?(\d+)\.(\d+)\.(\d+)/i, name: 'moment.js', bad: [2, 29, 4], sev: 'low', cve: 'CVE-2022-31129 (ReDoS)' },
+    { re: /vue[.\-\/]?v?(\d+)\.(\d+)\.(\d+)/i, name: 'Vue', bad: [2, 6, 14], sev: 'low', cve: 'CVE-2021-38001 (XSS)' }
+  ];
+
+  function verLess(a, b) {
+    for (var i = 0; i < 3; i++) { if ((a[i] || 0) < (b[i] || 0)) return true; if ((a[i] || 0) > (b[i] || 0)) return false; }
+    return false;
+  }
+
+  function secContent(p, target) {
+    var list = [];
+    var srv = p.srv.ok ? p.srv.data : null;
+    var c = srv && srv.content;
+    if (!c || typeof c !== 'object') {
+      NA(list, 'المحتوى', 'محتاج قراءة صفحة الموقع من السيرفر — مش متاح دلوقتي');
+      return { id: 'content', title: 'المحتوى', weight: 10, findings: list };
+    }
+    var ext = c.external_scripts || [];
+    var noSri = ext.filter(function (s) { return s && !s.integrity; });
+    if (noSri.length) {
+      F(list, 'medium', 'سكربتات خارجية من غير SRI',
+        noSri.length + ' سكربت من أصل ' + ext.length + ' مش عليه integrity، زي: ' + cut(noSri.slice(0, 3).map(function (s) { return s.host || s.src || ''; }).join('، '), 70),
+        'لو السيرفر اللي بيستضيف السكربت اتخترق أو اتغيّر، الكود بيتنفّذ عند زوارك من غير ما حد ياخد باله.',
+        '<script src="..." integrity="sha384-..." crossorigin="anonymous"><\/script>',
+        { t: 'MDN — SRI', u: 'https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity' });
+    } else if (ext.length) {
+      OK(list, 'سكربتات خارجية', ext.length + ' سكربت وكلهم عليهم SRI');
+    }
+    if (c.inline_scripts > 0) {
+      F(list, 'low', 'سكربتات مكتوبة جوه الصفحة',
+        'فيه ' + c.inline_scripts + ' بلوك سكربت inline.',
+        'لو حصل حقن HTML، السكربت المحقون بيشتغل بسهولة أكبر، وCSP بتبقى أصعب.',
+        'انقل السكربتات لملفات خارجية واستخدم CSP بـnonce.',
+        { t: 'MDN — CSP', u: MDN + 'Content-Security-Policy' });
+    }
+    var forms = c.forms || [];
+    var badForms = forms.filter(function (f) { return f && f.insecure; });
+    if (badForms.length) {
+      F(list, 'high', 'فورم بيبعت على http',
+        badForms.length + ' فورم action بتاعه http مش https.',
+        'كل اللي الزائر بيكتبه (باسورد، بيانات) بيمشي مكشوف على الشبكة.',
+        'خلي action الفورم https دايمًا.',
+        { t: 'OWASP — HTTPS', u: OWASP + 'Transport_Layer_Security_Cheat_Sheet' });
+    }
+    if (c.mixed_content > 0) {
+      F(list, 'high', 'محتوى مختلط (mixed content)',
+        'الصفحة HTTPS بس فيها ' + c.mixed_content + ' مورد محمّل على http.',
+        'المورد المكشوف ده ممكن يتغيّر ويتحط كود، والمتصفح بيمنع بعضه وبيسمح ببعض.',
+        'غيّر كل روابط الموارد لـhttps.',
+        { t: 'MDN — Mixed content', u: 'https://developer.mozilla.org/en-US/docs/Web/Security/Mixed_content' });
+    }
+    if (c.password_autocomplete === false) {
+      F(list, 'low', 'حقل باسورد من غير autocomplete مناسب',
+        'حقل الباسورد مش محدد له autocomplete.',
+        'المتصفح ممكن يحفظ أو يعرض الباسورد في مكان مش متوقع.',
+        'autocomplete="current-password" لتسجيل الدخول و"new-password" للتسجيل.',
+        { t: 'MDN — autocomplete', u: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete' });
+    }
+    var emails = c.emails || [];
+    if (emails.length) {
+      F(list, 'low', 'إيميلات مكشوفة في الصفحة',
+        cut(emails.slice(0, 3).join('، '), 70),
+        'البريد المكشوف بيتجمع للسبام وللتصيّد الموجّه بالاسم.',
+        'حط البريد في صورة أو فورم بدل نص، أو استخدم بريد info@ مخصص.',
+        null);
+    }
+    var libs = c.libs || [];
+    libs.forEach(function (l) {
+      var v = String(l.version || '').split('.').map(Number);
+      var known = LIBS.filter(function (x) { return x.name.toLowerCase() === String(l.name || '').toLowerCase(); })[0];
+      if (known && v.length >= 2 && verLess(v, known.bad)) {
+        F(list, known.sev, known.name + ' إصدار قديم: ' + l.version,
+          'الصفحة بتحمّل ' + known.name + ' ' + l.version + '، والنسخة الآمنة ' + known.bad.join('.') + ' أو أحدث.',
+          'النسخ دي فيها ثغرات معروفة: ' + known.cve,
+          'حدّث ' + known.name + ' لآخر نسخة، أو حمّله من CDN موثوق مع SRI.',
+          { t: 'CVE', u: 'https://nvd.nist.gov/vuln/search/results?query=' + encodeURIComponent(known.name) });
+      } else if (l.name) {
+        OK(list, l.name + (l.version ? ' ' + l.version : ''), 'مفيش ثغرة معروفة في النسخة دي');
+      }
+    });
+    return { id: 'content', title: 'المحتوى', weight: 10, findings: list };
+  }
+
+  /* ---------- ز) أساسيات الصفحة ---------- */
+  function secBasics(p, target) {
+    var list = [];
+    var srv = p.srv.ok ? p.srv.data : null;
+    var c = srv && srv.content;
+    if (!c) {
+      NA(list, 'أساسيات الصفحة', 'محتاجة قراءة الصفحة من السيرفر');
+      return { id: 'basics', title: 'أساسيات الصفحة', weight: 5, findings: list };
+    }
+    if (c.html_bytes > 500000) {
+      F(list, 'low', 'حجم الصفحة كبير',
+        'الـHTML لوحده ' + Math.round(c.html_bytes / 1024) + ' كيلوبايت.',
+        'الصفحة الثقيلة بتفتح ببطء على شبكة الموبايل، والزائر بيمشي.',
+        'قلل الـHTML المنقول: افصل الستايل والسكربتات، وشيل الكود الميت.',
+        { t: 'web.dev — الأداء', u: 'https://web.dev/fast/' });
+    } else OK(list, 'حجم الصفحة', Math.round((c.html_bytes || 0) / 1024) + ' كيلوبايت');
+    if (!c.lang) {
+      F(list, 'low', 'الصفحة من غير lang',
+        'مفيش <html lang="ar">.',
+        'قارئ الشاشة بينطق النص غلط، وجوجل مش متأكد من لغة الصفحة.',
+        '<html lang="ar" dir="rtl">',
+        { t: 'MDN — lang', u: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang' });
+    } else OK(list, 'لغة الصفحة', c.lang);
+    if (!c.meta_description) {
+      F(list, 'info', 'مفيش meta description',
+        'مفيش وصف للصفحة.',
+        'جوجل بيعرض نص عشوائي من الصفحة في نتايج البحث.',
+        '<meta name="description" content="وصف قصير للصفحة">',
+        { t: 'MDN — meta', u: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta' });
+    } else OK(list, 'meta description', cut(c.meta_description, 70));
+    if (c.images_no_alt > 0) {
+      F(list, 'low', 'صور من غير alt',
+        c.images_no_alt + ' صورة من ' + (c.images_total || '?') + ' من غير نص بديل.',
+        'مستخدم قارئ الشاشة مش هيفهم الصورة، ومحرك البحث مش هيعرف محتواها.',
+        '<img src="..." alt="وصف الصورة">',
+        { t: 'MDN — alt', u: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img' });
+    } else if (c.images_total) {
+      OK(list, 'صور', c.images_total + ' صورة وكلها فيها alt');
+    }
+    if (c.big_files && c.big_files.length) {
+      F(list, 'info', 'ملفات كبيرة بتبطّأ الموقع',
+        cut(c.big_files.slice(0, 3).join('، '), 80),
+        'الملفات دي بتحمّل مع الصفحة وبتخلي فتحها بطيء على الموبايل.',
+        'اضغط الصور (WebP) واستخدم lazy loading.',
+        null);
+    }
+    return { id: 'basics', title: 'أساسيات الصفحة', weight: 5, findings: list };
+  }
+
+  /* ---------- ح) السمعة والبورتات ---------- */
+  var DANGER_PORTS = {
+    21: 'FTP', 23: 'Telnet', 25: 'SMTP', 110: 'POP3', 143: 'IMAP', 445: 'SMB',
+    3306: 'MySQL', 5432: 'PostgreSQL', 6379: 'Redis', 27017: 'MongoDB',
+    9200: 'Elasticsearch', 11211: 'Memcached', 2375: 'Docker API', 5900: 'VNC', 3389: 'RDP'
+  };
+
+  function secRep(p, target) {
+    var list = [];
+    var rep = p.rep.ok ? p.rep.data : null;
+    var dom = p.dom.ok ? p.dom.data : null;
+    var ageDays = (rep && rep.sources && rep.sources.rdap && rep.sources.rdap.ageDays) || (dom && dom.age && dom.age.domain_days) || null;
+    if (ageDays === null) NA(list, 'عمر النطاق', 'RDAP ما رجّعش تاريخ التسجيل');
+    else if (ageDays < 30) {
+      F(list, 'medium', 'النطاق جديد (' + ageDays + ' يوم)',
+        'النطاق اتسجل من ' + ageDays + ' يوم.',
+        'النطاقات الجديدة أكتر استخدامًا في التصيّد، والزوار مش بيثقوا فيها.',
+        'لو النطاق بتاعك، اكتب سياسة خصوصية وبيانات تواصل واضحة تقلل الشك.',
+        null);
+    } else OK(list, 'عمر النطاق', ageDays + ' يوم (' + arDate(rep && rep.sources && rep.sources.rdap && rep.sources.rdap.registered) + ')');
+
+    if (rep && rep.sources) {
+      var us = rep.sources.urlscan;
+      if (us && us.ok) {
+        if (us.malicious) {
+          F(list, 'high', 'urlscan: فحوصات سابقة حكمت بالخبث',
+            us.malicious + ' فحص من آخر ' + us.scanned + ' حكم على الموقع بالخبث.',
+            'سمعة الموقع عند أدوات الفحص بقت سيئة، والمتصفحات ممكن تحذّر منه.',
+            'راجع الفحوصات على urlscan.io، وافحص الموقع من جوه لو مش انت اللي عملتها.',
+            { t: 'urlscan.io', u: 'https://urlscan.io/domain/' + encodeURIComponent(target.host) });
+        } else OK(list, 'urlscan.io', us.scanned ? 'مفيش خبيثة في آخر ' + us.scanned + ' فحص' : 'مفيش فحوصات مسجلة');
+      } else NA(list, 'urlscan.io', 'ما ردّش');
+      var op = rep.sources.openphish;
+      if (op && op.ok) {
+        if (op.hit) {
+          F(list, 'critical', 'الموقع في قائمة تصيّد منشورة',
+            'النطاق ظاهر في قائمة OpenPhish للتصيّد.',
+            'المتصفحات ومزودي البريد بيحجبوا الموقع، والزوار بيتحذّروا.',
+            'لو مش انت، الموقع مخترق أو مستغل — غيّر كل كلمات السر وافحص الملفات.',
+            { t: 'OpenPhish', u: 'https://openphish.com/' });
+        } else OK(list, 'OpenPhish', 'مش في قائمة التصيّد');
+      }
+    }
+
+    var idb = p.idb && p.idb.ok ? p.idb.data : null;
+    if (idb) {
+      var ports = (idb.ports || []).slice().sort(function (a, b) { return a - b; });
+      var bad = ports.filter(function (x) { return DANGER_PORTS[x]; });
+      if (bad.length) {
+        F(list, 'high', 'بورتات خطيرة مفتوحة: ' + bad.join('، '),
+          bad.map(function (x) { return x + ' (' + DANGER_PORTS[x] + ')'; }).join('، '),
+          'الخدمات دي لو مكشوفة على النت بتتخمّن كلمة سرها في دقايق، وبعضها بيدي تحكم كامل في السيرفر.',
+          'اقفل البورتات دي من جدار الحماية أو خليها على الشبكة الداخلية بس.',
+          { t: 'Shodan', u: 'https://www.shodan.io/host/' + encodeURIComponent(p.ip || '') });
+      } else if (ports.length) {
+        OK(list, 'البورتات (Shodan)', ports.join('، '));
+      } else {
+        OK(list, 'البورتات (Shodan)', 'مفيش بورت مسجّل في آخر مسح');
+      }
+      var vulns = idb.vulns || [];
+      if (vulns.length) {
+        F(list, 'critical', 'ثغرات معروفة على السيرفر (CVE)',
+          vulns.length + ' ثغرة مسجلة، منها: ' + cut(vulns.slice(0, 5).join('، '), 80),
+          'الثغرات دي معروفة بأرقام CVE — استغلالها مش محتاج بحث، أدوات جاهزة بتعملها.',
+          'حدّث الخدمات على السيرفر على طول، أو اعزل السيرفر ورا جدار حماية.',
+          { t: 'Shodan', u: 'https://www.shodan.io/host/' + encodeURIComponent(p.ip || '') });
+      } else OK(list, 'ثغرات معروفة', 'Shodan ما لاقاش ثغرة مسجلة');
+    } else {
+      NA(list, 'البورتات', 'Shodan InternetDB ما ردّش');
+    }
+    NA(list, 'قوايم الحجب (DNSBL)', 'محتاجة DNS مباشر — المستجيب العام بيترفض من القوايم. متاحة في الترمكس: guard site');
+    NA(list, 'Google Safe Browsing', 'محتاج مفتاح مسجل — استخدم لينك الفحص اليدوي في كارت الروابط');
+    return { id: 'rep', title: 'السمعة والبورتات', weight: 5, findings: list };
+  }
+
+  /* ---------- الحساب والعرض ---------- */
+  function scoreOf(sec) {
+    var real = sec.findings.filter(function (f) { return f.sev !== 'na'; });
+    if (!real.length) return null;
+    var pen = 0;
+    real.forEach(function (f) { if (SEV[f.sev]) pen += SEV[f.sev].w; });
+    return Math.max(0, 100 - pen);
+  }
+
+  function build(target, p, ms) {
+    var sections = [secHeaders(p), secTls(p, target), secDns(p, target), secExposure(p, target),
+      secConfig(p, target), secContent(p, target), secBasics(p, target), secRep(p, target)];
+    var counts = { critical: 0, high: 0, medium: 0, low: 0, info: 0, ok: 0, na: 0 };
+    var wsum = 0, total = 0;
+    sections.forEach(function (s) {
+      s.score = scoreOf(s);
+      s.findings.forEach(function (f) { counts[f.sev] = (counts[f.sev] || 0) + 1; });
+      if (s.score !== null) { total += s.score * s.weight; wsum += s.weight; }
+    });
+    var score = wsum ? Math.round(total / wsum) : null;
+    var grade;
+    if (score === null) grade = { level: 'maybe', text: 'مش مقيس' };
+    else if (score >= 90) grade = { level: 'ok', text: 'قوي' };
+    else if (score >= 70) grade = { level: 'maybe', text: 'مقبول مع ملاحظات' };
+    else if (score >= 40) grade = { level: 'warn', text: 'ضعيف' };
+    else grade = { level: 'danger', text: 'خطر' };
+
+    var sources = [
+      { name: 'سيرفر الفحص (بروكسي عقل)', ok: p.srv.ok, note: p.srv.ok ? 'رد — هيدرز وتحويلات ومسارات' : ('ما ردّش: ' + cut(p.srv.error || '', 50)) },
+      { name: 'Cloudflare DoH (DNS)', ok: p.A.ok || p.TXT.ok, note: (p.A.ok || p.TXT.ok) ? 'رد — سجلات DNS حقيقية' : 'ما ردّش' },
+      { name: 'Shodan InternetDB', ok: p.idb && p.idb.ok, note: (p.idb && p.idb.ok) ? 'رد — آخر مسح معروف' : 'ما ردّش' },
+      { name: 'crt.sh (سجلات الشفافية)', ok: p.crt.ok, note: p.crt.ok ? 'رد' : 'ما ردّش' },
+      { name: 'RDAP + urlscan + OpenPhish', ok: !!(p.dom.ok || p.rep.ok), note: (p.dom.ok || p.rep.ok) ? 'رد' : 'ما ردّش' }
+    ];
+    if (p.headerFrom === 'hackertarget') sources.push({ name: 'HackerTarget (هيدرز)', ok: true, note: 'رد — الهيدرز الخام للموقع' });
+
+    return {
+      host: target.host, url: target.url, ip: p.ip, score: score, grade: grade,
+      counts: counts, sections: sections, sources: sources, ms: ms, headerFrom: p.headerFrom
+    };
+  }
+
+  function sevChip(sev) {
+    var s = SEV[sev] || SEV.info;
+    return '<span class="sev ' + s.cls + '">' + esc(s.label) + '</span>';
+  }
+
+  function findingHtml(f) {
+    var h = '<div class="fnd">' +
+      '<div class="fnd-h">' + sevChip(f.sev) + '<b>' + esc(f.title) + '</b></div>' +
+      '<p class="fnd-w">' + esc(f.what) + '</p>' +
+      (f.impact ? '<p class="fnd-i"><span>الأثر:</span> ' + esc(f.impact) + '</p>' : '') +
+      (f.fix ? '<div class="fx"><span>الإصلاح</span><code>' + esc(f.fix) + '</code></div>' : '') +
+      (f.ref ? '<a class="ref" href="' + esc(f.ref.u) + '" target="_blank" rel="noopener noreferrer">' + esc(f.ref.t) + ' ↗</a>' : '') +
+      '</div>';
+    return h;
+  }
+
+  function render(res) {
+    var c = res.counts;
+    var head = '<div class="verdict ' + res.grade.level + '">' +
+      (res.score === null ? 'درجة أمان الموقع: غير متاح' : 'درجة أمان الموقع: ' + res.score + '/100 · ' + esc(res.grade.text)) +
+      '</div>' +
+      '<p class="hint" style="margin-top:8px">' + (function () {
+        var parts = [];
+        if (c.critical) parts.push('حرجة ' + c.critical);
+        if (c.high) parts.push('عالية ' + c.high);
+        if (c.medium) parts.push('متوسطة ' + c.medium);
+        if (c.low) parts.push('منخفضة ' + c.low);
+        if (c.info) parts.push('معلومات ' + c.info);
+        if (c.ok) parts.push('سليم ' + c.ok);
+        if (c.na) parts.push('غير مقيس ' + c.na);
+        return parts.join(' · ');
+      })() + '</p>';
+
+    var rows = res.sections.map(function (s) {
+      var bad = s.findings.filter(function (f) { return f.sev === 'critical' || f.sev === 'high'; }).length;
+      var mid = s.findings.filter(function (f) { return f.sev === 'medium' || f.sev === 'low'; }).length;
+      var cls = s.score === null ? 'neutral' : (bad ? 'bad' : mid ? 'warn' : 'ok');
+      var notes = [];
+      if (bad) notes.push(bad + ' خطير');
+      if (mid) notes.push(mid + ' ملاحظة');
+      return '<tr class="' + cls + '"><th>' + esc(s.title) + '</th><td dir="auto">' +
+        (s.score === null ? 'غير مقيس' : s.score + '/100') +
+        (notes.length ? ' · ' + notes.join(' · ') : ' · مفيش ملاحظات') + '</td></tr>';
+    }).join('');
+    var summary = '<h3 style="font-size:.95rem;margin:16px 0 6px">الدرجة على الأقسام</h3>' +
+      '<table><tr><th>القسم</th><td>الدرجة والملاحظات</td></tr>' + rows + '</table>';
+
+    var body = res.sections.map(function (s) {
+      var issues = s.findings.filter(function (f) { return f.sev !== 'ok' && f.sev !== 'na'; });
+      var oks = s.findings.filter(function (f) { return f.sev === 'ok'; });
+      var nas = s.findings.filter(function (f) { return f.sev === 'na'; });
+      var out = '<h3 style="font-size:.95rem;margin:18px 0 6px">' + esc(s.title) +
+        (s.score === null ? ' <span class="tag">غير مقيس</span>' : ' <span class="tag">' + s.score + '/100</span>') + '</h3>';
+      if (issues.length) out += issues.map(findingHtml).join('');
+      else if (s.score !== null) out += '<p class="hint">مفيش ملاحظات في القسم ده.</p>';
+      if (nas.length) out += '<p class="hint">' + nas.map(function (f) { return esc(f.title) + ': ' + esc(f.what); }).join(' — ') + '</p>';
+      if (oks.length) out += '<p class="hint">سليم: ' + oks.map(function (f) { return esc(f.title) + ' (' + esc(cut(f.what, 46)) + ')'; }).join(' · ') + '</p>';
+      return out;
+    }).join('');
+
+    var srcs = (res.sources || []).map(function (s) {
+      return '<tr class="' + (s.ok ? 'ok' : 'warn') + '"><th>' + esc(s.name) + '</th><td dir="auto">' + esc(s.note || '') + '</td></tr>';
+    }).join('');
+
+    var note = res.headerFrom === 'hackertarget'
+      ? '<p class="hint" style="margin-top:8px">الهيدرز هنا اتقرأت من وسيط خارجي (HackerTarget) لأن سيرفر الفحص ما ردّش.</p>' : '';
+
+    return head + summary + body + note +
+      '<h3 style="font-size:.95rem;margin:18px 0 6px">المصادر: مين رد ومين لأ</h3>' +
+      '<table><tr><th>المصدر</th><td>النتيجة</td></tr>' + srcs + '</table>' +
+      '<p class="hint" style="margin-top:8px">كل بند فوق مقيس بطلب حقيقي وقت الفحص. اللي مكتوب «غير مقيس» ما اتقاسش — ومش معناه إنه سليم. الفحص ده بيقيس اللي ظاهر من برّه، ومش بديل عن فحص السيرفر من جوه.</p>' +
+      '<p class="hint" style="margin-top:4px">خلص في ' + (res.ms / 1000).toFixed(1) + ' ثانية · ' + esc(res.host) + (res.ip ? ' · ' + esc(res.ip) : '') + '</p>';
+  }
+
+  /* ---------- التوصيل ---------- */
+  function parseTarget(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
+    var u;
+    try { u = new URL(s); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol)) return null;
+    if (!u.hostname || u.hostname.indexOf('.') < 0) return null;
+    return { url: u.href, host: u.hostname, scheme: u.protocol.replace(':', '') };
+  }
+
+  function wire() {
+    var btn = $('#siteBtn'), input = $('#siteInput'), out = $('#siteResult'), own = $('#siteOwn');
+    if (!btn || !input || !out) return;
+    btn.onclick = function () {
+      var target = parseTarget(input.value);
+      if (!target) {
+        out.innerHTML = '<div class="verdict warn">اكتب عنوان موقع صحيح، مثل example.com</div>';
+        return;
+      }
+      if (own && !own.checked) {
+        out.innerHTML = '<div class="verdict warn">لازم تأكد الأول إنك مالك الموقع أو عندك إذن بفحصه</div>';
+        return;
+      }
+      btn.disabled = true;
+      out.innerHTML = '<p class="hint">بفحص ' + esc(target.host) + '… الفحص بياخد من ٥ لـ٢٠ ثانية حسب سرعة المصادر.</p>';
+      audit(target).then(function (res) {
+        out.innerHTML = render(res);
+      }, function (e) {
+        out.innerHTML = '<div class="verdict warn">الفحص ما كملش: ' + esc((e && e.message) || 'خطأ') + '</div>';
+      }).then(function () { btn.disabled = false; });
+    };
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) btn.click();
+    });
+  }
+
+  root.PGSite = { wire: wire, audit: audit, parse: parseTarget, render: render };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ---- assistant.js ---- */
 /* PhoneGuard — مساعد بيتكلم مع المستخدم في آخر الصفحة.
    بيرد بالعامية المصرية، بيشرح أجزاء الموقع، ويساعد في مشكلة أمنية خطوة بخطوة.
@@ -3032,7 +4272,7 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.9/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
     '- فحص رسالة: أنماط نصية محلية (طلب كود أو OTP، جائزة، استعجال، روابط، جهات اتصال) + تحليل بالذكاء الاصطناعي بيرجّع حكم ودرجة وأسباب وخطوات.',
@@ -4036,10 +5276,11 @@ h3.grp { font-size: .92rem; margin: 18px 0 8px; color: var(--accent); }
       } else { b.textContent = 'حدد وانسخ'; }
     });
     if (window.PGHistory) PGHistory.wire();
+    if (window.PGSite) PGSite.wire();
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.8/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.9/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
