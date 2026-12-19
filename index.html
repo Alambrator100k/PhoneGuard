@@ -283,6 +283,8 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <textarea id="urlInput" placeholder="https://example.com/login-verify?id=..." spellcheck="false"></textarea>
     <div class="row"><button id="urlBtn">افحص الرابط</button></div>
     <div class="result" id="urlResult"></div>
+    <div class="row dlrow" hidden><button class="ghost dl" data-src="#urlResult" data-kind="فحص رابط">تحميل تقرير الرابط كصورة</button></div>
+    <div class="row dlrow" hidden><button class="ghost dl" data-src="#domainSlot" data-kind="بيانات الموقع">تحميل بيانات الموقع كصورة</button></div>
   </section>
 
 
@@ -294,6 +296,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <label class="own"><input type="checkbox" id="siteOwn"> أؤكد إني مالك الموقع ده أو عندي إذن بفحصه</label>
     <div class="row"><button id="siteBtn">افحص الموقع</button></div>
     <div class="result" id="siteResult"></div>
+    <div class="row dlrow" hidden><button class="ghost dl" data-src="#siteResult" data-kind="فحص موقع">تحميل تقرير الموقع كصورة</button></div>
   </section>
 
   <section class="card">
@@ -304,6 +307,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
     <div class="row"><button class="ghost" id="imgAiBtn" hidden>افحص الصورة</button></div>
     <div class="result" id="imgAiResult"></div>
+    <div class="row dlrow" hidden><button class="ghost dl" data-src="#imgAiResult" data-kind="فحص صورة">تحميل تقرير الصورة كصورة</button></div>
     <div class="result" id="imgResult"></div>
   </section>
 
@@ -312,6 +316,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <p class="hint">بصمات SHA-256/MD5، نوع الملف الحقيقي، الإنتروبيا، النصوص والروابط جواه، وللـAPK: اسم الحزمة والصلاحيات والتوقيع.</p>
     <div class="drop" id="fileDrop">اسحب ملف هنا أو اضغط للاختيار<input type="file" id="fileInput" hidden></div>
     <div class="result" id="fileResult"></div>
+    <div class="row dlrow" hidden><button class="ghost dl" data-src="#fileResult" data-kind="فحص ملف">تحميل تقرير الملف كصورة</button></div>
   </section>
 
   <section class="card">
@@ -4280,6 +4285,353 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   root.PGSite = { wire: wire, audit: audit, parse: parseTarget, render: render };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ---- reportimg.js ---- */
+/* PhoneGuard — تحميل نتيجة الفحص كصورة PNG.
+   الرسم كله canvas في المتصفح، مفيش مكتبات ولا أيقونات إيموجي — أشكال مرسومة بالكود. */
+(function (root) {
+  'use strict';
+
+  var W = 1080, PAD = 52, GAP = 18;
+  var C = {
+    bg: '#ffffff', ink: '#12161d', muted: '#5d6775', line: '#e2e6ec',
+    soft: '#f6f8fa', accent: '#0f6f4f', accent2: '#0b5f8a',
+    danger: '#c0392b', warn: '#b8770a', ok: '#1c7c4a'
+  };
+  var FONT = '"Tahoma", "Segoe UI", "Noto Naskh Arabic", Arial, sans-serif';
+  var AR_NUM = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+  function tx(s) { return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function arDigits(s) {
+    return String(s || '').replace(/\d/g, function (d) { return AR_NUM[Number(d)]; });
+  }
+  function stamp() {
+    var d = new Date();
+    var date = d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    var time = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    return date + ' — ' + time;
+  }
+
+  /* ---------- سحب المحتوى من الكارت ---------- */
+  var LEVELS = {
+    danger: 'bad', warn: 'warn', maybe: 'warn', ok: 'ok',
+    real: 'ok', ai: 'bad', 'ai-maybe': 'warn'
+  };
+  function stateOf(cls) {
+    var m = String(cls || '');
+    if (/danger|\bai\b/.test(m)) return 'bad';
+    if (/warn|maybe|ai-maybe/.test(m)) return 'warn';
+    if (/real|\bok\b/.test(m)) return 'ok';
+    return 'neutral';
+  }
+
+  function collect(container) {
+    if (!container) return null;
+    var spec = { verdict: null, blocks: [], notes: [] };
+    var v = container.querySelector('.verdict');
+    if (v) {
+      var t = tx(v.textContent);
+      var sc = /(\d+)\s*\/\s*100/.exec(t);
+      var pct = /(\d+)\s*%/.exec(t);
+      spec.verdict = {
+        text: (t.replace(/\s*[·\-]?\s*\d+\s*\/\s*100.*$/, '').replace(/\d+\s*%/, '').replace(/[·\-]\s*$/, '').trim() || t || 'نتيجة الفحص'),
+        level: stateOf(v.className),
+        score: sc ? sc[0].replace(/\s+/g, '') : (pct ? pct[1] + '%' : null),
+        raw: t
+      };
+    }
+    var cur = null;
+    var kids = container.children;
+    for (var i = 0; i < kids.length; i++) {
+      var n = kids[i];
+      if (n === v) continue;
+      if (/^H3$/.test(n.tagName)) {
+        cur = { title: tx(n.textContent), rows: [], list: [] };
+        spec.blocks.push(cur);
+        continue;
+      }
+      if (/^TABLE$/.test(n.tagName)) {
+        if (!cur) { cur = { title: '', rows: [], list: [] }; spec.blocks.push(cur); }
+        var trs = n.querySelectorAll('tr');
+        for (var r = 0; r < trs.length; r++) {
+          var tr = trs[r];
+          var th = tr.querySelector('th'), td = tr.querySelector('td');
+          if (!th || !td) continue;
+          var k = tx(th.textContent);
+          var clone = td.cloneNode(true);
+          var fixes = clone.querySelectorAll('.fix');
+          var fix = '';
+          for (var f = 0; f < fixes.length; f++) fix += ' ' + tx(fixes[f].textContent);
+          for (var f2 = 0; f2 < fixes.length; f2++) fixes[f2].parentNode.removeChild(fixes[f2]);
+          var val = tx(clone.textContent);
+          cur.rows.push({ k: k, v: val, fix: tx(fix), state: stateOf(tr.className) });
+        }
+        continue;
+      }
+      if (/^(UL|OL)$/.test(n.tagName) && n.className.indexOf('findings') >= 0) {
+        if (!cur) { cur = { title: '', rows: [], list: [] }; spec.blocks.push(cur); }
+        var lis = n.querySelectorAll('li');
+        for (var l = 0; l < lis.length; l++) {
+          var li = lis[l];
+          var clone2 = li.cloneNode(true);
+          var tags = clone2.querySelectorAll('.tag');
+          for (var g = 0; g < tags.length; g++) tags[g].parentNode.removeChild(tags[g]);
+          var b2 = clone2.querySelector('b');
+          var key = tx(b2 ? b2.textContent : clone2.textContent);
+          var whole = tx(clone2.textContent);
+          var val = key ? tx(whole.replace(key, '')) : '';
+          cur.list.push({ k: key, v: val, state: stateOf(li.className) });
+        }
+        continue;
+      }
+      if (/^DL$/.test(n.tagName)) {
+        if (!cur) { cur = { title: '', rows: [], list: [] }; spec.blocks.push(cur); }
+        var dts = n.querySelectorAll('dt'), dds = n.querySelectorAll('dd');
+        for (var q = 0; q < dts.length && q < dds.length; q++) {
+          cur.rows.push({ k: tx(dts[q].textContent), v: tx(dds[q].textContent), fix: '', state: 'neutral' });
+        }
+        continue;
+      }
+      if (/^(P|DIV)$/.test(n.tagName) && /hint/.test(n.className)) {
+        var p = tx(n.textContent);
+        if (p) spec.notes.push(p);
+      }
+      if (/^DIV$/.test(n.tagName) && /fnd/.test(n.className)) {
+        if (!cur) { cur = { title: '', rows: [], list: [] }; spec.blocks.push(cur); }
+        var sev = n.querySelector('.sev');
+        var head = n.querySelector('.fnd-h b');
+        var what = n.querySelector('.fnd-w');
+        var impact = n.querySelector('.fnd-i');
+        var code = n.querySelector('.fx code');
+        cur.list.push({
+          k: tx((head ? head.textContent : '') + (sev ? ' — ' + tx(sev.textContent) : '')),
+          v: tx((what ? what.textContent : '') + (impact ? ' ' + impact.textContent : '') + (code ? ' — الإصلاح: ' + code.textContent : '')),
+          state: sev ? stateOf(tx(sev.textContent)) : 'neutral'
+        });
+      }
+    }
+    spec.blocks = spec.blocks.filter(function (b) {
+      return !!(b.title || b.rows.length || b.list.length);
+    });
+    return spec;
+  }
+
+  /* ---------- رسم ---------- */
+  function mk(w, h) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function wrap(ctx, text, maxW) {
+    var words = String(text || '').split(' ');
+    var lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = words[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+  function icon(ctx, kind, x, y, s) {
+    ctx.save();
+    ctx.lineWidth = Math.max(2, s * 0.16);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = kind === 'bad' ? C.danger : kind === 'warn' ? C.warn : kind === 'ok' ? C.ok : C.muted;
+    if (kind === 'ok') {
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.18, y + s * 0.55);
+      ctx.lineTo(x + s * 0.42, y + s * 0.78);
+      ctx.lineTo(x + s * 0.84, y + s * 0.24);
+      ctx.stroke();
+    } else if (kind === 'bad') {
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.24, y + s * 0.24);
+      ctx.lineTo(x + s * 0.76, y + s * 0.76);
+      ctx.moveTo(x + s * 0.76, y + s * 0.24);
+      ctx.lineTo(x + s * 0.24, y + s * 0.76);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.5, y + s * 0.16);
+      ctx.lineTo(x + s * 0.9, y + s * 0.82);
+      ctx.lineTo(x + s * 0.1, y + s * 0.82);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.5, y + s * 0.4);
+      ctx.lineTo(x + s * 0.5, y + s * 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function paint(ctx, spec, kind) {
+    var innerW = W - PAD * 2;
+    var y = PAD;
+
+    function setFont(size, weight) { ctx.font = (weight || 'normal') + ' ' + size + 'px ' + FONT; }
+
+    // الخلفية
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, 8000);
+
+    // الهيدر
+    setFont(40, 'bold'); ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.direction = 'ltr';
+    ctx.fillText('PhoneGuard', PAD, y + 34);
+    setFont(20, 'normal'); ctx.fillStyle = C.muted;
+    ctx.fillText('ALAMBRATOR', PAD, y + 64);
+
+    ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = C.ink;
+    setFont(34, 'bold'); ctx.fillText(kind || 'تقرير فحص', W - PAD, y + 32);
+    setFont(20, 'normal'); ctx.fillStyle = C.muted;
+    ctx.fillText(stamp(), W - PAD, y + 62);
+
+    y += 96;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+    y += 34;
+
+    // صندوق الحكم
+    if (spec.verdict) {
+      var lv = spec.verdict.level;
+      var col = lv === 'bad' ? C.danger : lv === 'warn' ? C.warn : lv === 'ok' ? C.ok : C.muted;
+      var boxH = 150;
+      ctx.fillStyle = C.soft; roundRect(ctx, PAD, y, innerW, boxH, 18); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 4; roundRect(ctx, PAD, y, innerW, boxH, 18); ctx.stroke();
+      icon(ctx, lv, W - PAD - 84, y + 46, 56);
+      ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = col;
+      setFont(44, 'bold');
+      var vlines = wrap(ctx, spec.verdict.text, innerW - 200);
+      ctx.fillText(vlines[0], W - PAD - 116, y + 72);
+      if (vlines[1]) { setFont(32, 'bold'); ctx.fillText(vlines[1], W - PAD - 116, y + 114); }
+      if (spec.verdict.score) {
+        ctx.textAlign = 'left'; ctx.direction = 'ltr'; setFont(46, 'bold'); ctx.fillStyle = C.ink;
+        ctx.fillText(arDigits(String(spec.verdict.score).replace(/\s*\/\s*/, ' من ')), PAD + 28, y + 92);
+      }
+      y += boxH + 30;
+    }
+
+    // الأقسام
+    spec.blocks.forEach(function (b) {
+      if (b.title) {
+        setFont(26, 'bold'); ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.direction = 'rtl';
+        ctx.fillText(b.title, W - PAD, y + 24);
+        y += 44;
+      }
+      b.rows.forEach(function (r) {
+        setFont(21, 'normal');
+        var vw = innerW - 250;
+        var vl = wrap(ctx, r.v + (r.fix ? ' — ' + r.fix : ''), vw);
+        var rh = Math.max(46, 20 + vl.length * 28);
+        ctx.fillStyle = C.bg; ctx.fillRect(PAD, y, innerW, rh);
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(PAD, y + rh); ctx.lineTo(W - PAD, y + rh); ctx.stroke();
+        var sc = r.state === 'bad' ? C.danger : r.state === 'warn' ? C.warn : r.state === 'ok' ? C.ok : C.line;
+        ctx.fillStyle = sc; ctx.fillRect(W - PAD - 5, y + 8, 5, rh - 16);
+        ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = C.ink;
+        setFont(21, 'bold');
+        ctx.fillText(wrap(ctx, r.k, 220)[0], W - PAD - 18, y + 30);
+        setFont(21, 'normal'); ctx.fillStyle = C.muted;
+        for (var i = 0; i < vl.length; i++) ctx.fillText(vl[i], W - PAD - 240, y + 30 + i * 28);
+        y += rh + 2;
+      });
+      b.list.forEach(function (r) {
+        setFont(21, 'normal');
+        var vl2 = wrap(ctx, r.v, innerW - 60);
+        var rh2 = 34 + vl2.length * 28;
+        ctx.fillStyle = r.state === 'bad' ? '#fdf2f1' : r.state === 'warn' ? '#fdf8ee' : r.state === 'ok' ? '#f1f9f4' : C.soft;
+        roundRect(ctx, PAD, y, innerW, rh2, 12); ctx.fill();
+        var sc2 = r.state === 'bad' ? C.danger : r.state === 'warn' ? C.warn : r.state === 'ok' ? C.ok : C.line;
+        ctx.fillStyle = sc2; ctx.fillRect(W - PAD - 6, y + 8, 6, rh2 - 16);
+        icon(ctx, r.state, W - PAD - 44, y + 10, 28);
+        ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = C.ink;
+        setFont(22, 'bold'); ctx.fillText(wrap(ctx, r.k, innerW - 90)[0], W - PAD - 54, y + 30);
+        setFont(20, 'normal'); ctx.fillStyle = C.muted;
+        for (var j = 0; j < vl2.length; j++) ctx.fillText(vl2[j], W - PAD - 54, y + 58 + j * 28);
+        y += rh2 + 10;
+      });
+      y += 8;
+    });
+
+    // ملاحظات
+    if (spec.notes && spec.notes.length) {
+      setFont(20, 'normal'); ctx.fillStyle = C.muted; ctx.direction = 'rtl'; ctx.textAlign = 'right';
+      spec.notes.slice(0, 6).forEach(function (n) {
+        wrap(ctx, n, innerW).forEach(function (ln) { ctx.fillText(ln, W - PAD, y + 22); y += 28; });
+        y += 4;
+      });
+      y += 8;
+    }
+
+    // التوقيع
+    y += 10;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+    y += 40;
+    ctx.direction = 'rtl'; ctx.textAlign = 'right'; setFont(20, 'bold'); ctx.fillStyle = C.accent;
+    ctx.fillText('PhoneGuard — ALAMBRATOR', W - PAD, y);
+    ctx.direction = 'ltr'; ctx.textAlign = 'left'; setFont(19, 'normal'); ctx.fillStyle = C.accent2;
+    ctx.fillText('alambrator100k.github.io/PhoneGuard', PAD, y);
+    y += 26;
+    ctx.direction = 'rtl'; ctx.textAlign = 'right'; setFont(17, 'normal'); ctx.fillStyle = C.muted;
+    ctx.fillText('النتيجة من مصادر حقيقية وقت الفحص، واللي مش مقاس بيظهر «غير متاح» — مش معناه سليم.', W - PAD, y);
+    y += PAD;
+
+    return Math.round(y);
+  }
+
+  function render(spec, kind) {
+    var H = 4000, last = null;
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var c = mk(W, H);
+      var ctx = c.getContext('2d');
+      ctx.direction = 'rtl';
+      var y = paint(ctx, spec, kind);
+      if (y <= H) {
+        var out = mk(W, Math.max(320, y));
+        out.getContext('2d').drawImage(c, 0, 0);
+        return out;
+      }
+      last = y;
+      H = Math.ceil(last) + 60;
+    }
+    var out2 = mk(W, Math.max(320, Math.min(H, last || H)));
+    return out2;
+  }
+
+  function save(container, kind) {
+    var spec = collect(container);
+    if (!spec || (!spec.verdict && !spec.blocks.length)) return { ok: false, error: 'مفيش نتيجة تتحمّل — اعمل الفحص الأول' };
+    var canvas = render(spec, kind);
+    var name = 'phoneguard-' + (kind || 'report').replace(/\s+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.png';
+    return new Promise(function (res) {
+      canvas.toBlob(function (blob) {
+        if (!blob) { res({ ok: false, error: 'مقدرتش أجهّز الصورة' }); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+        res({ ok: true, name: name, bytes: blob.size });
+      }, 'image/png');
+    });
+  }
+
+  root.PGReport = { save: save, collect: collect, render: render, _W: W };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ---- assistant.js ---- */
 /* PhoneGuard — مساعد بيتكلم مع المستخدم في آخر الصفحة.
    بيرد بالعامية المصرية، بيشرح أجزاء الموقع، ويساعد في مشكلة أمنية خطوة بخطوة.
@@ -5287,6 +5639,51 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     });
   }
 
+
+  /* تحميل التقرير كصورة */
+  function wireDownload() {
+    if (!window.PGReport) return;
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.dl') : null;
+      if (!b) return;
+      var box = document.querySelector(b.getAttribute('data-src'));
+      var kind = b.getAttribute('data-kind') || 'تقرير';
+      var old = b.textContent;
+      b.disabled = true; b.textContent = 'جاري تجهيز الصورة…';
+      PGReport.save(box, kind).then(function (r) {
+        b.disabled = false;
+        b.textContent = r && r.ok ? 'اتنزلت' : ((r && r.error) || 'مقدرتش أجهّزها');
+        setTimeout(function () { b.textContent = old; }, 2200);
+      }, function () {
+        b.disabled = false; b.textContent = 'مقدرتش أجهّزها';
+        setTimeout(function () { b.textContent = old; }, 2200);
+      });
+    });
+    var watch = { '#urlResult': '#urlResult', '#domainSlot': '#urlResult', '#siteResult': '#siteResult', '#imgAiResult': '#imgAiResult', '#fileResult': '#fileResult' };
+    var t0 = {};
+    Object.keys(watch).forEach(function (sel) {
+      var host = document.querySelector(watch[sel]);
+      var row = document.querySelector('.dl[data-src="' + sel + '"]');
+      var wrap = row ? row.closest('.dlrow') : null;
+      if (!host || !wrap || !window.MutationObserver) return;
+      function check() {
+        var box = document.querySelector(sel);
+        if (!box) { wrap.hidden = true; return; }
+        var has = box.textContent.trim().length >= 20;
+        if (!has) { t0[sel] = 0; wrap.hidden = true; return; }
+        if (!t0[sel]) {
+          t0[sel] = Date.now();
+          setTimeout(check, 60500);
+        }
+        var pending = !!box.querySelector('.spin');
+        var waited = Date.now() - t0[sel];
+        wrap.hidden = pending && waited < 60000;
+      }
+      new MutationObserver(check).observe(host, { childList: true, subtree: true, characterData: true });
+      check();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     $('#urlBtn').onclick = runUrl;
     $('#msgBtn').onclick = runMsg;
@@ -5307,6 +5704,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
       } else { b.textContent = 'حدد وانسخ'; }
     });
     if (window.PGHistory) PGHistory.wire();
+    wireDownload();
     if (window.PGSite) PGSite.wire();
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
