@@ -1021,49 +1021,79 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
       .catch(function (e) { clearTimeout(t); throw e; });
   }
 
-  function post(path, body, t0) {
-    var start = t0 || Date.now();
-    return timeoutFetch(BASE + '/challenge', { method: 'GET', cache: 'no-store' }, 12000)
-      .then(function (r) {
-        if (!r.ok) throw new Error('خدمة التحدي مردّتش (' + r.status + ')');
-        return r.json();
-      })
-      .then(function (ch) {
-        if (!ch || !ch.challenge) throw new Error('تحدي غير مفهوم من الخدمة');
-        return solve(ch.challenge, ch.difficulty).then(function (nonce) {
-          return timeoutFetch(BASE + path, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Aql-Proof': ch.challenge + '.' + nonce },
-            body: JSON.stringify(body)
-          }, 30000);
-        });
-      })
-      .then(function (r) {
-        return r.text().then(function (txt) {
-          var j = null;
-          try { j = JSON.parse(txt); } catch (e) { }
-          if (!r.ok) {
-            var msg = j && j.error && j.error.message ? j.error.message : ('HTTP ' + r.status);
-            throw new Error(msg);
-          }
-          if (!j) throw new Error('رد غير مفهوم من المحرك');
-          j.ms = Date.now() - start;
-          return { ok: true, data: j };
-        });
-      })
-      .catch(function (e) {
-        return { ok: false, error: e && e.message ? e.message : 'تعذّر الوصول للمحرك' };
-      });
+  /* مهلة كل نداء + محاولة إعادة واحدة + رسائل عربية مفهومة بدل نص الخطأ الخام. */
+  function arError(e, timeoutMs) {
+    var m = String((e && e.message) || '');
+    if (/abort/i.test(m)) return 'الفحص اتأخر أكتر من ' + Math.max(5, Math.round(timeoutMs / 1000)) + ' ثانية — جرّب تاني';
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'الاتصال بالخدمة اتقطع — اتأكد من النت وجرّب تاني';
+    if (/خدمة التحدي|تحدي/.test(m)) return 'خدمة الفحص مشغولة دلوقتي — جرّب بعد شوية';
+    return m || 'تعذّر الوصول للمحرك — جرّب تاني';
+  }
+  function retryable(e, status) {
+    if (status === 429 || status === 503 || status === 502 || status === 504) return true;
+    return /abort|Failed to fetch|NetworkError|Load failed|network/i.test(String((e && e.message) || ''));
   }
 
-  function scan(url) { return post('/v1/scan/url', { url: url }); }
+  function post(path, body, t0, opts) {
+    var start = t0 || Date.now();
+    var o = opts || {};
+    var timeoutMs = o.timeout || 30000;
+    var left = (typeof o.retries === 'number') ? o.retries : 1;
+
+    function once() {
+      var status = 0;
+      return timeoutFetch(BASE + '/challenge', { method: 'GET', cache: 'no-store' }, 15000)
+        .then(function (r) {
+          if (!r.ok) { status = r.status; throw new Error('خدمة التحدي مردّتش (' + r.status + ')'); }
+          return r.json();
+        })
+        .then(function (ch) {
+          if (!ch || !ch.challenge) throw new Error('تحدي غير مفهوم من الخدمة');
+          return solve(ch.challenge, ch.difficulty).then(function (nonce) {
+            return timeoutFetch(BASE + path, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Aql-Proof': ch.challenge + '.' + nonce },
+              body: JSON.stringify(body)
+            }, timeoutMs);
+          });
+        })
+        .then(function (r) {
+          status = r.status;
+          return r.text().then(function (txt) {
+            var j = null;
+            try { j = JSON.parse(txt); } catch (e) { }
+            if (!r.ok) {
+              var msg = j && j.error && j.error.message ? j.error.message : ('HTTP ' + r.status);
+              var err = new Error(msg);
+              err.status = r.status;
+              throw err;
+            }
+            if (!j) throw new Error('رد غير مفهوم من المحرك');
+            j.ms = Date.now() - start;
+            return { ok: true, data: j };
+          });
+        })
+        .catch(function (e) {
+          var st = (e && e.status) || status;
+          if (left > 0 && retryable(e, st)) {
+            left -= 1;
+            return once();
+          }
+          return { ok: false, error: arError(e, timeoutMs), aborted: /abort/i.test(String((e && e.message) || '')) };
+        });
+    }
+    return once();
+  }
+
+  function scan(url) { return post('/v1/scan/url', { url: url }, null, { timeout: 45000, retries: 1 }); }
   function scanHash(hash) { return post('/v1/scan/hash', { hash: String(hash || '') }); }
   function vt(url) { return post('/v1/scan/virustotal', { url: url }); }
   function vtFile(hash) { return post('/v1/scan/virustotal/file', { hash: String(hash || '') }); }
-  function domain(url) { return post('/v1/lookup/domain', { url: url }); }
-  function scanFile(payload) { return post('/v1/scan/file', payload || {}); }
+  function domain(url) { return post('/v1/lookup/domain', { url: url }, null, { timeout: 45000, retries: 1 }); }
+  function scanFile(payload) { return post('/v1/scan/file', payload || {}, null, { timeout: 45000, retries: 1 }); }
+  function scanImage(payload) { return post('/v1/scan/image', payload || {}, null, { timeout: 60000, retries: 1 }); }
 
-  root.PGAql = { scan: scan, scanHash: scanHash, vt: vt, vtFile: vtFile, domain: domain, scanFile: scanFile, post: post, solve: solve, BASE: BASE };
+  root.PGAql = { scan: scan, scanHash: scanHash, vt: vt, vtFile: vtFile, domain: domain, scanFile: scanFile, scanImage: scanImage, post: post, solve: solve, BASE: BASE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- services.js ---- */
@@ -3031,11 +3061,12 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   function scan(blob) {
     return toJpegDataUrl(blob, MAXSIDE).then(function (small) {
-      return root.PGAql.post('/v1/scan/image', {
-        image_b64: b64(small.dataUrl),
-        content_type: 'image/jpeg'
-      }).then(function (r) {
-        if (!r.ok) return { ok: false, error: r.error };
+      var payload = { image_b64: b64(small.dataUrl), content_type: 'image/jpeg' };
+      var call = root.PGAql.scanImage
+        ? root.PGAql.scanImage(payload)
+        : root.PGAql.post('/v1/scan/image', payload, null, { timeout: 60000, retries: 1 });
+      return call.then(function (r) {
+        if (!r.ok) return { ok: false, error: r.error || 'الفحص اتأخر — جرّب تاني' };
         var d = r.data || {};
         if (!d.engines && typeof d.verdict === 'undefined') {
           return { ok: false, error: 'رد غير مفهوم من محرك الكشف' };
@@ -3147,7 +3178,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     var host = target.host;
     var q = {};
     q.srv = timed(function () {
-      return AQL.post('/v1/audit/site', { url: target.url }).then(function (r) {
+      return AQL.post('/v1/audit/site', { url: target.url }, null, { timeout: 45000, retries: 1 }).then(function (r) {
         if (!r || !r.ok) throw new Error((r && r.error) || 'ما ردّش');
         return r.data;
       });
