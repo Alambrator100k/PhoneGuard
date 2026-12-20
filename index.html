@@ -4140,6 +4140,9 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   function build(target, p, ms) {
     var sections = [secHeaders(p), secTls(p, target), secDns(p, target), secExposure(p, target),
       secConfig(p, target), secContent(p, target), secBasics(p, target), secRep(p, target)];
+    sections.forEach(function (s) {
+      if (!s.findings.length) OK(s.findings, 'مفيش ملاحظات', 'كل الفحوصات في القسم ده عدّت');
+    });
     var counts = { critical: 0, high: 0, medium: 0, low: 0, info: 0, ok: 0, na: 0 };
     var wsum = 0, total = 0;
     sections.forEach(function (s) {
