@@ -4275,7 +4275,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
         return;
       }
       btn.disabled = true;
-      out.innerHTML = '<p class="hint">بفحص ' + esc(target.host) + '… الفحص بياخد من ٥ لـ٢٠ ثانية حسب سرعة المصادر.</p>';
+      out.innerHTML = '<p class="hint"><span class="spin"></span> بفحص ' + esc(target.host) + '… الفحص بياخد من ٥ لـ٢٠ ثانية حسب سرعة المصادر.</p>';
       audit(target).then(function (res) {
         out.innerHTML = render(res);
         try {
