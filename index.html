@@ -248,13 +248,13 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f6f4f" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z"/><path fill="#fff" d="M11 7h2v6h-2zM11 15h2v2h-2z"/></svg>
     <div>
       <h1>PhoneGuard</h1>
-      <p class="sub">فحص حقيقي بيشتغل على جهازك — التحليل الأساسي محلي، واللي بيطلع من جهازك مكتوب صريح تحت</p>
+      <p class="sub">فحص حقيقي بيشتغل على جهازك — الحكم من محركات فحص حقيقية، واللي بيطلع من جهازك مكتوب صريح تحت</p>
     </div>
   </header>
 
   <section class="card" id="dataCard">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 7c2.7 0 5 1.3 5 3v1H7v-1c0-1.7 2.3-3 5-3z"/></svg> اللي بيطلع من جهازك واللي بيفضل عليه</h2>
-    <p class="hint"><b>على جهازك بس:</b> قراءة الملفات وبياناتها الوصفية، تحليل الصورة الإحصائي، فحص بنية الملفات (APK وZIP وPDF)، سجل الفحوصات (محفوظ في المتصفح)، وكل حسابات الدرجات.</p>
+    <p class="hint"><b>على جهازك بس:</b> قراءة الملف وبياناته الوصفية، وبنية الملف (الامتداد والتوقيع والتشفير واسم الحزمة والصلاحيات)، وحساب البصمات (SHA-256 وSHA-1 وMD5)، وسجل الفحوصات (محفوظ في المتصفح). <b>التحليل الفعلي وحكم النتيجة من المحركات الخارجية بس</b> — مفيش تحليل محلي ولا درجة محلية.</p>
     <p class="hint" style="margin-top:8px"><b>بيطلع بره جهازك، وبس اللي مكتوب هنا:</b></p>
     <ul class="hint" style="margin-top:6px">
       <li><b>الملفات:</b> الملف نفسه مش بيترفع. لو شغّلت فحص البصمة، بيتبعت <b>الهاش (SHA-256)</b> بس لـVirusTotal عن طريق بروكسي Aql.</li>
@@ -263,7 +263,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
       <li><b>الرسائل والمساعد:</b> نص الرسالة أو النسخة المصغّرة من الصورة بيتبعتوا لمحرك عقل (بروكسي Aql) عشان يرد، ومش بيتحفظوا عندنا.</li>
       <li><b>فحص موقع:</b> عنوان الموقع بيتبعت لسيرفر التحليل عشان يقرا الردود والهيدرز من برّه. الفحص ده بيسيب أثر في لوج الموقع، وبيتبعت الطلبات لموقع انت مسموح لك تفحصه بس.</li>
     </ul>
-    <p class="hint" style="margin-top:8px">لو مش عايز أي حاجة تطلع من جهازك، استخدم الأجزاء المحلية بس (بيانات الملف، تحليل الصورة الإحصائي، بنية الملفات) من غير فحص البصمة ولا التحليل بالذكاء الاصطناعي.</p>
+    <p class="hint" style="margin-top:8px">لو مش عايز أي حاجة تطلع من جهازك، اقف عند قراءة الملف وبياناته الوصفية وبنية الملف وحساب البصمات، من غير فحص البصمة عند VirusTotal ولا التحليل بالذكاء الاصطناعي ولا فحص الروابط والمواقع.</p>
   </section>
 
 
@@ -317,7 +317,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
-    <p class="hint">يفحص بيانات الملف، وبصمات أدوات التوليد، والضوضاء، والطيف، والألوان، ويقارن الصورة بنسختها المصغرة المخزنة جواها. النتيجة مؤشرات إحصائية بدرجة ثقة، مش حكم نهائي على الصورة.</p>
+    <p class="hint">بيقرا بيانات الملف المخزنة جواها (الكاميرا، تاريخ التصوير، برنامج التعديل، والنصوص)، وبيبعت نسخة مصغّرة لمحركات كشف التوليد. الحكم من المحركات، ومفيش تحليل صورة محلي.</p>
     <p class="hint" style="margin-top:8px">الكشف الحقيقي «مولّدة ولا لأ» بيحصل بمحركات متخصصة على سيرفرنا: Sightengine (موديل genai) وHugging Face (AI-image-detector)، وكل محرك بيرجع نتيجته لوحده والنسبة بتاعته. اللي فوق مؤشرات من بيانات الصورة نفسها، واللي تحت حكم المحركات — والاتنين مؤشرات للمراجعة مش حكم نهائي.</p>
     <p class="hint" style="margin-top:8px;margin-bottom:8px">الصورة بتتصغّر لـ768px وبتتبعت لسيرفر التحليل، وبعدها لمحركات الكشف. النتيجة دليل للمراجعة مش حكم نهائي.</p>
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
@@ -355,7 +355,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.39/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.39/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.40/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.40/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -379,7 +379,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <div class="cmd"><code>guard url https://example.com/login</code><button class="ghost cpy" data-c="guard url https://example.com/login">نسخ</button><span>فحص رابط: تصيّد، عمر النطاق، مصادر خارجية</span></div>
 
     <h3 class="grp">٧) موقع بتاعك (فحص ثغرات وإعدادات)</h3>
-    <div class="cmd"><code>guard site https://example.com --i-own</code><button class="ghost cpy" data-c="guard site https://example.com --i-own">نسخ</button><span>فحص كامل: هيدرز، شهادة، DNS، مسارات مكشوفة، بورتات، محتوى — ودرجة /100</span></div>
+    <div class="cmd"><code>guard site https://example.com --i-own</code><button class="ghost cpy" data-c="guard site https://example.com --i-own">نسخ</button><span>فحص كامل: هيدرز، شهادة، DNS، مسارات مكشوفة، بورتات، محتوى — ملاحظات بخطورتها وإزاي تتصلح</span></div>
     <div class="cmd"><code>guard headers https://example.com</code><button class="ghost cpy" data-c="guard headers https://example.com">نسخ</button><span>هيدرز الحماية وCORS والكوكيز</span></div>
     <div class="cmd"><code>guard dns example.com</code><button class="ghost cpy" data-c="guard dns example.com">نسخ</button><span>DNS وSPF وDMARC وDKIM وDNSSEC وCAA</span></div>
     <div class="cmd"><code>guard cert example.com</code><button class="ghost cpy" data-c="guard cert example.com">نسخ</button><span>الشهادة وتواريخها وإصدارات TLS المدعومة</span></div>
@@ -459,7 +459,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <p class="hint" style="margin-top:8px">سؤالك ولو رفعت صورة بيتبعتوا لسيرفر التحليل عشان المساعد يرد، فمتبعتش بيانات خاصة (أرقام، أكواد، صور شخصية). والردود دليل للمراجعة مش حكم نهائي.</p>
   </section>
   <footer class="note">
-    التحليل المحلي (بيانات الملف، تحليل الصورة الإحصائي، بنية الملفات، الدرجات) بيحصل جوه المتصفح على جهازك. اللي بيطلع من جهازك هو ده بس: <b>الهاش (SHA-256)</b> للملف لما تشغّل فحص البصمة عند VirusTotal — والملف نفسه مش بيترفع؛ <b>نسخة مصغّرة 768px</b> من الصورة لسيرفر التحليل ولمحركات الكشف (Sightengine وHugging Face) — والصورة الأصلية مش بتترفع؛ <b>نص الرسالة أو النسخة المصغّرة</b> لمحرك عقل (بروكسي Aql) لما تشغّل التحليل بالذكاء الاصطناعي — ومش بيتحفظ عندنا؛ <b>الرابط أو النطاق</b> لخدمات السمعة (urlscan.io · AbuseIPDB · RDAP · OpenPhish) لما تفحص لينك؛ و<b>عنوان الموقع</b> لسيرفر التحليل لما تفحص موقع. شيل بياناتك الخاصة (أرقام، أكواد، أسماء، صور شخصية) قبل أي تحليل بالذكاء الاصطناعي.<br>
+    اللي بيحصل على جهازك: قراءة الملف وبياناته الوصفية، بنية الملف (امتداد/توقيع/تشفير)، وحساب البصمات. التحليل الفعلي وحكم النتيجة من المحركات. اللي بيطلع من جهازك هو ده بس: <b>الهاش (SHA-256)</b> للملف لما تشغّل فحص البصمة عند VirusTotal — والملف نفسه مش بيترفع؛ <b>نسخة مصغّرة 768px</b> من الصورة لسيرفر التحليل ولمحركات الكشف (Sightengine وHugging Face) — والصورة الأصلية مش بتترفع؛ <b>نص الرسالة أو النسخة المصغّرة</b> لمحرك عقل (بروكسي Aql) لما تشغّل التحليل بالذكاء الاصطناعي — ومش بيتحفظ عندنا؛ <b>الرابط أو النطاق</b> لخدمات السمعة (urlscan.io · AbuseIPDB · RDAP · OpenPhish) لما تفحص لينك؛ و<b>عنوان الموقع</b> لسيرفر التحليل لما تفحص موقع. شيل بياناتك الخاصة (أرقام، أكواد، أسماء، صور شخصية) قبل أي تحليل بالذكاء الاصطناعي.<br>
     المشروع مفتوح المصدر: <a href="https://github.com/Alambrator100k/PhoneGuard">github.com/Alambrator100k/PhoneGuard</a>
   </footer>
 </div>
@@ -654,19 +654,13 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     return set;
   }
 
-  function add(list, id, title, detail, weight, evidence) {
-    list.push({ id: id, title: title, detail: detail, weight: weight, evidence: evidence || '' });
-  }
-
   function analyze(raw) {
-    var findings = [], meta = {}, score = 0;
+    var meta = {};
     var input = String(raw || '').trim();
     if (!input) return { ok: false, error: 'اكتب رابط الأول' };
 
     if (/^(javascript|data|vbscript|file|blob):/i.test(input)) {
-      add(findings, 'scheme-danger', 'رابط من نوع خطر',
-        'الرابط ده مش صفحة عادية، ده كود بيتنفذ أو ملف محلي. متفتحوش.', 40, input.slice(0, 40));
-      return finish(input, findings, {}, 40);
+      return { ok: false, error: 'ده مش رابط صفحة على النت (كود أو ملف محلي)، فمفيش محرك يقدر يفحصه' };
     }
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) {
       input = 'http://' + input.replace(/^\/+/, '');
@@ -690,216 +684,9 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     meta.scheme = u.protocol.replace(':', '');
     meta.port = u.port;
 
-    if (u.protocol === 'http:') {
-      add(findings, 'no-https', 'الرابط مش مؤمّن (http)',
-        'الاتصال مش مشفّر، أي حاجة بتكتبها ممكن تتقرا في الطريق.', 12, 'http://');
-    }
-    if (u.username || u.password) {
-      add(findings, 'credentials', 'الرابط فيه يوزر وباسورد جوّاه',
-        'الحيلة دي بتخلي المتصفح يبان كأنه رايح لموقع تاني وهو رايح لحاجة تانية خالص.', 30,
-        u.username + '@' + host);
-    }
-    var rawHost = String(input).replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[\/?#]/)[0];
-    rawHost = rawHost.split('@').pop().replace(/^\[|\]$/g, '').split(':')[0].toLowerCase();
-    var obfIp = null;
-    if (/^(0x[0-9a-f]+|\d{6,})$/i.test(rawHost)) obfIp = rawHost;
-    else if (/^0x[0-9a-f]+(\.0x[0-9a-f]+){1,3}$/i.test(rawHost)) obfIp = rawHost;
-    else if (/^0\d{1,3}(\.0?\d{1,3}){1,3}$/.test(rawHost) && !/^0\./.test(rawHost)) obfIp = rawHost;
-    else if (rawHost !== host && /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) obfIp = rawHost;
-    if (obfIp) {
-      add(findings, 'ip-obfuscated', 'عنوان IP مكتوب بشكل متخفي',
-        'الاسم ده مش اسم موقع، ده عنوان IP مكتوب بنظام تاني (عشري/ست عشري/ثماني) عشان يبان كأنه دومين. ' +
-        'المتصفح بيفكّه ويروح لعنوان حقيقي. الشكل المكتوب: ' + obfIp,
-        24, obfIp);
-    }
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.indexOf(':') >= 0) {
-      add(findings, 'ip-host', 'الرابط رايح لعنوان IP مش اسم موقع',
-        'المواقع الحقيقية نادرًا بتستخدم IP في اللينك. ده أسلوب شائع في صفحات النصب.', 18, host);
-    }
-    if (host.indexOf('xn--') >= 0) {
-      add(findings, 'punycode', 'اسم الموقع فيه حروف مخفية (xn--)',
-        'الاسم اللي بتشوفه مش الاسم الحقيقي. بعد فك التشفير بيطلع: ' + uniHost, 26, uniHost);
-    }
-    var sc = scriptsIn(uniHost);
-    var scKeys = Object.keys(sc).filter(function (k) { return k !== 'latin'; });
-    if (scKeys.length && sc.latin) {
-      add(findings, 'mixed-script', 'اسم الموقع بيخلط حروف من لغتين',
-        'فيه حروف شكلها زي الإنجليزية بس هي من أبجدية تانية (' + scKeys.join(', ') +
-        '). ده أشهر أسلوب لتقليد المواقع.', 34, uniHost);
-    }
-    if (/[\u202a-\u202e\u2066-\u2069\u200b-\u200f\ufeff]/.test(input)) {
-      add(findings, 'invisible-chars', 'الرابط فيه حروف مش باينة',
-        'فيه علامات تحكم مخفية بتقلب ترتيب الحروف عشان تخبي الاسم الحقيقي.', 28, 'U+200B/U+202E');
-    }
-    if (/[^\x00-\x7F]/.test(host) && host.indexOf('xn--') < 0) {
-      add(findings, 'unicode-host', 'اسم الموقع فيه حروف عربي أو غير إنجليزي',
-        'مش خطر بحد ذاته، بس لازم تتأكد إن الاسم هو اللي متوقع بالظبط: ' + uniHost, 6, uniHost);
-    }
-    if (host.length > 40 || host.split('.').length > 4) {
-      add(findings, 'long-host', 'اسم الموقع طويل أو فيه ساب-دومينات كتير',
-        'بيتستخدم عشان يخبي النطاق الحقيقي في آخر اللينك.', 10, host);
-    }
-    var tld = uniHost.split('.').pop();
-    if (SUSPICIOUS_TLDS[tld]) {
-      add(findings, 'bad-tld', 'امتداد النطاق (. ' + tld + ') مشهور في مواقع النصب',
-        'الامتدادات الرخيصة دي بتتستخدم كتير في صفحات التصيّد والمواقع المؤقتة.', SUSPICIOUS_TLDS[tld], '.' + tld);
-    }
-    if (SHORTENERS.indexOf(reg) >= 0) {
-      add(findings, 'shortener', 'الرابط مختصر (الوجهة مخفية)',
-        'اللينك المختصر بيخبي الموقع الحقيقي. لازم تفكّه الأول قبل ما تفتحه.', 12, reg);
-    }
-    if (FREE_HOSTS.some(function (h) { return uniHost === h || uniHost.slice(-(h.length + 1)) === '.' + h; })) {
-      add(findings, 'free-host', 'مستضاف على خدمة استضافة مجانية',
-        'النصب كتير على الخدمات المجانية دي لأنها بتخلي الموقع يطلع في دقايق وبيتشال بسهولة.', 14, uniHost);
-    }
-    var label0 = uniHost.split('.')[0];
-    var hyphens = (label0.match(/-/g) || []).length;
-    if (hyphens >= 3) {
-      add(findings, 'hyphens', 'اسم الموقع فيه شرطات كتير',
-        'زي whatsapp-support-secure-login: الشرطات بتخلي الاسم يبان مقنع.', 8, label0);
-    }
-
-    /* تقليد العلامات التجارية */
-    var brandHit = null;
-    var normHost = uniHost.replace(/[-_.]/g, '');
-    BRANDS.forEach(function (b) {
-      var token = b[0], real = b[1];
-      if (brandHit) return;
-      if (uniHost.indexOf(token) < 0 && normHost.indexOf(token.replace(/[-_.]/g, '')) < 0) return;
-      if (reg === real || uniHost === real || reg === 'www.' + real) return;
-      if (uniHost === token + '.' + real) return;
-      if (uniHost.slice(-(real.length + 1)) === '.' + real) return; /* ساب-دومين حقيقي */
-      brandHit = { token: token, real: real };
-    });
-    if (brandHit) {
-      add(findings, 'brand-fake', 'بيقلّد موقع ' + brandHit.token,
-        'اسم ' + brandHit.token + ' موجود في اللينك (ولو مقسوم بشرطات زي face-book)، ' +
-        'بس النطاق الحقيقي هو ' + brandHit.real + ' مش ' + reg + '.', 30, uniHost);
-    } else {
-      BRANDS.forEach(function (b) {
-        var real = b[1], realLabel = real.split('.')[0];
-        if (brandHit || reg === real) return;
-        var lab = reg.split('.')[0];
-        if (lab.length < 4 || realLabel.length < 4) return;
-        if (!/[a-z]/.test(lab)) return;
-        if (Math.abs(lab.length - realLabel.length) > 2) return;
-        var d = lev(lab, realLabel);
-        if (d > 0 && d <= 2) {
-          brandHit = { token: b[0], real: real, typo: lab };
-        }
-      });
-      if (brandHit) {
-        add(findings, 'typosquat', 'اسم قريب جدًا من ' + brandHit.real + ' بس مش هو',
-          'النطاق اللي في اللينك ' + brandHit.typo + ' مش ' + brandHit.real +
-          '. الفرق حرف أو اتنين، وده أسلوب تقليد مباشر.', 32, brandHit.typo);
-      }
-    }
-
-    /* الكلمات في المسار */
-    var lowerPath = path.toLowerCase();
-    var hitWords = SUSPICIOUS_WORDS.filter(function (w) { return lowerPath.indexOf(w) >= 0; });
-    if (hitWords.length >= 2) {
-      add(findings, 'words-stack', 'المسار فيه كلمات تصيّد متراكمة',
-        'كلمات زي (' + hitWords.slice(0, 5).join(', ') + ') في نفس اللينك من غير ما يكون الموقع نفسه معروف.',
-        Math.min(22, 8 + hitWords.length * 4), hitWords.join(' '));
-    } else if (hitWords.length === 1) {
-      add(findings, 'words', 'كلمة مريبة في المسار: ' + hitWords[0],
-        'الكلمة لوحدها مش دليل، بس بتزيد الشك لما تبقى مع حاجات تانية.', 6, hitWords[0]);
-    }
-    var arHits = ARABIC_SCAM_WORDS.filter(function (w) {
-      try { return decodeURIComponent(lowerPath).indexOf(w) >= 0 || lowerPath.indexOf(encodeURIComponent(w).toLowerCase()) >= 0; }
-      catch (e) { return lowerPath.indexOf(w) >= 0; }
-    });
-    if (arHits.length) {
-      add(findings, 'arabic-scam', 'كلمات إغراء بالعربي: ' + arHits.slice(0, 4).join('، '),
-        'الشحن المجاني والهدايا والشدات مش بتيجي من لينك في واتساب.', 14, arHits.join(' '));
-    }
-
-    /* امتدادات الملفات */
-    var extMatch = lowerPath.match(/\.([a-z0-9]{2,5})(?:$|[?#&"'\s])/g) || [];
-    var exts = extMatch.map(function (m) { return m.replace(/[^a-z0-9]/g, ''); })
-      .filter(function (e, i, a) { return a.indexOf(e) === i; });
-    var worst = 0, worstExt = '';
-    exts.forEach(function (e) {
-      if (BAD_EXT[e] && BAD_EXT[e] > worst) { worst = BAD_EXT[e]; worstExt = e; }
-    });
-    if (worst) {
-      add(findings, 'bad-ext', 'اللينك بيحمّل ملف .' + worstExt,
-        'اللينك بيودّي على تنزيل ملف تنفيذي أو أرشيف. متفتحوش غير لو انت اللي طلبته من المصدر نفسه.',
-        worst, '.' + worstExt);
-    }
-    if (exts.length >= 2) {
-      add(findings, 'double-ext', 'الملف فيه امتدادين: ' + exts.join(' ثم '),
-        'زي invoice.pdf.apk: الامتداد الأخير هو اللي بيتنفذ، والأول مجرد تمويه.', 26, exts.join('.'));
-    }
-
-    /* ترميز مخفي */
-    if (/%00|%2e%2e|%2f%2f|%5c/i.test(input)) {
-      add(findings, 'encoded', 'فيه ترميز مخفي في اللينك',
-        'النسبة المئوية دي بتخفي حروف زي النقطة والسلاش عشان تخدع الفلاتر.', 14, '%xx');
-    }
-    var b64ish = path.match(/[A-Za-z0-9+/=_-]{28,}/);
-    if (b64ish) {
-      add(findings, 'base64ish', 'فيه جزء طويل مش مفهوم في اللينك',
-        'غالبًا بيانات متشفرة جوه اللينك، بيستخدمها النصب عشان يخبي الهدف أو يمرر بياناتك.', 8,
-        b64ish[0].slice(0, 24) + '…');
-    }
-    if (input.length > 130) {
-      add(findings, 'long-url', 'اللينك طويل جدًا (' + input.length + ' حرف)',
-        'اللينكات الطويلة بتخبي الجزء المهم في آخرها.', 6, String(input.length));
-    }
-    if (u.port && ['80', '443', ''].indexOf(u.port) < 0) {
-      add(findings, 'odd-port', 'الموقع شغال على بورت غريب (' + u.port + ')',
-        'المواقع العادية بتستخدم 443. البورتات التانية بتبان في سيرفرات مؤقتة أو تحت سيطرة المهاجم.', 10, u.port);
-    }
-    var redir = null;
-    u.searchParams.forEach(function (v, k) {
-      if (redir) return;
-      if (REDIRECT_PARAMS.indexOf(k.toLowerCase()) >= 0 && /^https?:\/\//i.test(v)) redir = { k: k, v: v };
-    });
-    if (redir) {
-      add(findings, 'redirect', 'اللينك بيودّي لموقع تاني من جواه',
-        'الباراميتر ' + redir.k + ' بيحوّلك لـ ' + redir.v.slice(0, 80) +
-        '. الموقع اللي بتشوفه مش الموقع اللي هتوصل له.', 16, redir.k);
-    }
-
-    /* علامات إيجابية */
-    var isKnown = KNOWN_GOOD.some(function (d) {
-      return reg === d || uniHost.slice(-(d.length + 1)) === '.' + d;
-    });
-    if (isKnown) {
-      meta.known = true;
-      score -= 12;
-    }
-    if (u.protocol === 'https:') score -= 2;
-
-    /* قواعد مركبة */
-    var ids = findings.map(function (f) { return f.id; });
-    if (ids.indexOf('brand-fake') >= 0 || ids.indexOf('typosquat') >= 0) {
-      if (ids.indexOf('bad-tld') >= 0 || ids.indexOf('free-host') >= 0 || ids.indexOf('shortener') >= 0) {
-        add(findings, 'combo', 'تقليد علامة + استضافة/امتداد مشبوه',
-          'التركيبة دي مع بعض معناها حملة تصيّد شغالة، مش مجرد اسم غريب.', 20, 'combo');
-      }
-    }
-    if (ids.indexOf('bad-ext') >= 0 && ids.indexOf('brand-fake') >= 0) {
-      add(findings, 'combo2', 'تقليد علامة + تحميل ملف',
-        'ده نمط توزيع برامج ضارة تحت اسم شركة معروفة. أخطر تركيبة في القايمة.', 25, 'combo');
-    }
-
-    findings.forEach(function (f) { score += f.weight; });
-    return finish(input, findings, meta, score);
+    return { ok: true, input: input, meta: meta };
   }
 
-  function finish(input, findings, meta, score) {
-    score = Math.max(0, Math.min(100, Math.round(score)));
-    var level, label;
-    if (score >= 55) { level = 'danger'; label = 'خطر'; }
-    else if (score >= 25) { level = 'warn'; label = 'مشبوه'; }
-    else { level = 'ok'; label = 'مفيهوش علامات خطر'; }
-    findings.sort(function (a, b) { return b.weight - a.weight; });
-    return { ok: true, input: input, score: score, level: level, label: label,
-      findings: findings, meta: meta };
-  }
 
   /* فحص عمر النطاق من RDAP — الطلب الوحيد اللي بيخرج من الجهاز، وبيتبعت فيه اسم النطاق بس */
   function rdapLookup(host, timeoutMs) {
@@ -1241,125 +1028,6 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* ---- message.js ---- */
-/* PhoneGuard — تحليل رسالة أو إشعار: أنماط النصب، الروابط اللي جواها، وطلبات الأكواد */
-(function (root) {
-  'use strict';
-
-  var PATTERNS = [
-    { id: 'otp-ask', w: 30, ar: 'بيطلب منك كود تحقق أو OTP',
-      detail: 'مفيش جهة رسمية بتطلب منك الكود اللي بيوصلك في رسالة. الكود ده مفتاح حسابك.',
-      re: [/(ابعت|قول|عطني|اديني|بلغني|وفر|زودني)\s*(لي|ليا|لى)?\s*(ال)?(كود|رمز|أو تي بي|otp)/i,
-           /\b(otp|one[- ]time code|verification code)\b/i,
-           /(كود|رمز)\s*(التحقق|التفعيل|الدخول)/i] },
-    { id: 'pin-ask', w: 32, ar: 'بيطلب منك رقم سري أو PIN',
-      detail: 'أي حد بيطلب رقمك السري أو الـPIN بيحاول ياخد حسابك أو فلوسك. البنك مش بيطلبها أبدًا.',
-      re: [/(رقمك|رقم)\s*(السري|السرّي)/i, /\b(pin|password|كلمة المرور|الباسورد)\b/i] },
-    { id: 'card-ask', w: 34, ar: 'بيطلب بيانات كارت',
-      detail: 'رقم الكارت وCVV والرقم اللي ورا الكارت — دي حاجات مفيش حد بيطلبها في رسالة أو مكالمة.',
-      re: [/(رقم|أرقام)\s*(الكارت|البطاقة|الفيزا)/i, /\b(cvv|card number|expiry)\b/i] },
-    { id: 'money-ask', w: 22, ar: 'بيطلب تحويل فلوس أو دفع',
-      detail: 'طلب تحويل في رسالة من رقم غريب أو حساب جديد هو أشهر شكل للنصب.',
-      re: [/(حوّل|حول|ابعت|دفع)\s*(فلوس|مبلغ|المبلغ|مصاريف)/i,
-           /(فودافون كاش|انستاباي|محفظة|فوري|instapay|vodafone cash)/i,
-           /\b(transfer|wire|send money|gift card)\b/i] },
-    { id: 'urgency', w: 14, ar: 'لغة استعجال وتهديد',
-      detail: 'الاستعجال عشان ما تفكرش. الجهات الرسمية بتدي وقت وبتبعت ورقة مكتوبة.',
-      re: [/(خلال|في غضون)\s*(٢٤|24|٤٨|48|ساعة|ساعات|يوم)/i,
-           /(فورًا|فورا|حالًا|حالا|بسرعة|آخر فرصة|اخر فرصة)/i,
-           /(هيتقفل|سيتم إغلاق|هيتم إيقاف|إيقاف|تجميد|حظر)/i,
-           /\b(urgent|immediately|final warning|suspended|blocked)\b/i] },
-    { id: 'prize', w: 24, ar: 'جائزة أو ربح من غير مشاركة',
-      detail: 'الجوايز اللي بتيجي من غير مسابقة شاركت فيها هي طعم للتصيّد.',
-      re: [/(مبروك|فزت|كسبت|ربحت|جائزة|هدية)/i, /\b(congratulations|you won|prize|reward)\b/i] },
-    { id: 'delivery', w: 16, ar: 'شحنة أو طرد متأخر',
-      detail: 'رسايل «طرد متوقف، ادفع رسوم» منتشرة جدًا وبتبان من شركات شحن حقيقية.',
-      re: [/(طرد|شحنة|باقة|رسوم جمركية|عنوان غير صحيح|تعذر التسليم)/i,
-           /\b(parcel|package|shipment|customs fee|delivery failed)\b/i] },
-    { id: 'account-threat', w: 18, ar: 'حساب هيتقفل أو محتاج تفعيل',
-      detail: 'الرسايل دي بتخليك تدوس بسرعة. افتح التطبيق الرسمي بنفسك بدل ما تدوس على اللينك.',
-      re: [/(حسابك|حسابك البنكي)\s*(هيتقفل|سيتم إغلاقه|معلق|مقفول|يحتاج|مراجعة)/i,
-           /(تحديث البيانات|تأكيد الهوية|التحقق من الحساب)/i,
-           /\b(verify your account|account locked|unusual activity)\b/i] },
-    { id: 'job-scam', w: 16, ar: 'شغل أو دخل من البيت بفلوس سريعة',
-      detail: 'إعلانات «شغل من البيت بأرباح يومية» غالبًا بتخلص بطلب تحويل أو بيانات بنك.',
-      re: [/(شغل|عمل)\s*(من البيت|اونلاين|أونلاين)/i, /(أرباح|ربح)\s*(يومي|سريع|مضمون)/i,
-           /\b(work from home|daily profit|guaranteed income)\b/i] },
-    { id: 'crypto', w: 20, ar: 'عملات رقمية أو محفظة',
-      detail: 'طلب محفظة أو «عبارة الاسترداد» معناه سرقة. مفيش حد محتاج العبارة دي غيرك.',
-      re: [/(عبارة|كلمات)\s*(الاسترداد|الاستعادة|السرية)/i, /\b(seed phrase|recovery phrase|airdrop|wallet connect)\b/i] },
-    { id: 'impersonate', w: 12, ar: 'بيقول إنه جهة رسمية',
-      detail: 'ادعاء إنه بنك أو شركة أو دعم فني. الجهات دي بتبعت من أرقامها المعروفة ومش بتطلب بيانات.',
-      re: [/(البنك|خدمة العملاء|الدعم الفني|شركة|مصلحة|هيئة|وزارة)/i,
-           /\b(bank|support team|customer service|security team)\b/i] }
-  ];
-
-  var URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"'\)\]،؛]+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|info|xyz|top|tk|ml|ga|cf|gq|link|click|site|online|shop|store|app|dev|me|ly|io|co|eg|sa|ae|ru|cn|pw|su|ws|cc|icu|buzz|cyou|vip|live|life|world|today|support|help|finance|money|bank|secure|verify)(?:\/[^\s<>"'\)\]،؛]*)?)/gi;
-
-  function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
-
-  function extractUrls(text) {
-    var m = String(text || '').match(URL_RE) || [];
-    return uniq(m.map(function (u) {
-      return u.replace(/[.,;:!?]+$/, '');
-    }));
-  }
-
-  function analyze(text) {
-    var raw = String(text || '').trim();
-    if (!raw) return { ok: false, error: 'اكتب الرسالة الأول' };
-    var findings = [], score = 0;
-    PATTERNS.forEach(function (p) {
-      var hit = null;
-      p.re.some(function (re) { var m = raw.match(re); if (m) { hit = m[0]; return true; } return false; });
-      if (hit) {
-        findings.push({ id: p.id, title: p.ar, detail: p.detail, weight: p.w, evidence: hit });
-        score += p.w;
-      }
-    });
-
-    var links = extractUrls(raw);
-    var linkReports = [];
-    if (links.length) {
-      if (links.length >= 3) {
-        findings.push({ id: 'many-links', title: 'الرسالة فيها ' + links.length + ' روابط',
-          detail: 'رسالة رسمية عادة فيها لينك واحد أو مفيش. الروابط الكتير علامة إعلان أو تصيّد.',
-          weight: 12, evidence: String(links.length) });
-        score += 12;
-      }
-      links.forEach(function (l) {
-        var r = root.PGUrl && root.PGUrl.analyze ? root.PGUrl.analyze(l) : null;
-        linkReports.push({ url: l, report: r });
-        if (r && r.ok) score += Math.round(r.score * 0.5);
-      });
-    } else if (/(اضغط|دوس|افتح|ادخل)\s*(هنا|على|الرابط|اللينك)/i.test(raw)) {
-      findings.push({ id: 'click-ask', title: 'بيقولك تدوس على لينك مش موجود',
-        detail: 'مفيش لينك في النص، بس فيه طلب ضغط. غالبًا اللينك في رسالة تانية أو صورة.',
-        weight: 10, evidence: 'click' });
-      score += 10;
-    }
-
-    if (/(\+?\d[\d\s\-]{7,})/.test(raw) && /(كلم|اتصل|رن|whatsapp|واتساب|تليجرام|telegram)/i.test(raw)) {
-      findings.push({ id: 'call-me', title: 'بيقولك تتواصل على رقم',
-        detail: 'التحويل لرقم تاني بيخرجك من القناة الرسمية. كلّم الرقم اللي على ظهر الكارت أو الموقع الرسمي.',
-        weight: 10, evidence: 'phone' });
-      score += 10;
-    }
-
-    score = Math.max(0, Math.min(100, Math.round(score)));
-    var level = score >= 55 ? 'danger' : score >= 25 ? 'warn' : 'ok';
-    var label = score >= 55 ? 'رسالة خطرة — متتعاملش معاها'
-      : score >= 25 ? 'مشبوهة — محتاجة تدقيق' : 'مفيش أنماط نصب معروفة في الرسالة دي';
-    return {
-      ok: true, score: score, level: level, label: label,
-      findings: findings.sort(function (a, b) { return b.weight - a.weight; }),
-      links: linkReports, charCount: raw.length
-    };
-  }
-
-  root.PGMsg = { analyze: analyze, extractUrls: extractUrls, PATTERNS: PATTERNS };
-})(typeof window !== 'undefined' ? window : globalThis);
-
 /* ---- imgmeta.js ---- */
 /* PhoneGuard — تحليل بيانات الصورة (الحاوية + EXIF + XMP + بصمات مولدات AI) */
 (function (root) {
@@ -1661,412 +1329,6 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   root.PGImgMeta = { parseMeta: parseMeta, sniff: sniff, AI_KEYS: AI_KEYS, CAMERA_MAKES: CAMERA_MAKES };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* ---- imgpixels.js ---- */
-/* PhoneGuard — تحليل بكسلات الصورة: ضوضاء، DCT، طيف، ألوان، حدود.
-   الطرق دي كلها إحصائية. بتدي مؤشرات قوية، بس مش دليل قاطع لوحدها. */
-(function (root) {
-  'use strict';
-
-  function toGray(img) {
-    var d = img.data, n = img.width * img.height, g = new Float32Array(n);
-    for (var i = 0, p = 0; i < n; i++, p += 4) {
-      g[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
-    }
-    return g;
-  }
-
-  function residual(g, w, h) {
-    var r = new Float32Array(w * h);
-    for (var y = 1; y < h - 1; y++) {
-      for (var x = 1; x < w - 1; x++) {
-        var i = y * w + x;
-        r[i] = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w];
-      }
-    }
-    return r;
-  }
-
-  function blockStats(r, w, h, bs) {
-    var blocks = [];
-    for (var by = 1; by + bs < h; by += bs) {
-      for (var bx = 1; bx + bs < w; bx += bs) {
-        var sum = 0, sum2 = 0, cnt = 0;
-        for (var y = by; y < by + bs; y++) {
-          for (var x = bx; x < bx + bs; x++) {
-            var v = r[y * w + x];
-            sum += Math.abs(v); sum2 += v * v; cnt++;
-          }
-        }
-        var meanAbs = sum / cnt;
-        blocks.push({ meanAbs: meanAbs, varv: sum2 / cnt - meanAbs * meanAbs, bx: bx, by: by });
-      }
-    }
-    return blocks;
-  }
-
-  function percentile(arr, p) {
-    if (!arr.length) return 0;
-    var a = arr.slice().sort(function (x, y) { return x - y; });
-    return a[Math.min(a.length - 1, Math.max(0, Math.floor(a.length * p)))];
-  }
-
-  function autocorrFlat(g, r, w, h, blocks) {
-    var flat = blocks.slice().sort(function (a, b) { return a.meanAbs - b.meanAbs; })
-      .slice(0, Math.max(1, Math.floor(blocks.length * 0.25)));
-    var num = 0, den = 0, numV = 0;
-    flat.forEach(function (b) {
-      for (var y = b.by; y < b.by + 8; y++) {
-        for (var x = b.bx + 1; x < b.bx + 7; x++) {
-          var i = y * w + x;
-          num += r[i] * r[i + 1];
-          numV += r[i] * r[i + w];
-          den += r[i] * r[i];
-        }
-      }
-    });
-    return { h: den ? num / den : 0, v: den ? numV / den : 0 };
-  }
-
-  var COS = (function () {
-    var t = [];
-    for (var u = 0; u < 8; u++) {
-      t[u] = [];
-      for (var x = 0; x < 8; x++) t[u][x] = Math.cos((2 * x + 1) * u * Math.PI / 16);
-    }
-    return t;
-  })();
-
-  function dct8(block) {
-    var out = new Float32Array(64);
-    for (var u = 0; u < 8; u++) {
-      for (var v = 0; v < 8; v++) {
-        var s = 0;
-        for (var x = 0; x < 8; x++) {
-          for (var y = 0; y < 8; y++) {
-            s += block[y * 8 + x] * COS[u][x] * COS[v][y];
-          }
-        }
-        var cu = u === 0 ? 0.3536 : 0.5, cv = v === 0 ? 0.3536 : 0.5;
-        out[u * 8 + v] = cu * cv * s;
-      }
-    }
-    return out;
-  }
-
-  function hfEnergy(g, w, h) {
-    var tot = 0, hf = 0, mid = 0, block = new Float32Array(64), n = 0;
-    for (var by = 0; by + 8 <= h; by += 8) {
-      for (var bx = 0; bx + 8 <= w; bx += 8) {
-        for (var y = 0; y < 8; y++) {
-          for (var x = 0; x < 8; x++) block[y * 8 + x] = g[(by + y) * w + bx + x] - 128;
-        }
-        var c = dct8(block);
-        for (var i = 0; i < 64; i++) {
-          var e = c[i] * c[i];
-          tot += e;
-          var u = (i / 8) | 0, v = i % 8;
-          var f = u + v;
-          if (f >= 10) hf += e; else if (f >= 4) mid += e;
-        }
-        n++;
-      }
-    }
-    return { ratio: tot ? hf / tot : 0, midRatio: tot ? mid / tot : 0, blocks: n };
-  }
-
-  function fft1d(re, im) {
-    var n = re.length, i, j, k, m, len, ang, wr, wi, tr, ti;
-    for (i = 1, j = 0; i < n; i++) {
-      var bit = n >> 1;
-      for (; j & bit; bit >>= 1) j ^= bit;
-      j ^= bit;
-      if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
-    }
-    for (len = 2; len <= n; len <<= 1) {
-      ang = -2 * Math.PI / len;
-      wr = Math.cos(ang); wi = Math.sin(ang);
-      for (i = 0; i < n; i += len) {
-        var cr = 1, ci = 0;
-        for (k = 0; k < len / 2; k++) {
-          var a = i + k, b = a + len / 2;
-          tr = re[b] * cr - im[b] * ci;
-          ti = re[b] * ci + im[b] * cr;
-          re[b] = re[a] - tr; im[b] = im[a] - ti;
-          re[a] += tr; im[a] += ti;
-          var ncr = cr * wr - ci * wi;
-          ci = cr * wi + ci * wr; cr = ncr;
-        }
-      }
-    }
-  }
-
-  function spectrum(g, w, h, size) {
-    size = size || 128;
-    var re = [], im = [], x, y;
-    for (y = 0; y < size; y++) {
-      re.push(new Float32Array(size)); im.push(new Float32Array(size));
-      for (x = 0; x < size; x++) {
-        var sx = Math.floor(x * w / size), sy = Math.floor(y * h / size);
-        var v = g[sy * w + sx] - 128;
-        var wy = 0.5 - 0.5 * Math.cos(2 * Math.PI * y / (size - 1));
-        var wx = 0.5 - 0.5 * Math.cos(2 * Math.PI * x / (size - 1));
-        re[y][x] = v * wy * wx;
-      }
-    }
-    for (y = 0; y < size; y++) fft1d(re[y], im[y]);
-    var colRe = new Float32Array(size), colIm = new Float32Array(size);
-    for (x = 0; x < size; x++) {
-      for (y = 0; y < size; y++) { colRe[y] = re[y][x]; colIm[y] = im[y][x]; }
-      fft1d(colRe, colIm);
-      for (y = 0; y < size; y++) { re[y][x] = colRe[y]; im[y][x] = colIm[y]; }
-    }
-    var mag = new Float32Array(size * size), total = 0;
-    for (y = 0; y < size; y++) {
-      for (x = 0; x < size; x++) {
-        var m = Math.sqrt(re[y][x] * re[y][x] + im[y][x] * im[y][x]);
-        mag[y * size + x] = m; total += m;
-      }
-    }
-    return { mag: mag, size: size, total: total };
-  }
-
-  function spectralPeaks(sp) {
-    var size = sp.size, mag = sp.mag, cx = size / 2, cy = size / 2;
-    var spikes = 0, maxRatio = 0, bestR = 0;
-    for (var y = 2; y < size / 2; y++) {
-      for (var x = 2; x < size / 2; x++) {
-        var v = mag[y * size + x];
-        if (v <= 0) continue;
-        var nb = 0, cnt = 0;
-        for (var dy = -2; dy <= 2; dy++) {
-          for (var dx = -2; dx <= 2; dx++) {
-            if (!dx && !dy) continue;
-            nb += mag[(y + dy) * size + (x + dx)]; cnt++;
-          }
-        }
-        var local = nb / cnt;
-        if (!local) continue;
-        var ratio = v / local;
-        var rad = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
-        if (ratio > 8 && rad > 6) {
-          spikes++;
-          if (ratio > maxRatio) { maxRatio = ratio; bestR = rad; }
-        }
-      }
-    }
-    return { spikes: spikes, maxRatio: maxRatio, radius: bestR };
-  }
-
-  function colorStats(img) {
-    var d = img.data, n = img.width * img.height;
-    var satSum = 0, sat2 = 0, clipped = 0, dark = 0;
-    var uniq = new Set(), rg = 0, yb = 0;
-    for (var i = 0, p = 0; i < n; i++, p += 4) {
-      var r = d[p], gg = d[p + 1], b = d[p + 2];
-      var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
-      var s = mx === 0 ? 0 : (mx - mn) / mx;
-      satSum += s; sat2 += s * s;
-      if (mx >= 254 && (mx - mn) < 12) clipped++;
-      if (mx <= 3) dark++;
-      rg += r - gg; yb += 0.5 * (r + gg) - b;
-      if (uniq.size < 200000 && (i % 3 === 0)) uniq.add((r >> 2) << 12 | (gg >> 2) << 6 | (b >> 2));
-    }
-    var satMean = satSum / n;
-    return {
-      satMean: satMean,
-      satStd: Math.sqrt(Math.max(0, sat2 / n - satMean * satMean)),
-      clippedRatio: clipped / n,
-      darkRatio: dark / n,
-      uniqColors: uniq.size,
-      colorfulness: Math.sqrt((rg / n) * (rg / n) + (yb / n) * (yb / n))
-    };
-  }
-
-  function edgeStats(g, w, h) {
-    var sum = 0, n = 0, strong = 0, blockJump = 0, bn = 0;
-    for (var y = 1; y < h - 1; y++) {
-      for (var x = 1; x < w - 1; x++) {
-        var i = y * w + x;
-        var gx = g[i + 1] - g[i - 1], gy = g[i + w] - g[i - w];
-        var m = Math.sqrt(gx * gx + gy * gy);
-        sum += m; n++;
-        if (m > 60) strong++;
-        if (x % 8 === 0) { blockJump += Math.abs(g[i] - g[i - 1]); bn++; }
-      }
-    }
-    return { gradMean: sum / n, strongEdgeRatio: strong / n, blockiness: bn ? blockJump / bn : 0 };
-  }
-
-  function histogram(g) {
-    var hb = new Float32Array(256), n = g.length;
-    for (var i = 0; i < n; i++) hb[Math.min(255, Math.max(0, Math.round(g[i])))]++;
-    var ent = 0, empty = 0;
-    for (i = 0; i < 256; i++) {
-      var p = hb[i] / n;
-      if (p > 0) ent -= p * Math.log2(p); else empty++;
-    }
-    return { entropy: ent, emptyBins: empty };
-  }
-
-  /* مقارنة الصورة بالصورة المصغرة اللي جوه EXIF */
-  function compareThumb(mainGray, mw, mh, thumbGray, tw, th) {
-    var S = 32, a = new Float32Array(S * S), b = new Float32Array(S * S);
-    var x, y;
-    for (y = 0; y < S; y++) {
-      for (x = 0; x < S; x++) {
-        a[y * S + x] = mainGray[Math.floor(y * mh / S) * mw + Math.floor(x * mw / S)];
-        b[y * S + x] = thumbGray[Math.floor(y * th / S) * tw + Math.floor(x * tw / S)];
-      }
-    }
-    var ma = 0, mb = 0;
-    for (var i = 0; i < a.length; i++) { ma += a[i]; mb += b[i]; }
-    ma /= a.length; mb /= b.length;
-    var num = 0, da = 0, db = 0;
-    for (i = 0; i < a.length; i++) {
-      var daa = a[i] - ma, dbb = b[i] - mb;
-      num += daa * dbb; da += daa * daa; db += dbb * dbb;
-    }
-    return da && db ? num / Math.sqrt(da * db) : 0;
-  }
-
-  function analyzePixels(img) {
-    var g = toGray(img), w = img.width, h = img.height;
-    var r = residual(g, w, h);
-    var blocks = blockStats(r, w, h, 8);
-    var floor = percentile(blocks.map(function (b) { return b.meanAbs; }), 0.2);
-    var medVar = percentile(blocks.map(function (b) { return b.varv; }), 0.5);
-    var ac = autocorrFlat(g, r, w, h, blocks);
-    var hf = hfEnergy(g, w, h);
-    var sp = spectrum(g, w, h, Math.min(128, Math.max(64, Math.floor(Math.min(w, h) / 4))));
-    var peaks = spectralPeaks(sp);
-    var col = colorStats(img);
-    var ed = edgeStats(g, w, h);
-    var hist = histogram(g);
-    return {
-      width: w, height: h,
-      noiseFloor: floor, blockVarMedian: medVar,
-      acH: ac.h, acV: ac.v,
-      hfRatio: hf.ratio, midRatio: hf.midRatio,
-      spikes: peaks.spikes, spikeMax: peaks.maxRatio, spikeRadius: peaks.radius,
-      sat: col, edges: ed, hist: hist
-    };
-  }
-
-  /* تحويل الأرقام لمؤشرات مفهومة + وزن كل مؤشر */
-  function score(meta, m) {
-    var out = [], score = 0;
-    function add(title, detail, weight, verdict) {
-      out.push({ title: title, detail: detail, weight: weight, verdict: verdict });
-      score += weight;
-    }
-
-    /* ---------- 1) أدلة قاطعة من الملف نفسه ---------- */
-    if (meta.generatorPrompt) {
-      add('الملف فيه بيانات مولد صور بالكامل',
-        'جوه الصورة فيه سطر بيوصف الصورة بالكلمات وإعدادات التوليد (Steps / Sampler / CFG / Seed). ' +
-        'ده مش بيحصل إلا لو الصورة طلعت من أداة زي Stable Diffusion أو ComfyUI أو Automatic1111.',
-        45, 'ai');
-    }
-    if (meta.aiHits && meta.aiHits.length) {
-      add('اسم أداة توليد مكتوب جوه بيانات الصورة',
-        'العلامات اللي اتلقت: ' + meta.aiHits.slice(0, 8).join('، ') + '.',
-        meta.c2pa ? 25 : 35, 'ai');
-    }
-    if (meta.c2pa) {
-      add('الصورة فيها Content Credentials (C2PA)',
-        'C2PA ده توقيع بيقول الصورة اتعملت أو اتعدلت بأداة إيه. وجوده معناه إن فيه سجل تعديل رقمي، ' +
-        'ومحتاجه نقراه من جوه الملف. لو فيه "trainedAlgorithmicMedia" يبقى الصورة مولدة بالذكاء الاصطناعي رسميًا.',
-        12, 'ai-maybe');
-    }
-    if (meta.hasCameraExif && meta.cameraMakeKnown) {
-      add('بيانات كاميرا حقيقية موجودة',
-        'الكاميرا: ' + (meta.exif.tags.make || '') + ' ' + (meta.exif.tags.model || '') +
-        (meta.exif.tags.dateTimeOriginal ? ' — تاريخ التصوير: ' + meta.exif.tags.dateTimeOriginal : '') + '.',
-        -22, 'real');
-    } else if (!meta.hasCameraExif) {
-      add('مفيش أي بيانات كاميرا (EXIF)',
-        'الصور اللي بتتصور بالموبايل بتحتوي عادة على اسم الجهاز ووقت التصوير. غيابها ممكن يكون ' +
-        'لأن الصورة اتشالت بياناتها (واتساب وتليجرام بيعملوا كده) أو لأنها مش صورة كاميرا من الأساس.',
-        6, 'ai-maybe');
-    }
-
-    /* ---------- 2) الضوضاء ---------- */
-    if (m.noiseFloor < 0.55) {
-      add('مستوى الضوضاء شبه معدوم في المناطق الهادئة',
-        'المتوسط ' + m.noiseFloor.toFixed(2) + ' (الصور الحقيقية عادة من 0.8 لفوق). ده بيحصل في الصور ' +
-        'المولدة، لأن مفيش حساس كاميرا بيسيب أثر ضوضاء.',
-        18, 'ai');
-    } else if (m.noiseFloor < 1.1) {
-      add('ضوضاء أقل من المعتاد',
-        'المتوسط ' + m.noiseFloor.toFixed(2) + '. ممكن تكون صورة حقيقية اتنضفت بفلتر، أو مولدة.',
-        8, 'ai-maybe');
-    } else {
-      add('فيه ضوضاء حساس طبيعية',
-        'المتوسط ' + m.noiseFloor.toFixed(2) + ' وده في مدى الكاميرات الحقيقية.',
-        -10, 'real');
-    }
-    if (Math.abs(m.acH) < 0.06 && Math.abs(m.acV) < 0.06 && m.noiseFloor < 1.5) {
-      add('الضوضاء مش مترابطة بين البكسلات المتجاورة',
-        'الترابط الأفقي ' + m.acH.toFixed(2) + ' والرأسي ' + m.acV.toFixed(2) + '. ضوضاء الحساس الحقيقية ' +
-        'مترابطة؛ الضوضاء الصناعية اللي بتتضاف بعد التوليد بتكون عشوائية.',
-        10, 'ai-maybe');
-    }
-
-    /* ---------- 3) الترددات والطيف ---------- */
-    if (m.hfRatio < 0.02) {
-      add('تفاصيل عالية التردد قليلة جدًا',
-        'نسبة الطاقة في التفاصيل الدقيقة ' + (m.hfRatio * 100).toFixed(2) + '%. الصور المولدة والمكبرة ' +
-        'صناعيًا بتفقد التفاصيل الدقيقة دي.',
-        12, 'ai-maybe');
-    }
-    if (m.spikes > 40) {
-      add('نمط دوري في الطيف (' + m.spikes + ' قمة)',
-        'فيه قمم متكررة في الترددات، وده أثر مشهور لعمليات التكبير بالشبكات العصبية (upsampling). ' +
-        'أقوى قمة عند نصف قطر ' + m.spikeRadius.toFixed(1) + '.',
-        14, 'ai-maybe');
-    }
-
-    /* ---------- 4) الألوان ---------- */
-    if (m.sat.clippedRatio > 0.02) {
-      add('نسبة عالية من البكسلات المحروقة في الإضاءة',
-        (m.sat.clippedRatio * 100).toFixed(1) + '% من البكسلات وصلت أقصى إضاءة. المولدات بتحب تعمل ' +
-        'إضاءة درامية، بس الكاميرا الحقيقية بتحافظ على تفاصيل أكتر.',
-        8, 'ai-maybe');
-    }
-    if (m.sat.satMean > 0.55 && m.sat.satStd < 0.18) {
-      add('تشبع لوني عالي وموحّد',
-        'متوسط التشبع ' + m.sat.satMean.toFixed(2) + ' وانحرافه ' + m.sat.satStd.toFixed(2) +
-        '. الألوان الفاقعة المتساوية من غير تنوع = بصمة أسلوب مولّد.',
-        10, 'ai-maybe');
-    }
-    if (m.hist.entropy > 7.6 && m.noiseFloor < 1) {
-      add('توزيع الإضاءة ناعم جدًا مع ضوضاء قليلة',
-        'الإنتروبيا ' + m.hist.entropy.toFixed(2) + ' بت وده ناتج عن تدرجات ناعمة مثالية.',
-        6, 'ai-maybe');
-    }
-    if (m.edges.blockiness > 6 && meta.format === 'jpeg') {
-      add('أثر ضغط JPEG قوي على حدود البلوكات',
-        'الفرق على حدود كل 8 بكسل ' + m.edges.blockiness.toFixed(1) + '. معناه إن الصورة اتحفظت أو ' +
-        'اتعاد ضغطها أكتر من مرة، وده بيحصل كتير لما حد ينزّل صورة ويعيد حفظها.',
-        6, 'edit');
-    }
-    return { findings: out, score: Math.round(Math.max(0, Math.min(100, score))) };
-  }
-
-  function verdictOf(score, hasStrongAi) {
-    if (hasStrongAi) return { level: 'ai', label: 'بيانات مولد صور موجودة جوه الملف — دليل قوي، مش إثبات نهائي (البيانات دي ممكن تتشال أو تتزوّر)' };
-    if (score >= 55) return { level: 'ai', label: 'مؤشرات قوية إنها مولدة — مؤشرات إحصائية، مش حكم نهائي' };
-    if (score >= 28) return { level: 'maybe', label: 'مؤشرات متوسطة — محتاجة تدقيق' };
-    if (score >= 10) return { level: 'weak', label: 'مؤشرات ضعيفة' };
-    return { level: 'real', label: 'مفيش مؤشرات توليد في الفحص ده (مش دليل إنها حقيقية)' };
-  }
-
-  root.PGImgPixels = {
-    analyzePixels: analyzePixels, score: score, verdictOf: verdictOf,
-    toGray: toGray, compareThumb: compareThumb, residual: residual
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
 /* ---- bytes.js ---- */
 /* PhoneGuard — تحليل أي ملف: بصمات، نوع حقيقي، إنتروبيا، نصوص، مؤشرات خطر */
 (function (root) {
@@ -2346,8 +1608,8 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   }
 
   function deepCheck(bytes, base, zip) {
-    var out = [], score = 0;
-    function add(title, detail, w) { out.push({ title: title, detail: detail, weight: w }); score += w; }
+    var out = [];
+    function add(title, detail, w) { out.push({ title: title, detail: detail, weight: w }); }
 
     if (base && base.type === 'pdf') {
       PDF_RISK.forEach(function (row) {
@@ -2369,8 +1631,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
       if (names.length > 3000) add('عدد ملفات كبير جوه الأرشيف (' + names.length + ')', 'أرشيف ضخم — راجعه قبل ما تفك ضغطه.', 4);
     }
 
-    score = Math.max(0, Math.min(100, Math.round(score)));
-    return { findings: out, score: score };
+    return { findings: out };
   }
 
   root.PGBytes = { deepCheck: deepCheck, md5: md5, hex: hex, sniff: sniff, entropy: entropy,
@@ -2600,82 +1861,6 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     'com.netflix.mediaclient', 'com.spotify.music', 'com.discord',
     'com.vodafone.eg', 'com.orange.eg', 'com.binance.dev', 'com.paypal.android.p2pmobile'];
 
-  function scoreApk(info) {
-    var out = [], score = 0;
-    function add(title, detail, weight) { out.push({ title: title, detail: detail, weight: weight }); score += weight; }
-
-    var perms = info.manifest ? info.manifest.permissions : [];
-    var permScore = 0, permList = [];
-    perms.forEach(function (p) {
-      if (DANGEROUS[p]) { permScore += DANGEROUS[p]; permList.push(p.replace('android.permission.', '')); }
-    });
-    var has = function (x) { return perms.indexOf(x) >= 0; };
-
-    if (permList.length) {
-      add('صلاحيات حساسة: ' + permList.length,
-        permList.slice(0, 12).join('، ') + (permList.length > 12 ? ' وكمان ' + (permList.length - 12) : ''),
-        Math.min(34, Math.round(permScore * 0.6)));
-    }
-    if (has('android.permission.SEND_SMS') && (has('android.permission.READ_SMS') || has('android.permission.RECEIVE_SMS'))) {
-      add('قراءة وإرسال رسائل SMS مع بعض',
-        'التركيبة دي هي بصمة تطبيقات سحب الأكواد والاشتراكات الخفية. تطبيق عادي مش محتاجها.', 22);
-    }
-    if ((has('android.permission.BIND_ACCESSIBILITY_SERVICE') || has('android.permission.BIND_NOTIFICATION_LISTENER_SERVICE')) &&
-      (has('android.permission.SYSTEM_ALERT_WINDOW') || has('android.permission.REQUEST_INSTALL_PACKAGES'))) {
-      add('إمكانية وصول + نوافذ فوق التطبيقات',
-        'التركيبة دي بتخلي التطبيق يقدر يشوف كل حاجة على الشاشة ويحط نافذة فوقها ويضغط بدالك. ' +
-        'دي بصمة برامج سرقة الحسابات البنكية على أندرويد.', 28);
-    }
-    if (info.manifest && info.manifest.flags && info.manifest.flags.debuggable) {
-      add('التطبيق قابل للتتبع (debuggable)', 'أي حد يقدر يوصله ويعدل في بياناته. متستخدمهوش لحاجة فيها فلوس.', 16);
-    }
-    if (info.manifest && info.manifest.flags && info.manifest.flags.cleartext) {
-      add('بيسمح باتصالات غير مشفرة', 'البيانات ممكن تتقرا في الطريق.', 8);
-    }
-    if (info.manifest && info.manifest.targetSdk && info.manifest.targetSdk < 30) {
-      add('مبني لإصدار أندرويد قديم (targetSdk ' + info.manifest.targetSdk + ')',
-        'التطبيقات القديمة بتاخد صلاحيات أوسع ومفيهاش قيود الخصوصية الجديدة.', 8);
-    }
-    if (info.signing && !info.signing.v1 && !info.signing.v2) {
-      add('التطبيق مش موقّع', 'أي حد يقدر يعدل فيه ويعيد توزيعه.', 20);
-    }
-    var pkg = info.manifest ? info.manifest.package : null;
-    if (pkg) {
-      var fake = KNOWN_APPS.filter(function (k) {
-        if (k === pkg) return false;
-        var a = k.split('.'), b = pkg.split('.');
-        return a.length === b.length && a.slice(0, -1).join('.') === b.slice(0, -1).join('.');
-      });
-      if (fake.length) {
-        add('اسم الحزمة بيقلّد تطبيق مشهور', pkg + ' — التطبيق الأصلي اسمه ' + fake[0] + '.', 26);
-      }
-    }
-    if (info.entries) {
-      var nativeLibs = info.entries.filter(function (e) { return /^lib\/.+\/lib.+\.so$/.test(e.name); });
-      if (nativeLibs.length > 6) {
-        add('فيه ' + nativeLibs.length + ' مكتبة أصلية (native)',
-          'التطبيقات العادية بتضم مكتبة أو اتنين. العدد الكبير ممكن يكون تشفير أو حماية ضد التحليل.', 6);
-      }
-      var dexCount = info.entries.filter(function (e) { return /^classes\d*\.dex$/.test(e.name); }).length;
-      if (dexCount > 3) add('عدد ملفات الكود ' + dexCount, 'حجم كود كبير — بيصعّب المراجعة اليدوية.', 4);
-      var ratio = 0;
-      info.entries.forEach(function (e) {
-        if (e.usize > 1000000 && e.csize > 0 && e.usize / e.csize > 60) ratio++;
-      });
-      if (ratio) add('فيه ملفات مضغوطة بنسبة غريبة', 'ممكن تكون قنبلة ضغط (zip bomb) أو بيانات متشفرة.', 10);
-    }
-    if (info.strings && info.strings.hits && info.strings.hits.length) {
-      var top = info.strings.hits.slice(0, 6);
-      add('مؤشرات في الكود: ' + top.length,
-        top.map(function (h) { return h.token + ' — ' + h.why; }).join(' | '),
-        Math.min(30, top.reduce(function (s, h) { return s + h.weight; }, 0) / 2));
-    }
-    if (info.entropy > 7.5) {
-      add('الملف شبه مشفر بالكامل (إنتروبيا ' + info.entropy.toFixed(2) + ')',
-        'مفيش نصوص مفهومة كتير. ممكن يكون متشفر أو مضغوط بقوة عشان يخفي محتواه.', 8);
-    }
-    return { findings: out, score: Math.round(Math.max(0, Math.min(100, score))) };
-  }
 
   function analyzeApk(bytes, base) {
     var zip = readZip(bytes);
@@ -2703,13 +1888,12 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
         strings: base ? base.strings : null,
         entropy: base ? base.entropy : 0
       };
-      info.score = scoreApk(info);
       return info;
     });
   }
 
   root.PGApk = { readZip: readZip, parseAxml: parseAxml, analyzeApk: analyzeApk,
-    signingInfo: signingInfo, scoreApk: scoreApk, readEntry: readEntry };
+    signingInfo: signingInfo, readEntry: readEntry };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- hashcheck.js ---- */
@@ -4146,13 +3330,6 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   }
 
   /* ---------- الحساب والعرض ---------- */
-  function scoreOf(sec) {
-    var real = sec.findings.filter(function (f) { return f.sev !== 'na'; });
-    if (!real.length) return null;
-    var pen = 0;
-    real.forEach(function (f) { if (SEV[f.sev]) pen += SEV[f.sev].w; });
-    return Math.max(0, 100 - pen);
-  }
 
   function build(target, p, ms) {
     var sections = [secHeaders(p), secTls(p, target), secDns(p, target), secExposure(p, target),
@@ -4161,19 +3338,9 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
       if (!s.findings.length) OK(s.findings, 'مفيش ملاحظات', 'كل الفحوصات في القسم ده عدّت');
     });
     var counts = { critical: 0, high: 0, medium: 0, low: 0, info: 0, ok: 0, na: 0 };
-    var wsum = 0, total = 0;
     sections.forEach(function (s) {
-      s.score = scoreOf(s);
       s.findings.forEach(function (f) { counts[f.sev] = (counts[f.sev] || 0) + 1; });
-      if (s.score !== null) { total += s.score * s.weight; wsum += s.weight; }
     });
-    var score = wsum ? Math.round(total / wsum) : null;
-    var grade;
-    if (score === null) grade = { level: 'maybe', text: 'مش مقيس' };
-    else if (score >= 90) grade = { level: 'ok', text: 'قوي' };
-    else if (score >= 70) grade = { level: 'maybe', text: 'مقبول مع ملاحظات' };
-    else if (score >= 40) grade = { level: 'warn', text: 'ضعيف' };
-    else grade = { level: 'danger', text: 'خطر' };
 
     var sources = [
       { name: 'سيرفر الفحص (بروكسي عقل)', ok: p.srv.ok, note: p.srv.ok ? 'رد — هيدرز وتحويلات ومسارات' : ('ما ردّش: ' + cut(p.srv.error || '', 50)) },
@@ -4185,7 +3352,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     if (p.headerFrom === 'hackertarget') sources.push({ name: 'HackerTarget (هيدرز)', ok: true, note: 'رد — الهيدرز الخام للموقع' });
 
     return {
-      host: target.host, url: target.url, ip: p.ip, score: score, grade: grade,
+      host: target.host, url: target.url, ip: p.ip,
       counts: counts, sections: sections, sources: sources, ms: ms, headerFrom: p.headerFrom
     };
   }
@@ -4208,9 +3375,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   function render(res) {
     var c = res.counts;
-    var head = '<div class="verdict ' + res.grade.level + '">' +
-      (res.score === null ? 'درجة أمان الموقع: غير متاح' : 'درجة أمان الموقع: ' + res.score + '/100 · ' + esc(res.grade.text)) +
-      '</div>' +
+    var head = '<div class="verdict maybe">ملاحظات الفحص — من قراءة رد الموقع نفسه</div>' +
       '<p class="hint" style="margin-top:8px">' + (function () {
         var parts = [];
         if (c.critical) parts.push('حرجة ' + c.critical);
@@ -4226,25 +3391,26 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     var rows = res.sections.map(function (s) {
       var bad = s.findings.filter(function (f) { return f.sev === 'critical' || f.sev === 'high'; }).length;
       var mid = s.findings.filter(function (f) { return f.sev === 'medium' || f.sev === 'low'; }).length;
-      var cls = s.score === null ? 'neutral' : (bad ? 'bad' : mid ? 'warn' : 'ok');
+      var na = s.findings.filter(function (f) { return f.sev === 'na'; }).length;
+      var cls = bad ? 'bad' : (mid ? 'warn' : 'ok');
       var notes = [];
       if (bad) notes.push(bad + ' خطير');
       if (mid) notes.push(mid + ' ملاحظة');
+      if (na) notes.push(na + ' غير مقيس');
       return '<tr class="' + cls + '"><th>' + esc(s.title) + '</th><td dir="auto">' +
-        (s.score === null ? 'غير مقيس' : s.score + '/100') +
-        (notes.length ? ' · ' + notes.join(' · ') : ' · مفيش ملاحظات') + '</td></tr>';
+        (notes.length ? notes.join(' · ') : 'مفيش ملاحظات') + '</td></tr>';
     }).join('');
-    var summary = '<h3 style="font-size:.95rem;margin:16px 0 6px">الدرجة على الأقسام</h3>' +
-      '<table><tr><th>القسم</th><td>الدرجة والملاحظات</td></tr>' + rows + '</table>';
+    var summary = '<h3 style="font-size:.95rem;margin:16px 0 6px">الملاحظات على الأقسام</h3>' +
+      '<table><tr><th>القسم</th><td>الملاحظات</td></tr>' + rows + '</table>';
 
     var body = res.sections.map(function (s) {
       var issues = s.findings.filter(function (f) { return f.sev !== 'ok' && f.sev !== 'na'; });
       var oks = s.findings.filter(function (f) { return f.sev === 'ok'; });
       var nas = s.findings.filter(function (f) { return f.sev === 'na'; });
       var out = '<h3 style="font-size:.95rem;margin:18px 0 6px">' + esc(s.title) +
-        (s.score === null ? ' <span class="tag">غير مقيس</span>' : ' <span class="tag">' + s.score + '/100</span>') + '</h3>';
+        (issues.length ? ' <span class="tag">' + issues.length + ' ملاحظة</span>' : '') + '</h3>';
       if (issues.length) out += issues.map(findingHtml).join('');
-      else if (s.score !== null) out += '<p class="hint">مفيش ملاحظات في القسم ده.</p>';
+      else out += '<p class="hint">مفيش ملاحظات في القسم ده.</p>';
       if (nas.length) out += '<p class="hint">' + nas.map(function (f) { return esc(f.title) + ': ' + esc(f.what); }).join(' — ') + '</p>';
       if (oks.length) out += '<p class="hint">سليم: ' + oks.map(function (f) { return esc(f.title) + ' (' + esc(cut(f.what, 46)) + ')'; }).join(' · ') + '</p>';
       return out;
@@ -4295,9 +3461,9 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
         out.innerHTML = render(res);
         try {
           if (window.PGHistory) {
-            PGHistory.add({ kind: 'موقع', target: String(target.host).slice(0, 200), level: res.grade.level,
-              label: (res.score === null ? 'غير مقيس' : res.score + '/100 · ' + res.grade.text),
-              score: res.score, html: out.innerHTML });
+            PGHistory.add({ kind: 'موقع', target: String(target.host).slice(0, 200), level: 'maybe',
+              label: ([res.counts.critical ? res.counts.critical + ' حرجة' : '', res.counts.high ? res.counts.high + ' عالية' : '', res.counts.medium ? res.counts.medium + ' متوسطة' : ''].filter(Boolean).join(' · ') || 'مفيش ملاحظات'),
+              score: null, html: out.innerHTML });
           }
         } catch (e) {}
       }, function (e) {
@@ -4682,12 +3848,12 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.39/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.40/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
-    '- فحص رسالة: أنماط نصية محلية (طلب كود أو OTP، جائزة، استعجال، روابط، جهات اتصال) + تحليل بالذكاء الاصطناعي بيرجّع حكم ودرجة وأسباب وخطوات.',
+    '- فحص رسالة: تحليل بالذكاء الاصطناعي (محرك عقل) بيرجّع حكم ودرجة وأسباب وخطوات. مفيش تحليل أنماط محلي في الصفحة، والحكم من المحرك.',
     '- فحص رابط: شكل اللينك ونطاقه وبيانات تسجيل النطاق (عمره) لما تكون متاحة؛ مش بيزور اللينك ولا بيفتحه.',
-    '- فحص صورة: بمجرد اختيار الصورة أو سحبها الفحص بيبدأ على طول. (أ) مؤشرات محلية من بيانات الملف: EXIF، وجود الكاميرا، برنامج التعديل، مستوى الضوضاء، طاقة التفاصيل، الإنتروبيا، ومقارنة بالنسخة المصغرة. (ب) محركان خارجيان متخصصان، وكل واحد بيرجع نسبة احتمال إن الصورة مولّدة بالذكاء الاصطناعي + حكم، والمحرك اللي يفشل بيظهر «مش متاح».',
+    '- فحص صورة: بمجرد اختيار الصورة أو سحبها الفحص بيبدأ على طول. (أ) قراءة بيانات الملف المخزنة جواها: EXIF، الكاميرا، تاريخ التصوير، برنامج التعديل — حقائق مش حكم. (ب) محركان خارجيان متخصصان، وكل واحد بيرجع نسبة احتمال إن الصورة مولّدة بالذكاء الاصطناعي + حكم، والحكم من المحرك، والمحرك اللي يفشل بيظهر «مش متاح». مفيش تحليل صورة محلي.',
     '- فحص ملف أو APK: بصمات SHA-256 وMD5، النوع الحقيقي، الإنتروبيا، نصوص وروابط جوه الملف، وللـAPK اسم الحزمة والصلاحيات والتوقيع، وفحص البصمة عند VirusTotal لما يكون متاح.',
     '- أوامر أداة تيرمكس (guard) بالحرف:',
     '  guard = فحص كامل للجهاز من جوه (تطبيقات، صلاحيات، روت، ملفات مشبوهة).',
@@ -5736,7 +4902,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.39/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.40/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
