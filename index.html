@@ -254,7 +254,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card" id="dataCard">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 7c2.7 0 5 1.3 5 3v1H7v-1c0-1.7 2.3-3 5-3z"/></svg> اللي بيطلع من جهازك واللي بيفضل عليه</h2>
-    <p class="hint"><b>على جهازك بس:</b> قراءة الملف وبياناته الوصفية، وبنية الملف (الامتداد والتوقيع والتشفير واسم الحزمة والصلاحيات)، وحساب البصمات (SHA-256 وSHA-1 وMD5)، وسجل الفحوصات (محفوظ في المتصفح). <b>التحليل الفعلي وحكم النتيجة من المحركات الخارجية بس</b> — مفيش تحليل محلي ولا درجة محلية.</p>
+    <p class="hint"><b>على جهازك بس:</b> قراءة الملف وبياناته الوصفية، وبنية الملف (الامتداد والتوقيع والتشفير واسم الحزمة والصلاحيات)، وحساب البصمات (SHA-256 وSHA-1، وMD5 للملفات تحت ٤٠ ميجا)، وسجل الفحوصات (محفوظ في المتصفح). <b>التحليل الفعلي وحكم النتيجة من المحركات الخارجية بس</b> — مفيش تحليل محلي ولا درجة محلية.</p>
     <p class="hint" style="margin-top:8px"><b>بيطلع بره جهازك، وبس اللي مكتوب هنا:</b></p>
     <ul class="hint" style="margin-top:6px">
       <li><b>الملفات:</b> الملف نفسه مش بيترفع. لو شغّلت فحص البصمة، بيتبعت <b>الهاش (SHA-256)</b> بس لـVirusTotal عن طريق بروكسي Aql.</li>
@@ -306,7 +306,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm-1 14-3.5-3.5L9 11l2 2 4.5-4.5L17 10l-6 6z"/></svg> فحص موقع: ثغرات وإعدادات أمان</h2>
-    <p class="hint">يفحص موقع أو دومين من برّه: هيدرز الحماية (CSP وHSTS وغيرهما)، الشهادة وTLS، التحويلات، المسارات المكشوفة مثل <b>/.git/config</b> و<b>/.env</b>، الكوكيز وCORS، DNS وSPF وDMARC وDKIM وDNSSEC، البورتات المفتوحة، وبصمة التقنية — وكل ملاحظة جنبها إزاي تتصلح.</p>
+    <p class="hint">يفحص موقع أو دومين من برّه: هيدرز الحماية (CSP وHSTS وغيرهما)، الشهادة وTLS، التحويلات، المسارات المكشوفة مثل <b>/.git/config</b> و<b>/.env</b>، الكوكيز وCORS، DNS وSPF وDMARC وDKIM وDNSSEC، البورتات المفتوحة، وكشف النسخ المسرّبة في هيدرز السيرفر (Server / X-Powered-By) — وكل ملاحظة جنبها إزاي تتصلح.</p>
     <p class="hint" style="margin-top:8px"><b>اقرأ ده قبل ما تشغّل:</b> فحص موقع مش بتاعك من غير إذن مكتوب مخالف للقانون. الفحص بيبعت طلبات حقيقية للموقع، وبيتسجل في اللوج بتاعه. افحص موقعك أو موقع مسموح لك بيه بس.</p>
     <textarea id="siteInput" placeholder="https://example.com" spellcheck="false"></textarea>
     <label class="own"><input type="checkbox" id="siteOwn"> أؤكد إني مالك الموقع ده أو عندي إذن بفحصه</label>
@@ -329,7 +329,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h7l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5L13 3.5zM8 12h8v1.5H8V12zm0 3h8v1.5H8V15zm0-6h5v1.5H8V9z"/></svg> فحص ملف أو تطبيق APK</h2>
-    <p class="hint">بصمات SHA-256/MD5، نوع الملف الحقيقي، الإنتروبيا، النصوص والروابط جواه، وللـAPK: اسم الحزمة والصلاحيات والتوقيع.</p>
+    <p class="hint">بصمات SHA-256 وSHA-1 (وMD5 للملفات تحت ٤٠ ميجا)، نوع الملف الحقيقي، الإنتروبيا، النصوص والروابط جواه، وللـAPK: اسم الحزمة والصلاحيات، وكشف وجود التوقيع وإصداره (v1/v2/v3) — ده كشف وجود مش تحقق تشفيري من صحة التوقيع.</p>
     <div class="drop" id="fileDrop">اسحب ملف هنا أو اضغط للاختيار<input type="file" id="fileInput" hidden></div>
     <div class="result" id="fileResult"></div>
     <div class="row dlrow" hidden><button class="ghost dl" data-src="#fileResult" data-kind="فحص ملف">تحميل تقرير الملف كصورة</button></div>
@@ -355,7 +355,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.47/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.47/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -3858,7 +3858,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.47/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
     '- فحص رسالة: تحليل بالذكاء الاصطناعي (محرك عقل) بيرجّع حكم ودرجة وأسباب وخطوات. مفيش تحليل أنماط محلي في الصفحة، والحكم من المحرك.',
@@ -4693,7 +4693,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
             '<dt>النوع الحقيقي</dt><dd>' + esc(base.typeDesc) + '</dd>' +
             '<dt>SHA-256</dt><dd>' + esc(base.sha256 || 'مش متاح') + '</dd>' +
             '<dt>SHA-1</dt><dd>' + esc(base.sha1 || '') + '</dd>' +
-            '<dt>MD5</dt><dd>' + esc(base.md5 || '') + '</dd>' +
+            '<dt>MD5</dt><dd>' + (base.md5 ? esc(base.md5) : 'مش محسوب — الملف أكبر من ٤٠ ميجا') + '</dd>' +
             '<dt>الإنتروبيا</dt><dd>' + base.entropy.toFixed(2) + ' / 8</dd>' +
             '</dl>';
           if (apk && apk.manifest) {
@@ -4702,7 +4702,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
               '<dt>اسم الحزمة</dt><dd>' + esc(m.package || '؟') + '</dd>' +
               '<dt>الإصدار</dt><dd>' + esc(m.versionName || '؟') + ' (' + esc(m.versionCode || '؟') + ')</dd>' +
               '<dt>أقل إصدار</dt><dd>' + esc(m.minSdk || '؟') + ' / المستهدف ' + esc(m.targetSdk || '؟') + '</dd>' +
-              '<dt>التوقيع</dt><dd>' + (apk.signing.v2 ? 'v2/v3 ' : '') + (apk.signing.v1 ? 'v1' : '') + (apk.signing.v1 || apk.signing.v2 ? '' : 'مفيش توقيع') + '</dd>' +
+              '<dt>التوقيع</dt><dd>' + ((apk.signing.v1 || apk.signing.v2) ? ((apk.signing.v2 ? 'v2/v3 ' : '') + (apk.signing.v1 ? 'v1' : '') + ' — كشف وجود التوقيع وإصداره، مش تحقق تشفيري من صحته') : 'مفيش بلوك توقيع ظاهر') + '</dd>' +
               '<dt>المكوّنات</dt><dd>أنشطة ' + m.components.activities + '، خدمات ' + m.components.services + '، مستقبلات ' + m.components.receivers + '</dd>' +
               '<dt>الصلاحيات</dt><dd>' + (m.permissions.length ? esc(m.permissions.map(function (x) { return x.replace('android.permission.', ''); }).join('، ')) : 'مفيش') + '</dd>' +
               '</dl>';
@@ -4958,7 +4958,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.47/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
