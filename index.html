@@ -226,6 +226,11 @@ label.own { display: flex; align-items: flex-start; gap: 8px; font-size: .85rem;
 label.own input { margin-top: 3px; accent-color: var(--accent); }
 .tag { display: inline-block; font-size: .72rem; color: var(--ok); border: 1px solid var(--line); border-radius: 8px; padding: 1px 6px; margin-right: 6px; }
 #siteResult table th, #siteResult table td { overflow-wrap: anywhere; word-break: break-word; }
+/* أي جدول في أي كارت: النصوص الطويلة (لينكات/رسائل خطأ) تلتف بدل ما تمدّ الصفحة أفقياً */
+.result table { table-layout: fixed; width: 100%; }
+.result table th { width: 34%; }
+.result table th, .result table td { overflow-wrap: anywhere; word-break: break-word; }
+.result, .verdict { overflow-wrap: anywhere; }
 
 /* فحص الموقع */
 .fnd { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; background: var(--card); }
@@ -356,7 +361,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.50/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.50/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.51/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.51/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -836,6 +841,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     var m = String((e && e.message) || '');
     if (/abort/i.test(m)) return 'الفحص اتأخر أكتر من ' + Math.max(5, Math.round(timeoutMs / 1000)) + ' ثانية — جرّب تاني';
     if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'الاتصال بالخدمة اتقطع — اتأكد من النت وجرّب تاني';
+    if (/origin|مسموح/i.test(m)) return 'الخدمة بتقبل الطلبات من موقع PhoneGuard بس — افتح https://alambrator100k.github.io/PhoneGuard/ وجرّب من هناك';
     if (/خدمة التحدي|تحدي/.test(m)) return 'خدمة الفحص مشغولة دلوقتي — جرّب بعد شوية';
     return m || 'تعذّر الوصول للمحرك — جرّب تاني';
   }
@@ -2220,8 +2226,9 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
       }).then(function (r) {
         if (!r.ok) {
           if (r.error) lastErr = r.error;
-          if (/origin|مسموح/i.test(String(r.error || ''))) netErr = 'التحليل بيشتغل من موقع PhoneGuard بس. الصفحة دي مفتوحة محليًا فمش مسموح لها تستخدم الخدمة — افتح https://alambrator100k.github.io/PhoneGuard/ وجرّب من هناك. الرسالة دي ما اتفحصتش، ومش معنى كده إنها آمنة.';
-          else if (/اتقطع|الاتصال|النت|منع|CORS|Failed to fetch/i.test(String(r.error || ''))) netErr = 'مش قادر أوصل لخدمة التحليل من المتصفح (' + String(r.error || '') + '). اتأكد من النت، ولو فيه مانع إعلانات أو VPN جرّبه من غيره. ده مش معناه إن الرسالة آمنة.';
+          if (/PhoneGuard بس|اتقطع|الاتصال|النت|منع|CORS|Failed to fetch|مش مسموح/i.test(String(r.error || ''))) {
+            netErr = String(r.error || '') + ' — الرسالة دي ما اتفحصتش، ومش معنى كده إنها آمنة.';
+          }
           return attempt();
         }
         var msg = r.data && r.data.choices && r.data.choices[0] && r.data.choices[0].message;
@@ -3866,7 +3873,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.50/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.51/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
     '- فحص رسالة: تحليل بالذكاء الاصطناعي (محرك عقل) بيرجّع حكم ودرجة وأسباب وخطوات. مفيش تحليل أنماط محلي في الصفحة، والحكم من المحرك. وأول ٣ لينكات جوه الرسالة بتتفحص بمحركات السمعة (VirusTotal وOpenPhish وurlscan وRDAP وAbuseIPDB)، ولو الرسالة فيها أكتر من ٣ لينكات الباقي بيظهر إنه ما اتفحصش، ولو لينك عليه دليل خطر الحكم بيبقى خطر حتى لو الموديل قال سليم.',
@@ -4966,7 +4973,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.50/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.51/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
