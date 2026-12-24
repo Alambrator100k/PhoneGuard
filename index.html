@@ -277,7 +277,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 5h10v1.6H7V9zm0 3.4h7V14H7v-1.6z"/></svg> فحص رسالة أو إشعار</h2>
-    <p class="h">الصق أي رسالة وصلتك (SMS، واتساب، إيميل) — نص الرسالة بيتبعت لمحرك عقل (بروكسي Aql) والنتيجة حكم من المحرك: خطر أو مشبوه أو سليم، بدرجة وأسباب وخطوات. ويفحص أي لينك جواها بنفس محرك الروابط.</p>
+    <p class="h">الصق أي رسالة وصلتك (SMS، واتساب، إيميل) — نص الرسالة بيتبعت لمحرك عقل (بروكسي Aql) والنتيجة حكم من المحرك: خطر أو مشبوه أو سليم، بدرجة وأسباب وخطوات. وأول ٣ لينكات جواها بتتفحص بمحركات السمعة الحقيقية (VirusTotal · OpenPhish · urlscan · RDAP · AbuseIPDB)، ولو الرسالة فيها أكتر من ٣ بيقولك صريح اللي ما اتفحصش.</p>
     <label class="lbl" for="msgFrom">الرسالة جات منين؟</label>
     <select id="msgFrom">
       <option value="واتساب">واتساب</option>
@@ -355,7 +355,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.45/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.45/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -2229,7 +2229,17 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     return attempt();
   }
 
-  root.PGMsgAI = { analyze: analyze, CHAIN: CHAIN };
+  function extractLinks(text) {
+    var out = [], seen = {}, re = /https?:\/\/[^\s<>"'()]+/gi, m;
+    var s = String(text || '');
+    while ((m = re.exec(s)) && out.length < 50) {
+      var u = m[0].replace(/[.,;:)\]]+$/, '');
+      if (!seen[u]) { seen[u] = 1; out.push(u); }
+    }
+    return out;
+  }
+
+  root.PGMsgAI = { analyze: analyze, extractLinks: extractLinks, CHAIN: CHAIN };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- imgscan.js ---- */
@@ -3848,7 +3858,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.45/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
     '- فحص رسالة: تحليل بالذكاء الاصطناعي (محرك عقل) بيرجّع حكم ودرجة وأسباب وخطوات. مفيش تحليل أنماط محلي في الصفحة، والحكم من المحرك.',
@@ -4496,6 +4506,17 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     return 'maybe';
   }
 
+  function msgLinkJobs(list) {
+    return list.map(function (u) {
+      return Promise.all([PGAql.vt(u), PGAql.scan(u)]).then(function (all) {
+        var vtRes = all[0], engRes = all[1];
+        var vt = vtRes && vtRes.ok ? vtRes.data : null;
+        var eng = engRes && engRes.ok ? engRes.data : null;
+        return { url: u, vt: vt, eng: eng, vtRes: vtRes, engRes: engRes, v: engineVerdict(vt, eng, vtRes, engRes) };
+      });
+    });
+  }
+
   function runMsgAI() {
     var txt = $('#msgInput').value;
     var from = $('#msgFrom') ? $('#msgFrom').value : '';
@@ -4505,10 +4526,31 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     if (btn) btn.disabled = true;
     box.innerHTML = '<p class="hint"><span class="spin"></span> بيسأل موديل المحرك... لو الشبكة بطيئة ممكن ياخد لحد ١٥ ثانية.</p>';
     PGMsgAI.analyze(txt, from).then(function (r) {
-      if (btn) btn.disabled = false;
-      if (!r.ok) { box.innerHTML = '<p class="hint">' + esc(r.error) + '</p>'; return; }
-      var lv = aiLevel(r.verdict);
-      var h = verdictBox(lv, r.verdict, null);
+      if (!r.ok) { if (btn) btn.disabled = false; box.innerHTML = '<p class="hint">' + esc(r.error) + '</p>'; return; }
+      var lvModel = aiLevel(r.verdict);
+      var all = PGMsgAI.extractLinks(txt);
+      var todo = all.slice(0, 3);
+      if (!todo.length) { render(r, lvModel, all, []); return; }
+      box.innerHTML = '<p class="hint"><span class="spin"></span> بيفحص ' + todo.length + ' لينك جوه الرسالة بمحركات السمعة…</p>';
+      Promise.all(msgLinkJobs(todo)).then(function (results) {
+        if (btn) btn.disabled = false;
+        render(r, lvModel, all, results);
+      }, function () {
+        if (btn) btn.disabled = false;
+        render(r, lvModel, all, []);
+      });
+    });
+
+    function render(r, lvModel, all, results) {
+      var anyDanger = results.some(function (x) { return x.v.level === 'danger'; });
+      var anyMaybe = results.some(function (x) { return x.v.level === 'maybe'; });
+      var anyWarn = results.some(function (x) { return x.v.level === 'warn'; });
+      var lv = lvModel, label = r.verdict;
+      if (anyDanger && lvModel !== 'danger') { lv = 'danger'; label = 'خطر — لينك في الرسالة عليه دليل خطر'; }
+      else if (anyMaybe && lvModel !== 'danger') { lv = 'maybe'; label = 'مش معروف — فيه لينك مش مقاس'; }
+      else if (anyWarn && lvModel === 'ok') { lv = 'warn'; label = 'مشبوه — لينك في الرسالة محتاج مراجعة'; }
+
+      var h = verdictBox(lv, label, null);
       h += '<p class="hint" style="margin-top:10px">جاي من: ' + esc(from || 'مش محدد') +
         (r.type ? ' — نوع المحاولة: ' + esc(r.type) : '') + '</p>';
       if (r.reasons.length) {
@@ -4519,15 +4561,29 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
         h += '<h3 style="font-size:.95rem;margin:14px 0 6px">تعمل إيه</h3><ul class="findings">' +
           r.actions.map(function (x) { return '<li class="real"><b>' + esc(x) + '</b></li>'; }).join('') + '</ul>';
       }
-      if (r.links && r.links.length) {
-        h += '<h3 style="font-size:.95rem;margin:14px 0 6px">اللينكات اللي في الرسالة</h3><ul class="findings">' +
-          r.links.map(function (x) { return '<li class="ai"><b>' + esc(x) + '</b><span>ما تفتحهوش من الرسالة. اكتبه بنفسك في المتصفح لو لازم.</span></li>'; }).join('') + '</ul>';
+      if (results.length) {
+        h += '<h3 style="font-size:.95rem;margin:16px 0 6px">اللينكات اللي في الرسالة — فحص بمحركات حقيقية</h3>';
+        results.forEach(function (x) {
+          h += '<div class="verdict ' + x.v.level + '" style="margin-top:8px">' + esc(x.v.label) + '</div>' +
+            '<p class="hint" style="margin-top:4px;word-break:break-all">' + esc(x.url) + '</p>' +
+            '<p class="hint" style="margin-top:2px">' + esc(x.v.why) + '</p>' +
+            sourcesTable(x.vt, x.vtRes, x.eng, x.engRes);
+        });
+      } else if (all.length) {
+        h += '<p class="hint" style="margin-top:12px">الرسالة فيها ' + all.length + ' لينك، وما اتفحصش منهم ولا لينك دلوقتي — يعني اللينكات دي <b>مش مقاسة</b>، مش إنها سليمة.</p>';
       }
-      h += '<p class="hint" style="margin-top:12px">التحليل أخد ' + (r.ms / 1000).toFixed(1) + ' ثانية. النتيجة تقدير للمراجعة، مش حكم نهائي.</p>';
+      if (all.length > results.length) {
+        h += '<p class="hint" style="margin-top:10px">الرسالة فيها <b>' + all.length + '</b> لينك — اتفحص أول <b>' +
+          results.length + '</b> بس، و<b>' + (all.length - results.length) +
+          '</b> لينك ما اتفحصوش (الحد ٣ لكل رسالة). افحص الباقي واحد واحد في «فحص رابط» تحت.</p>';
+      }
+      if (!all.length) h += '<p class="hint" style="margin-top:12px">الرسالة مفيهاش أي لينك، فمفيش لينك يتفحص.</p>';
+      h += '<p class="hint" style="margin-top:12px">التحليل أخد ' + (r.ms / 1000).toFixed(1) +
+        ' ثانية. حكم الموديل تقدير للمراجعة؛ حكم اللينكات من المحركات. الاتنين مش حكم نهائي.</p>';
       box.innerHTML = h;
-      lastReport.messageAI = r;
-      remember('رسالة (AI)', txt.trim().slice(0, 90), lv, r.verdict, r.score, '#msgAiResult');
-    });
+      lastReport.messageAI = { model: r, links: results };
+      remember('رسالة (AI)', txt.trim().slice(0, 90), lv, label, r.score, '#msgAiResult');
+    }
   }
 
   var scanBusy = false;
@@ -4902,7 +4958,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.45/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.46/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
