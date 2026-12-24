@@ -356,7 +356,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     <div class="cmd"><code>pkg install -y curl</code><button class="ghost cpy" data-c="pkg install -y curl">نسخ</button><span>ينزّل curl اللي التثبيت محتاجه</span></div>
 
     <h3 class="grp">٢) التثبيت (مرة واحدة)</h3>
-    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.48/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.48/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
+    <div class="cmd"><code>curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.49/install.sh | bash</code><button class="ghost cpy" data-c="curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.49/install.sh | bash">نسخ</button><span>يثبت الإصدار المرقّم ويتحقق من بصمته قبل التشغيل</span></div>
     <div class="cmd"><code>source ~/.bashrc</code><button class="ghost cpy" data-c="source ~/.bashrc">نسخ</button><span>يفعّل أمر guard من غير ما تقفل الترمنال</span></div>
     <div class="cmd"><code>guard --version</code><button class="ghost cpy" data-c="guard --version">نسخ</button><span>يتأكد إن النسخة اتنصبت ورقمها إيه</span></div>
 
@@ -3859,19 +3859,19 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     'انت «مساعد PhoneGuard»، بترد بالعامية المصرية بس، من غير إيموجي.',
     'شغلك اتنين: تشرح أي جزء في الموقع، وتساعد حد عنده مشكلة أمنية بخطوات مرتبة (اختراق، حساب مسروق، تهديد أو ابتزاز، رسالة تصيّد، جهاز بيسخن أو بيبعت رسايل لوحده، تطبيق مشبوه).',
     'لينك الموقع بالحرف: https://alambrator100k.github.io/PhoneGuard/ — استخدمه زي ما هو ومتخترعش أي دومين تاني.',
-    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.48/install.sh | bash',
+    'أمر التثبيت في تيرمكس بالحرف (لو المستخدم محتاجه قوله زي ما هو، ومتغيّرش فيه حاجة ولا تخترع مسار تاني): curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.49/install.sh | bash',
     'PhoneGuard مش تطبيق على الموبايل: ده موقع في المتصفح + أداة بتتثبت جوه Termux على أندرويد بأمر واحد (curl ... install.sh | bash) وبعدها بيتكتب guard في الشل. مفيش تطبيق من المتجر ومفيش أمر اسمه guard img أو guard photo — فحص الصور حاجة الموقع.',
     'ده وصف الموقع والأداة بالحرف. أي كلام عن قدراتهم لازم يطلع من هنا، وممنوع تضيف تفاصيل تقنية مش مكتوبة (زي firewall أو تقارير PDF أو قواعد فحص أو تحليل ستاجانوجرافي أو بحث في قاعدة بصمات للصور):',
-    '- فحص رسالة: تحليل بالذكاء الاصطناعي (محرك عقل) بيرجّع حكم ودرجة وأسباب وخطوات. مفيش تحليل أنماط محلي في الصفحة، والحكم من المحرك.',
+    '- فحص رسالة: تحليل بالذكاء الاصطناعي (محرك عقل) بيرجّع حكم ودرجة وأسباب وخطوات. مفيش تحليل أنماط محلي في الصفحة، والحكم من المحرك. وأول ٣ لينكات جوه الرسالة بتتفحص بمحركات السمعة (VirusTotal وOpenPhish وurlscan وRDAP وAbuseIPDB)، ولو الرسالة فيها أكتر من ٣ لينكات الباقي بيظهر إنه ما اتفحصش، ولو لينك عليه دليل خطر الحكم بيبقى خطر حتى لو الموديل قال سليم.',
     '- فحص رابط: شكل اللينك ونطاقه وبيانات تسجيل النطاق (عمره) لما تكون متاحة؛ مش بيزور اللينك ولا بيفتحه.',
     '- فحص صورة: بمجرد اختيار الصورة أو سحبها الفحص بيبدأ على طول. (أ) قراءة بيانات الملف المخزنة جواها: EXIF، الكاميرا، تاريخ التصوير، برنامج التعديل — حقائق مش حكم. (ب) محركان خارجيان متخصصان، وكل واحد بيرجع نسبة احتمال إن الصورة مولّدة بالذكاء الاصطناعي + حكم، والحكم من المحرك، والمحرك اللي يفشل بيظهر «مش متاح». مفيش تحليل صورة محلي.',
-    '- فحص ملف أو APK: بصمات SHA-256 وMD5، النوع الحقيقي، الإنتروبيا، نصوص وروابط جوه الملف، وللـAPK اسم الحزمة والصلاحيات والتوقيع، وفحص البصمة عند VirusTotal لما يكون متاح.',
+    '- فحص ملف أو APK: بصمات SHA-256 وSHA-1 (وMD5 للملفات تحت ٤٠ ميجا)، النوع الحقيقي، الإنتروبيا، نصوص وروابط جوه الملف، وللـAPK اسم الحزمة والصلاحيات وكشف وجود التوقيع وإصداره (v1/v2/v3) — كشف وجود مش تحقق تشفيري من صحة التوقيع — وفحص البصمة عند VirusTotal لما يكون متاح.',
     '- أوامر أداة تيرمكس (guard) بالحرف:',
     '  guard = فحص كامل للجهاز من جوه (تطبيقات، صلاحيات، روت، ملفات مشبوهة).',
     '  guard quick = نفس الفحص بشكل أسرع.',
     '  guard wifi = الأجهزة اللي على الشبكة، وكل جهاز بيتخمن نوعه من المنافذ والبصمة (تخمين مش تأكيد).',
     '  guard ip = عنوانك العام وسمعته على قوايم الحجب والمنافذ المفتوحة.',
-    '  guard msg = تحليل رسالة بالذكاء الاصطناعي.',
+    '  guard msg = تحليل رسالة بالذكاء الاصطناعي + فحص أول ٣ لينكات جواها بمحركات السمعة.',
     '  guard file / dir / url = فحص ملف واحد أو مجلد أو رابط.',
     '  guard report = يعيد عرض آخر فحص تاني بنفس الشكل. guard report <رقم> = فحص أقدم.',
     '  guard history = آخر ٢٠ فحص محفوظين بالتاريخ.',
@@ -4959,7 +4959,7 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
     if (window.PGAssist) PGAssist.init();
     wireDrop('#imgDrop', '#imgInput', runImage);
     wireDrop('#fileDrop', '#fileInput', runFile);
-    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.48/install.sh | bash';
+    var cmd = 'curl -fsSL https://github.com/Alambrator100k/PhoneGuard/releases/download/v3.49/install.sh | bash';
     $('#termuxCmd').textContent = cmd;
     $('#copyCmd').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
