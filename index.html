@@ -53,6 +53,20 @@ h1 { font-size: 1.35rem; margin: 0; letter-spacing: -.2px; }
 .card h2 { font-size: 1.05rem; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
 .card h2 svg { width: 20px; height: 20px; flex: 0 0 auto; }
 .hint { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+/* ملاحظة مطوية: أيقونة SVG صغيرة + سطر قصير، والنص الكامل يفتح بالضغط */
+.note { margin: 6px 0 12px; }
+.note > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  font-size: .78rem; color: var(--muted); padding: 3px 0; border-radius: 6px; }
+.note > summary::-webkit-details-marker { display: none; }
+.note > summary:hover, .note[open] > summary { color: var(--accent-2); }
+.note > summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.note > summary .ni { width: 15px; height: 15px; flex: 0 0 auto; opacity: .8; }
+.note > summary .ch { width: 12px; height: 12px; flex: 0 0 auto; opacity: .5; transition: transform .15s ease; }
+.note[open] > summary .ch { transform: rotate(180deg); }
+.note-b { margin-top: 8px; }
+.note-b > :last-child { margin-bottom: 0; }
+.note-b h2 { font-size: .95rem; margin: 0 0 8px; }
+#dataCard:has(> .note:not([open])) { padding: 12px 18px; }
 textarea, input[type=text], input[type=password], select {
   width: 100%; font: inherit; color: var(--ink); background: var(--bg);
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical;
@@ -259,17 +273,22 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   </header>
 
   <section class="card" id="dataCard">
-    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 7c2.7 0 5 1.3 5 3v1H7v-1c0-1.7 2.3-3 5-3z"/></svg> اللي بيطلع من جهازك واللي بيفضل عليه</h2>
-    <p class="hint"><b>على جهازك بس:</b> قراءة الملف وبياناته الوصفية، وبنية الملف (الامتداد والتوقيع والتشفير واسم الحزمة والصلاحيات)، وحساب البصمات (SHA-256 وSHA-1، وMD5 للملفات تحت ٤٠ ميجا)، وسجل الفحوصات (محفوظ في المتصفح). <b>التحليل الفعلي وحكم النتيجة من المحركات الخارجية بس</b> — مفيش تحليل محلي ولا درجة محلية.</p>
-    <p class="hint" style="margin-top:8px"><b>بيطلع بره جهازك، وبس اللي مكتوب هنا:</b></p>
-    <ul class="hint" style="margin-top:6px">
-      <li><b>الملفات:</b> الملف نفسه مش بيترفع. لو شغّلت فحص البصمة، بيتبعت <b>الهاش (SHA-256)</b> بس لـVirusTotal عن طريق بروكسي Aql.</li>
-      <li><b>الروابط:</b> الرابط أو النطاق بيتبعت لخدمات السمعة (urlscan.io · AbuseIPDB · RDAP · OpenPhish) عن طريق نفس البروكسي، عشان تجيب سمعته.</li>
-      <li><b>الصور:</b> الصورة بتتصغّر لـ768px والنسخة المصغّرة بتتبعت لمحركات كشف التوليد (Sightengine · Hugging Face) عن طريق سيرفر التحليل. الصورة الأصلية مش بتترفع.</li>
-      <li><b>الرسائل والمساعد:</b> نص الرسالة أو النسخة المصغّرة من الصورة بيتبعتوا لمحرك عقل (بروكسي Aql) عشان يرد، ومش بيتحفظوا عندنا.</li>
-      <li><b>فحص موقع:</b> عنوان الموقع بيتبعت لسيرفر التحليل عشان يقرا الردود والهيدرز من برّه. الفحص ده بيسيب أثر في لوج الموقع، وبيتبعت الطلبات لموقع انت مسموح لك تفحصه بس.</li>
-    </ul>
-    <p class="hint" style="margin-top:8px">لو مش عايز أي حاجة تطلع من جهازك، اقف عند قراءة الملف وبياناته الوصفية وبنية الملف وحساب البصمات، من غير فحص البصمة عند VirusTotal ولا التحليل بالذكاء الاصطناعي ولا فحص الروابط والمواقع.</p>
+    <details class="note" id="dataNote">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إيه اللي بيطلع من جهازك؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 7c2.7 0 5 1.3 5 3v1H7v-1c0-1.7 2.3-3 5-3z"/></svg> اللي بيطلع من جهازك واللي بيفضل عليه</h2>
+      <p class="hint"><b>على جهازك بس:</b> قراءة الملف وبياناته الوصفية، وبنية الملف (الامتداد والتوقيع والتشفير واسم الحزمة والصلاحيات)، وحساب البصمات (SHA-256 وSHA-1، وMD5 للملفات تحت ٤٠ ميجا)، وسجل الفحوصات (محفوظ في المتصفح). <b>التحليل الفعلي وحكم النتيجة من المحركات الخارجية بس</b> — مفيش تحليل محلي ولا درجة محلية.</p>
+      <p class="hint" style="margin-top:8px"><b>بيطلع بره جهازك، وبس اللي مكتوب هنا:</b></p>
+      <ul class="hint" style="margin-top:6px">
+        <li><b>الملفات:</b> الملف نفسه مش بيترفع. لو شغّلت فحص البصمة، بيتبعت <b>الهاش (SHA-256)</b> بس لـVirusTotal عن طريق بروكسي Aql.</li>
+        <li><b>الروابط:</b> الرابط أو النطاق بيتبعت لخدمات السمعة (urlscan.io · AbuseIPDB · RDAP · OpenPhish) عن طريق نفس البروكسي، عشان تجيب سمعته.</li>
+        <li><b>الصور:</b> الصورة بتتصغّر لـ768px والنسخة المصغّرة بتتبعت لمحركات كشف التوليد (Sightengine · Hugging Face) عن طريق سيرفر التحليل. الصورة الأصلية مش بتترفع.</li>
+        <li><b>الرسائل والمساعد:</b> نص الرسالة أو النسخة المصغّرة من الصورة بيتبعتوا لمحرك عقل (بروكسي Aql) عشان يرد، ومش بيتحفظوا عندنا.</li>
+        <li><b>فحص موقع:</b> عنوان الموقع بيتبعت لسيرفر التحليل عشان يقرا الردود والهيدرز من برّه. الفحص ده بيسيب أثر في لوج الموقع، وبيتبعت الطلبات لموقع انت مسموح لك تفحصه بس.</li>
+      </ul>
+      <p class="hint" style="margin-top:8px">لو مش عايز أي حاجة تطلع من جهازك، اقف عند قراءة الملف وبياناته الوصفية وبنية الملف وحساب البصمات، من غير فحص البصمة عند VirusTotal ولا التحليل بالذكاء الاصطناعي ولا فحص الروابط والمواقع.</p>
+      </div>
+    </details>
   </section>
 
 
@@ -283,7 +302,12 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 5h10v1.6H7V9zm0 3.4h7V14H7v-1.6z"/></svg> فحص رسالة أو إشعار</h2>
-    <p class="h">الصق أي رسالة وصلتك (SMS، واتساب، إيميل) — نص الرسالة بيتبعت لمحرك عقل (بروكسي Aql) والنتيجة حكم من المحرك: خطر أو مشبوه أو سليم، بدرجة وأسباب وخطوات. وأول ٣ لينكات جواها بتتفحص بمحركات السمعة الحقيقية (VirusTotal · OpenPhish · urlscan · RDAP · AbuseIPDB)، ولو الرسالة فيها أكتر من ٣ بيقولك صريح اللي ما اتفحصش.</p>
+    <details class="note">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إزاي الرسالة بتتفحص؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <p class="h">الصق أي رسالة وصلتك (SMS، واتساب، إيميل) — نص الرسالة بيتبعت لمحرك عقل (بروكسي Aql) والنتيجة حكم من المحرك: خطر أو مشبوه أو سليم، بدرجة وأسباب وخطوات. وأول ٣ لينكات جواها بتتفحص بمحركات السمعة الحقيقية (VirusTotal · OpenPhish · urlscan · RDAP · AbuseIPDB)، ولو الرسالة فيها أكتر من ٣ بيقولك صريح اللي ما اتفحصش.</p>
+      </div>
+    </details>
     <label class="lbl" for="msgFrom">الرسالة جات منين؟</label>
     <select id="msgFrom">
       <option value="واتساب">واتساب</option>
@@ -301,7 +325,12 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
   </section>
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.6 13.4a1 1 0 0 1 0-1.4l4.2-4.2a3 3 0 1 1 4.2 4.2l-2.1 2.1-1.4-1.4 2.1-2.1a1 1 0 1 0-1.4-1.4l-4.2 4.2a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-4.2 4.2a3 3 0 1 1-4.2-4.2l2.1-2.1 1.4 1.4-2.1 2.1a1 1 0 1 0 1.4 1.4l4.2-4.2a1 1 0 0 1 1.4 0z"/></svg> فحص رابط</h2>
-    <p class="hint">بياخد رأي محركات السمعة في الرابط (VirusTotal · OpenPhish · urlscan · AbuseIPDB)، ويعرض شكل الرابط وعمر النطاق كحقائق. الحكم من المحركات.</p>
+    <details class="note">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إزاي الرابط بيتفحص؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <p class="hint">بياخد رأي محركات السمعة في الرابط (VirusTotal · OpenPhish · urlscan · AbuseIPDB)، ويعرض شكل الرابط وعمر النطاق كحقائق. الحكم من المحركات.</p>
+      </div>
+    </details>
     <textarea id="urlInput" placeholder="https://example.com/login-verify?id=..." spellcheck="false"></textarea>
     <div class="row"><button id="urlBtn">افحص الرابط</button></div>
     <div class="result" id="urlResult"></div>
@@ -312,7 +341,12 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm-1 14-3.5-3.5L9 11l2 2 4.5-4.5L17 10l-6 6z"/></svg> فحص موقع: ثغرات وإعدادات أمان</h2>
-    <p class="hint">يفحص موقع أو دومين من برّه: هيدرز الحماية (CSP وHSTS وغيرهما)، الشهادة وTLS، التحويلات، المسارات المكشوفة مثل <b>/.git/config</b> و<b>/.env</b>، الكوكيز وCORS، DNS وSPF وDMARC وDKIM وDNSSEC، البورتات المفتوحة، وكشف النسخ المسرّبة في هيدرز السيرفر (Server / X-Powered-By) — وكل ملاحظة جنبها إزاي تتصلح.</p>
+    <details class="note">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إزاي الموقع بيتفحص؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <p class="hint">يفحص موقع أو دومين من برّه: هيدرز الحماية (CSP وHSTS وغيرهما)، الشهادة وTLS، التحويلات، المسارات المكشوفة مثل <b>/.git/config</b> و<b>/.env</b>، الكوكيز وCORS، DNS وSPF وDMARC وDKIM وDNSSEC، البورتات المفتوحة، وكشف النسخ المسرّبة في هيدرز السيرفر (Server / X-Powered-By) — وكل ملاحظة جنبها إزاي تتصلح.</p>
+      </div>
+    </details>
     <p class="hint" style="margin-top:8px"><b>اقرأ ده قبل ما تشغّل:</b> فحص موقع مش بتاعك من غير إذن مكتوب مخالف للقانون. الفحص بيبعت طلبات حقيقية للموقع، وبيتسجل في اللوج بتاعه. افحص موقعك أو موقع مسموح لك بيه بس.</p>
     <textarea id="siteInput" placeholder="https://example.com" spellcheck="false"></textarea>
     <label class="own"><input type="checkbox" id="siteOwn"> أؤكد إني مالك الموقع ده أو عندي إذن بفحصه</label>
@@ -323,8 +357,13 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm9 1v5h5l-5-5zM8 14l2.5 2.5L8 19l-1.5-1.5L8 16l-1.5-1.5L8 14zm4 4h5v1.5h-5V18z"/></svg> فحص صورة: حقيقية ولا مولدة بالذكاء الاصطناعي</h2>
-    <p class="hint">بيقرا بيانات الملف المخزنة جواها (الكاميرا، تاريخ التصوير، برنامج التعديل، والنصوص)، وبيبعت نسخة مصغّرة لمحركات كشف التوليد. الحكم من المحركات، ومفيش تحليل صورة محلي.</p>
-    <p class="hint" style="margin-top:8px">الكشف الحقيقي «مولّدة ولا لأ» بيحصل بمحركات متخصصة على سيرفرنا: Sightengine (موديل genai) وHugging Face (AI-image-detector)، وكل محرك بيرجع نتيجته لوحده والنسبة بتاعته. اللي فوق مؤشرات من بيانات الصورة نفسها، واللي تحت حكم المحركات — والاتنين مؤشرات للمراجعة مش حكم نهائي.</p>
+    <details class="note">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إزاي الصورة بتتفحص؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <p class="hint">بيقرا بيانات الملف المخزنة جواها (الكاميرا، تاريخ التصوير، برنامج التعديل، والنصوص)، وبيبعت نسخة مصغّرة لمحركات كشف التوليد. الحكم من المحركات، ومفيش تحليل صورة محلي.</p>
+      <p class="hint" style="margin-top:8px">الكشف الحقيقي «مولّدة ولا لأ» بيحصل بمحركات متخصصة على سيرفرنا: Sightengine (موديل genai) وHugging Face (AI-image-detector)، وكل محرك بيرجع نتيجته لوحده والنسبة بتاعته. اللي فوق مؤشرات من بيانات الصورة نفسها، واللي تحت حكم المحركات — والاتنين مؤشرات للمراجعة مش حكم نهائي.</p>
+      </div>
+    </details>
     <p class="hint" style="margin-top:8px;margin-bottom:8px">الصورة بتتصغّر لـ768px وبتتبعت لسيرفر التحليل، وبعدها لمحركات الكشف. النتيجة دليل للمراجعة مش حكم نهائي.</p>
     <div class="drop" id="imgDrop">اسحب صورة هنا أو اضغط للاختيار<input type="file" id="imgInput" accept="image/*" hidden></div>
     <div class="row"><button class="ghost" id="imgAiBtn" hidden>افحص الصورة</button></div>
@@ -335,7 +374,12 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h7l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5L13 3.5zM8 12h8v1.5H8V12zm0 3h8v1.5H8V15zm0-6h5v1.5H8V9z"/></svg> فحص ملف أو تطبيق APK</h2>
-    <p class="hint">بصمات SHA-256 وSHA-1 (وMD5 للملفات تحت ٤٠ ميجا)، نوع الملف الحقيقي، الإنتروبيا، النصوص والروابط جواه، وللـAPK: اسم الحزمة والصلاحيات، وكشف وجود التوقيع وإصداره (v1/v2/v3) — ده كشف وجود مش تحقق تشفيري من صحة التوقيع.</p>
+    <details class="note">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إزاي الملف بيتفحص؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <p class="hint">بصمات SHA-256 وSHA-1 (وMD5 للملفات تحت ٤٠ ميجا)، نوع الملف الحقيقي، الإنتروبيا، النصوص والروابط جواه، وللـAPK: اسم الحزمة والصلاحيات، وكشف وجود التوقيع وإصداره (v1/v2/v3) — ده كشف وجود مش تحقق تشفيري من صحة التوقيع.</p>
+      </div>
+    </details>
     <div class="drop" id="fileDrop">اسحب ملف هنا أو اضغط للاختيار<input type="file" id="fileInput" hidden></div>
     <div class="result" id="fileResult"></div>
     <div class="row dlrow" hidden><button class="ghost dl" data-src="#fileResult" data-kind="فحص ملف">تحميل تقرير الملف كصورة</button></div>
@@ -343,12 +387,22 @@ label.own input { margin-top: 3px; accent-color: var(--accent); }
 
   <section class="card">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 18h6v1.5H9V18z"/></svg> فحص الفون من جوه (Termux)</h2>
-    <p class="hint">المتصفح مبيقدرش يشوف التطبيقات المثبتة ولا الرام ولا ملفات الجهاز — النظام نفسه بيمنع ده. الأداة دي بتشتغل جوه أندرويد من Termux وبتقرا الحاجات دي فعلًا، وكل النتيجة بتتطبع في الترمنال.</p>
+    <details class="note">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إيه اللي الأداة بتعمله؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <p class="hint">المتصفح مبيقدرش يشوف التطبيقات المثبتة ولا الرام ولا ملفات الجهاز — النظام نفسه بيمنع ده. الأداة دي بتشتغل جوه أندرويد من Termux وبتقرا الحاجات دي فعلًا، وكل النتيجة بتتطبع في الترمنال.</p>
+      </div>
+    </details>
     <pre class="code" id="termuxCmd"></pre>
     <div class="row"><button class="ghost" id="copyCmd">انسخ الأمر</button></div>
     <p class="hint" style="margin-top:10px">أمر واحد يثبت الأداة ويضيف أمر <b>guard</b> للشل. بعد كده تكتب <b>guard</b> في أي وقت.</p>
-    <p class="hint" style="margin-top:8px">بيطلع: بانر الأداة، أقسام مرقّمة بعناوين، جداول بإطار ومحاذاة واحدة، وبلوك <b>RESULT</b> في الآخر فيه الحكم والسبب والخطوة الجاية. العربي مقروء جوه تيرمكس (الأداة بتوصل الحروف وترتب السطر قبل الطباعة).</p>
-    <p class="hint" style="margin-top:8px">آخر فحص بيتحفظ تلقائيًا: <b>guard report</b> يعرضه تاني، و<b>guard history</b> يعرض آخر ٢٠ فحص.</p>
+    <details class="note">
+      <summary><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v2h2V7zm0 4h-2v6h2v-6z"/></svg><span>إيه اللي بيطلع من الأداة؟</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="note-b">
+      <p class="hint" style="margin-top:8px">بيطلع: بانر الأداة، أقسام مرقّمة بعناوين، جداول بإطار ومحاذاة واحدة، وبلوك <b>RESULT</b> في الآخر فيه الحكم والسبب والخطوة الجاية. العربي مقروء جوه تيرمكس (الأداة بتوصل الحروف وترتب السطر قبل الطباعة).</p>
+      <p class="hint" style="margin-top:8px">آخر فحص بيتحفظ تلقائيًا: <b>guard report</b> يعرضه تاني، و<b>guard history</b> يعرض آخر ٢٠ فحص.</p>
+      </div>
+    </details>
     <p class="hint" style="margin-top:8px"><b>حدود لازم تعرفها:</b> نوع الجهاز في فحص الشبكة تخمين من المنافذ والبصمة، ومفيش أجهزة ظاهرة مش معناه مفيش أجهزة. الفحص العميق للنظام (nmap -O) على لينكس/كالي، وعلى أندرويد من غير روت محدود. سمعتك على قوايم الحجب مش دليل إن جهازك مخترق ولا نفي. ورأي الموديل دليل للمراجعة مش حكم نهائي. افحص شبكتك أو شبكة مسموح لك بفحصها بس.</p>
   </section>
 
